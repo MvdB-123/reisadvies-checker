@@ -82,6 +82,9 @@
   details.bron-detail { padding: 0; margin: 0 0 8px; }
   details.bron-detail summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 9px 14px; font-weight: 400; }
   details.bron-detail .bd-naam { font-weight: 600; flex: 1 1 190px; min-width: 0; }
+  details.hoe-te-lezen { margin-top: 28px; }
+  details.hoe-te-lezen > summary { cursor: pointer; font-weight: 600; color: var(--zacht); font-size: 14px; }
+  .citaat-kop { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--zacht); margin: 10px 0 2px; }
   .bd-meta { font-size: 13px; color: var(--zacht); white-space: nowrap; }
   .bd-inhoud, .bd-blok { overflow-wrap: anywhere; }
   .bd-inhoud { padding: 2px 14px 12px; border-top: 1px solid var(--lijn); }
@@ -175,7 +178,7 @@
   <div class="vertaalbalk">
     <button type="button" class="vertaalknop" data-taal="{{ taal }}" hidden>Vertaal naar Nederlands</button>
     <span class="vertaalstatus" role="status"></span>
-    <a class="deepl" href="{{ deepl_url }}" target="_blank" rel="noopener">vertaal met DeepL</a>
+    <a class="deepl" href="{{ deepl_url }}" target="_blank" rel="noopener">open op DeepL.com</a>
   </div>
 {%- endmacro %}
 {% macro pil(niveau) -%}
@@ -284,15 +287,22 @@
           <li class="k-{{ g.kleur }}"><span class="blok"></span><span>{{ g.kort if r.gebieden_uitklap else g.naam }}</span></li>
           {% endfor %}
         </ul>
-        {% if r.gebieden_uitklap %}
-        <details class="citaten" data-vertaalblok data-taal="{{ r.bron.taal }}"><summary>Volledige tekst uit de bron ({{ r.gebiedregels|length }})</summary>
+        {% else %}<span class="vertaling">Geen deelgebieden</span>{% endif %}
+        {% if r.uitklap %}
+        <details class="citaten" data-vertaalblok data-taal="{{ r.bron.taal }}"><summary>Volledige tekst uit de bron</summary>
+          {% if r.land_tekst %}
+          <div class="citaat-kop">Algemeen</div>
+          <div class="citaat"><div class="citaat-inhoud"><div class="vertaal-tekst">“{{ r.land_tekst }}”</div>{{ vooraf(r.bron.taal, r.land_tekst) }}</div></div>
+          {% endif %}
+          {% if r.gebiedregels and r.gebieden_uitklap %}
+          <div class="citaat-kop">Deelgebieden</div>
           {% for g in r.gebiedregels %}
           <div class="citaat k-{{ g.kleur }}"><span class="blok"></span><div class="citaat-inhoud"><div class="vertaal-tekst">“{{ g.weergave }}”</div>{{ vooraf(r.bron.taal, g.weergave) }}</div></div>
           {% endfor %}
-          {% if r.gebieden_deepl %}{{ vertaalbalk(r.bron.taal, r.gebieden_deepl) }}{% endif %}
+          {% endif %}
+          {% if r.alles_deepl %}{{ vertaalbalk(r.bron.taal, r.alles_deepl) }}{% endif %}
         </details>
         {% endif %}
-        {% else %}<span class="vertaling">Geen</span>{% endif %}
       </td>
       <td class="datum">
         {% if a.gewijzigd_op %}{{ a.gewijzigd_op[8:10] }}-{{ a.gewijzigd_op[5:7] }}-{{ a.gewijzigd_op[:4] }}
@@ -307,47 +317,19 @@
   </tbody>
 </table></div>
 
-<h2>Brontekst per overheid</h2>
-<p class="vertaling" style="margin: -4px 0 10px">Letterlijk uit de bron, in de eigen taal. De DeepL-link vertaalt de hele tekst.</p>
-{% for r in rijen if r.a.status == Status.OK %}
-{% set a = r.a %}
-<details class="bron-detail">
-  <summary>
-    <span class="bd-naam">{{ r.bron.kort }}</span>
-    {% if a.landelijk %}{{ pil(a.landelijk) }}{% else %}<span class="pil p-geen"><span class="stip"></span>Niet herkend</span>{% endif %}
-    {% if r.gebieden %}<span class="bd-meta">{{ r.gebieden|length }} deelgebied{{ 'en' if r.gebieden|length != 1 else '' }}</span>{% endif %}
-  </summary>
-  <div class="bd-inhoud" data-vertaalblok data-taal="{{ r.bron.taal }}">
-    {% if a.brontekst %}
-    <div class="bd-blok"><div class="bd-kop">Landelijk</div>
-      <p class="vertaal-tekst">“{{ r.land_tekst }}”</p>{{ vooraf(r.bron.taal, r.land_tekst) }}
-    </div>
-    {% endif %}
-    {% for g in r.gebiedregels %}
-    <div class="bd-blok k-{{ g.kleur }}"><div class="bd-kop"><span class="blok"></span>{{ g.kleur|capitalize }} · deelgebied</div>
-      {% if g.volledig == g.naam %}<p><strong>{{ g.naam }}</strong></p>
-      {% else %}{% if g.naam not in g.volledig %}<div class="bd-naam2">{{ g.naam }}</div>{% endif %}
-      <p class="vertaal-tekst">“{{ g.weergave }}”</p>{{ vooraf(r.bron.taal, g.weergave) }}{% endif %}
-    </div>
-    {% endfor %}
-    {% if r.alles_deepl %}{{ vertaalbalk(r.bron.taal, r.alles_deepl) }}{% endif %}
-    <div class="bd-voet">Opgehaald {{ a.opgehaald_op[8:10] }}-{{ a.opgehaald_op[5:7] }}-{{ a.opgehaald_op[:4] }} {{ a.opgehaald_op[11:16] }} UTC · <a href="{{ a.url }}" target="_blank" rel="noopener">naar de bron</a></div>
-  </div>
-</details>
-{% endfor %}
-
-<h2>Hoe te lezen</h2>
+<details class="hoe-te-lezen"><summary>Hoe te lezen</summary>
 <dl class="legenda">
   <dt>Kleur</dt><dd>De kleurcode van het Nederlandse reisadvies waaraan we het niveau van die overheid koppelen. Het niveau zelf staat er altijd letterlijk bij, met vertaling.</dd>
   <dt><span class="soort">letterlijk</span></dt><dd>De overheid kent een niveau met dezelfde betekenis als onze kleur.</dd>
   <dt><span class="soort soort-afgeleid">afgeleid</span></dt><dd>De overheid kent een niveau, maar de criteria wijken af. Onze vertaling; nalezen bij twijfel.</dd>
   <dt><span class="soort soort-bestaat-niet">bestaat niet</span></dt><dd>De overheid maakt dit onderscheid niet (bijvoorbeeld geen verschil tussen groen en geel). We tonen dan bewust géén kleur.</dd>
   <dt>Handmatig nalopen</dt><dd>De bron kon niet automatisch worden opgehaald. Een lege of ontbrekende rij betekent nooit "geen risico".</dd>
-  <dt>Citaat bij een gebied</dt><dd>De eerste zinnen uit de bron, letterlijk en in de brontaal: welk gebied en waarom. Niets is samengevat. De volledige tekst staat onder 'Details'; de DeepL-link vertaalt de hele alinea.</dd>
+  <dt>Citaat bij een gebied</dt><dd>De eerste zinnen uit de bron, letterlijk en in de brontaal: welk gebied en waarom. Niets is samengevat. De volledige tekst staat onder 'Volledige tekst uit de bron'. 'Vertaal naar Nederlands' toont de DeepL-vertaling op de pagina; 'Open op DeepL.com' opent de hele tekst bij DeepL.</dd>
   <dt>Onzeker</dt><dd>Zonder wijzigingsdatum is niet vast te stellen hoe actueel een advies is; dan tonen we geen kleurcode. Adviezen die al meer dan {{ oud_dagen }} dagen niet zijn gewijzigd krijgen een waarschuwing.</dd>
   <dt>Laatst gewijzigd</dt><dd>De datum die de overheid zelf noemt; wat die datum precies is, staat eronder. Wijzigingen van de afgelopen {{ recent_dagen }} dagen zijn gemarkeerd.</dd>
 </dl>
 <p class="vertaling">De volledige mappingtabel staat in MAPPING.md in de repository. Gegenereerd door de Reisadvies-checker (prototype).</p>
+</details>
 <p class="disclaimer">Interne vergelijkingstool, geen officiële publicatie van Nederland Wereldwijd of de rijksoverheid.
   Het actuele Nederlandse reisadvies staat op <a href="https://www.nederlandwereldwijd.nl/reisadvies">nederlandwereldwijd.nl/reisadvies</a>.
   De adviezen van andere overheden zijn automatisch opgehaald en kunnen afwijken van hun eigen website: controleer via de bronlinks.</p>

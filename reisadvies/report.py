@@ -191,6 +191,10 @@ def render(
                 # Uitklapper met de volledige teksten: altijd bij een vreemde taal (voor de DeepL-link), anders
                 # alleen als er meer te lezen is dan de korte namen.
                 "gebieden_uitklap": bool(gr) and (b.taal != "nl" or any(x["meer"] for x in gr)),
+                # Eén uitklapper per overheid met alle letterlijke tekst: algemeen + deelgebieden.
+                "uitklap": bool(a.status == Status.OK and a.brontekst) or (
+                    bool(gr) and (b.taal != "nl" or any(x["meer"] for x in gr))
+                ),
                 "gebieden_deepl": deepl_link("\n".join(x["volledig"] for x in gr)[:1800], b.taal)
                 if gr and b.taal != "nl"
                 else "",

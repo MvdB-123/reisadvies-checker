@@ -51,3 +51,38 @@ def text(url: str) -> str:
 
 def json(url: str):
     return get(url).json()
+
+
+# --- Leesdienst voor bronnen die datacenters weigeren (Australië, Ierland) -----------------------
+# Besluit van de eigenaar (30-11-2026): Smartraveller en ireland.ie mogen via de openbare leesdienst
+# r.jina.ai worden opgehaald. Altijd zonder opgeslagen versie (X-No-Cache), zodat we de pagina
+# krijgen zoals die op dat moment live staat. Lukt het niet, dan wordt dat land "niet opgehaald".
+LEZER = "https://r.jina.ai/"
+LEZER_TUSSENPOOS = 3.2  # seconden tussen verzoeken: de gratis laag staat ~20 per minuut toe
+_lezer_slot = __import__("threading").Lock()
+_lezer_laatste = 0.0
+
+
+def via_lezer(url: str) -> str:
+    """Haalt `url` live op via de leesdienst en geeft de HTML terug."""
+    global _lezer_laatste
+    kop = {"X-Return-Format": "html", "X-No-Cache": "true", "X-Timeout": "60"}
+    for poging in range(3):
+        with _lezer_slot:
+            wacht = LEZER_TUSSENPOOS - (time.monotonic() - _lezer_laatste)
+            if wacht > 0:
+                time.sleep(wacht)
+            _lezer_laatste = time.monotonic()
+        try:
+            r = _sessie.get(LEZER + url, headers=kop, timeout=90)
+        except requests.RequestException as e:
+            if poging == 2:
+                raise OphaalFout(f"leesdienst {url}: {type(e).__name__}", None) from e
+            continue
+        if r.status_code == 200 and len(r.content) > 2000:
+            return r.content.decode("utf-8", errors="replace")
+        if r.status_code in (429, 503) and poging < 2:
+            time.sleep(20 * (poging + 1))
+            continue
+        raise OphaalFout(f"leesdienst {url}: HTTP {r.status_code}", r.status_code)
+    raise OphaalFout(f"leesdienst {url}: geen antwoord", None)
