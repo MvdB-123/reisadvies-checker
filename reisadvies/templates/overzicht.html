@@ -110,6 +110,14 @@
   details.citaten { margin: 6px 0 0; padding: 0; border: 0; font-size: 13px; }
   details.citaten summary { cursor: pointer; color: var(--link); font-weight: 400; }
   .citaat { display: flex; gap: 8px; margin: 8px 0 0; }
+  .vertaalbalk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; }
+  .vertaalknop { font: inherit; font-size: 13px; cursor: pointer; background: #fff; color: var(--link); border: 1px solid var(--link); border-radius: 4px; padding: 3px 10px; }
+  .vertaalknop:hover { background: var(--licht); }
+  .vertaalknop:disabled { opacity: .6; cursor: progress; }
+  .vertaalstatus { font-size: 12px; color: var(--zacht); }
+  .vertaalbalk a.deepl { margin-top: 0; }
+  .nl-vertaling { margin: 4px 0 8px; padding: 6px 10px; border-left: 3px solid var(--link); background: var(--licht); font-size: 14px; }
+  .nl-vertaling .nl-label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--zacht); margin-bottom: 2px; }
   .legenda { font-size: 13px; color: var(--zacht); }
   .legenda dt { font-weight: 600; color: var(--tekst); margin-top: 6px; }
   .legenda dd { margin: 0 0 0 0; }
@@ -145,6 +153,13 @@
   {% else %}
   <span class="kleur k-geen"><span class="blok" aria-hidden="true"></span>Geen kleur</span>
   {% endif %}
+{%- endmacro %}
+{% macro vertaalbalk(taal, deepl_url) -%}
+  <div class="vertaalbalk">
+    <button type="button" class="vertaalknop" data-taal="{{ taal }}" hidden>Vertaal naar Nederlands</button>
+    <span class="vertaalstatus" role="status"></span>
+    <a class="deepl" href="{{ deepl_url }}" target="_blank" rel="noopener">vertaal met DeepL</a>
+  </div>
 {%- endmacro %}
 {% macro pil(niveau) -%}
   {% if niveau and niveau.kleur %}<span class="pil p-{{ niveau.kleur.value }}"><span class="stip"></span>{{ niveau.kleur.value|capitalize }}</span>
@@ -236,11 +251,11 @@
           {% endfor %}
         </ul>
         {% if r.gebieden_uitklap %}
-        <details class="citaten"><summary>Volledige tekst uit de bron ({{ r.gebiedregels|length }})</summary>
+        <details class="citaten" data-vertaalblok data-taal="{{ r.bron.taal }}"><summary>Volledige tekst uit de bron ({{ r.gebiedregels|length }})</summary>
           {% for g in r.gebiedregels %}
-          <div class="citaat k-{{ g.kleur }}"><span class="blok"></span><div>“{{ g.volledig|truncate(1500) }}”</div></div>
+          <div class="citaat k-{{ g.kleur }}"><span class="blok"></span><div class="citaat-inhoud"><div class="vertaal-tekst">“{{ g.volledig|truncate(1500) }}”</div></div></div>
           {% endfor %}
-          {% if r.gebieden_deepl %}<a class="deepl" href="{{ r.gebieden_deepl }}" target="_blank" rel="noopener">vertaal alles met DeepL</a>{% endif %}
+          {% if r.gebieden_deepl %}{{ vertaalbalk(r.bron.taal, r.gebieden_deepl) }}{% endif %}
         </details>
         {% endif %}
         {% else %}<span class="vertaling">Geen</span>{% endif %}
@@ -268,21 +283,20 @@
     {% if a.landelijk %}{{ pil(a.landelijk) }}{% else %}<span class="pil p-geen"><span class="stip"></span>Niet herkend</span>{% endif %}
     {% if r.gebieden %}<span class="bd-meta">{{ r.gebieden|length }} deelgebied{{ 'en' if r.gebieden|length != 1 else '' }}</span>{% endif %}
   </summary>
-  <div class="bd-inhoud">
+  <div class="bd-inhoud" data-vertaalblok data-taal="{{ r.bron.taal }}">
     {% if a.brontekst %}
     <div class="bd-blok"><div class="bd-kop">Landelijk</div>
-      <p>“{{ a.brontekst|truncate(3000) }}”</p>
-      {% if r.bron.taal != 'nl' %}<a class="deepl" href="{{ deepl(a.brontekst|truncate(3000), r.bron.taal) }}" target="_blank" rel="noopener">vertaal met DeepL</a>{% endif %}
+      <p class="vertaal-tekst">“{{ a.brontekst|truncate(3000) }}”</p>
     </div>
     {% endif %}
     {% for g in r.gebiedregels %}
     <div class="bd-blok k-{{ g.kleur }}"><div class="bd-kop"><span class="blok"></span>{{ g.kleur|capitalize }} · deelgebied</div>
       {% if g.volledig == g.naam %}<p><strong>{{ g.naam }}</strong></p>
       {% else %}{% if g.naam not in g.volledig %}<div class="bd-naam2">{{ g.naam }}</div>{% endif %}
-      <p>“{{ g.volledig|truncate(1200) }}”</p>{% endif %}
-      {% if r.bron.taal != 'nl' and g.volledig != g.naam %}<a class="deepl" href="{{ deepl(g.volledig|truncate(1500), r.bron.taal) }}" target="_blank" rel="noopener">vertaal met DeepL</a>{% endif %}
+      <p class="vertaal-tekst">“{{ g.volledig|truncate(1200) }}”</p>{% endif %}
     </div>
     {% endfor %}
+    {% if r.alles_deepl %}{{ vertaalbalk(r.bron.taal, r.alles_deepl) }}{% endif %}
     <div class="bd-voet">Opgehaald {{ a.opgehaald_op[8:10] }}-{{ a.opgehaald_op[5:7] }}-{{ a.opgehaald_op[:4] }} {{ a.opgehaald_op[11:16] }} UTC · <a href="{{ a.url }}">naar de bron</a></div>
   </div>
 </details>
@@ -304,5 +318,52 @@
   Het actuele Nederlandse reisadvies staat op <a href="https://www.nederlandwereldwijd.nl/reisadvies">nederlandwereldwijd.nl/reisadvies</a>.
   De adviezen van andere overheden zijn automatisch opgehaald en kunnen afwijken van hun eigen website: controleer via de bronlinks.</p>
 </main>
+<script>
+/* Vertaalknop: gebruikt de ingebouwde vertaalfunctie van de browser (Edge en Chrome op de computer, versie 138 of
+   nieuwer). Staat die er niet, dan blijft de knop verborgen en is er de DeepL-link. Niets verlaat je computer. */
+(function () {
+  if (!('Translator' in self)) return;
+  document.querySelectorAll('.vertaalknop').forEach(function (kn) {
+    kn.hidden = false;
+    kn.addEventListener('click', function () { klik(kn); });
+  });
+  function blok(kn) { return kn.closest('[data-vertaalblok]'); }
+  function schoon(t) { return t.replace(/^[\u201C"]\s*/, '').replace(/\s*[\u201D"]$/, '').trim(); }
+  async function klik(kn) {
+    var doos = blok(kn), status = kn.parentElement.querySelector('.vertaalstatus');
+    var vertalingen = doos.querySelectorAll('.nl-vertaling');
+    if (kn.dataset.stand === 'nl') {                       // terug naar alleen het origineel
+      vertalingen.forEach(function (e) { e.hidden = true; });
+      kn.textContent = 'Vertaal naar Nederlands'; kn.dataset.stand = ''; status.textContent = ''; return;
+    }
+    if (vertalingen.length) {                              // al vertaald: opnieuw tonen
+      vertalingen.forEach(function (e) { e.hidden = false; });
+      kn.textContent = 'Toon alleen origineel'; kn.dataset.stand = 'nl'; return;
+    }
+    var taal = kn.dataset.taal || doos.dataset.taal;
+    try {
+      var beschikbaar = await Translator.availability({ sourceLanguage: taal, targetLanguage: 'nl' });
+      if (beschikbaar === 'unavailable') throw new Error('Deze taal wordt niet ondersteund door je browser.');
+      kn.disabled = true;
+      status.textContent = beschikbaar === 'available' ? 'Vertalen…' : 'Taalmodel wordt eenmalig gedownload…';
+      var vertaler = await Translator.create({
+        sourceLanguage: taal, targetLanguage: 'nl',
+        monitor: function (m) { m.addEventListener('downloadprogress', function (e) { status.textContent = 'Taalmodel downloaden ' + Math.round(e.loaded * 100) + '%'; }); }
+      });
+      var teksten = Array.from(doos.querySelectorAll('.vertaal-tekst'));
+      for (var i = 0; i < teksten.length; i++) {
+        var nl = await vertaler.translate(schoon(teksten[i].textContent));
+        var d = document.createElement('div'); d.className = 'nl-vertaling';
+        var l = document.createElement('span'); l.className = 'nl-label'; l.textContent = 'Nederlands (machinevertaling door je browser)';
+        d.appendChild(l); d.appendChild(document.createTextNode(nl));
+        teksten[i].insertAdjacentElement('afterend', d);
+      }
+      kn.textContent = 'Toon alleen origineel'; kn.dataset.stand = 'nl'; status.textContent = '';
+    } catch (e) {
+      status.textContent = 'Vertalen in de browser lukte niet (' + (e && e.message ? e.message : e) + '). Gebruik de DeepL-link.';
+    } finally { kn.disabled = false; }
+  }
+})();
+</script>
 </body>
 </html>
