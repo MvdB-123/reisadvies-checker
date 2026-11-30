@@ -76,11 +76,7 @@ def index() -> dict[str, str]:
     return out
 
 
-GEBLOKKEERD = (
-    "Australië laat ons programma niet bij de pagina: de website weigert geautomatiseerde verzoeken uit de "
-    "cloud waar deze pagina elke ochtend wordt opgebouwd (dat is een andere computer dan de jouwe). "
-    "Open de bron en lees het advies daar zelf."
-)
+GEBLOKKEERD = "De site van Australië laat ons niet bij het advies. Controleer het reisadvies handmatig."
 
 
 _geblokkeerd = False  # na één weigering niet bij elk land opnieuw wachten
