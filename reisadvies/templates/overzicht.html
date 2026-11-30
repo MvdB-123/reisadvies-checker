@@ -33,6 +33,9 @@
   .vgl-label { flex: 0 0 190px; font-size: 13px; font-weight: 600; color: var(--zacht); }
   .vgl-label.strenger { color: var(--rood); } .vgl-label.milder { color: #9a4d00; }
   .vgl-nl .vgl-label { color: var(--accent); }
+  .vgl-groepen { display: flex; flex-direction: column; gap: 6px; }
+  .vgl-groep { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .vgl-groep .pil { min-width: 74px; }
   .vgl-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .vgl-uitleg { font-size: 13px; color: var(--zacht); }
   .tag { font-size: 13px; background: #fff; border: 1px solid #c4dbea; border-radius: 4px; padding: 1px 9px; }
@@ -199,7 +202,8 @@
     <div class="vgl-label">Nederland</div>
     <div class="vgl-tags">
       {% if som.nl_kleur %}<span class="pil p-{{ som.nl_kleur.value }}"><span class="stip"></span>{{ som.nl_kleur.value|capitalize }}</span>
-      <span class="vgl-uitleg">voor het land of de rest van het land</span>
+      <span class="vgl-uitleg">voor het land of de rest van het land{% if som.nl_gebied_max %}; strengste deelgebied{% endif %}</span>
+      {% if som.nl_gebied_max %}<span class="pil p-{{ som.nl_gebied_max.value }}"><span class="stip"></span>{{ som.nl_gebied_max.value|capitalize }}</span>{% endif %}
       {% else %}<span class="pil p-geen"><span class="stip"></span>Geen landelijke kleur</span>
       <span class="vgl-uitleg">het Nederlandse advies noemt die niet</span>{% endif %}
     </div>
@@ -214,7 +218,13 @@
   {{ vgl('gelijk', '= Landelijk gelijk', som.gelijk) }}
   {{ vgl('milder', '↓ Landelijk milder', som.milder) }}
   {{ vgl('geen', 'Geen vergelijkbaar niveau', som.geen_kleur) }}
-  {{ vgl('strenger', 'Strengere gebieden', som.strengere_gebieden) }}
+  {% if som.gebied_max %}<div class="vgl-rij vgl-gebieden">
+    <div class="vgl-label">Strengste deelgebied</div>
+    <div class="vgl-groepen">
+      {% for kleur, namen in som.gebied_max %}<div class="vgl-groep"><span class="pil p-{{ kleur.value }}"><span class="stip"></span>{{ kleur.value|capitalize }}</span>
+        {% for n in namen %}<span class="tag">{{ kort_naam(n) }}</span>{% endfor %}</div>{% endfor %}
+    </div>
+  </div>{% endif %}
   {{ vgl('onzeker', 'Onzeker (geen datum)', som.onzeker) }}
   {{ vgl('handmatig', 'Handmatig nalopen', som.niet_beschikbaar) }}
 </section>

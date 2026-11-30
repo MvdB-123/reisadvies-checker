@@ -116,7 +116,18 @@ def samenvatting(adviezen: list[Advies]) -> dict:
         and nl_kleur
         and any(g.niveau.kleur and g.niveau.kleur.ernst > nl_kleur.ernst for g in a.gebieden)
     ]
+    # Strengste deelgebied per overheid, gegroepeerd op kleur (strengste eerst); Nederland erbij ter vergelijking.
+    def _strengste_gebied(a: Advies) -> Kleur | None:
+        kleuren = [g.niveau.kleur for g in a.gebieden if g.niveau.kleur]
+        return max(kleuren, key=lambda k: k.ernst) if kleuren else None
+
+    gebied_max: dict[Kleur, list[str]] = {}
+    for a in adviezen:
+        if a.bron != "nl" and a.status == Status.OK and (k := _strengste_gebied(a)):
+            gebied_max.setdefault(k, []).append(BRONNEN[a.bron].naam)
     return {
+        "nl_gebied_max": _strengste_gebied(nl) if nl and nl.status == Status.OK else None,
+        "gebied_max": sorted(gebied_max.items(), key=lambda kv: -kv[0].ernst),
         "nl_kleur": nl_kleur,
         "strenger": strenger,
         "gelijk": gelijk,

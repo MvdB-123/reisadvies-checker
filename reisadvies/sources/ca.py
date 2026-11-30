@@ -62,13 +62,20 @@ def parse(html: str, iso: str, url: str, bijgewerkt: str = "") -> Advies:
         if not sl:
             continue
         uitleg = tekst(div.find("p"))
+        # Volledige tekst onder de kop: alinea's én opsommingen (de gebieden staan vaak in een lijst).
+        delen = []
+        for el in div.find_all(["p", "li"]):
+            t = tekst(el)
+            if t:
+                delen.append(("– " if el.name == "li" else "") + t)
+        volledig = "\n".join(delen) or uitleg
         if "RegionalAdv" in div.get("class", []):
             if not gebied or gebied.lower() == "regional advisory":
                 gebied = uitleg  # geen gebiedsnaam in de kop: de uitleg noemt het gebied
-            adv.gebieden.append(Gebied(gebied, niveau("ca", sl), brontekst=uitleg))
+            adv.gebieden.append(Gebied(gebied, niveau("ca", sl), brontekst=volledig))
         elif adv.landelijk is None:
             adv.landelijk = niveau("ca", sl)
-            adv.brontekst = uitleg
+            adv.brontekst = volledig
     if adv.landelijk is None:
         adv.melding = "Landelijk niveau niet herkend; zie bron."
     return adv
