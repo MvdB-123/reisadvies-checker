@@ -171,6 +171,9 @@ def render(
                 "gebieden_deepl": deepl_link("\n".join(x["volledig"] for x in gr)[:1800], b.taal)
                 if gr and b.taal != "nl"
                 else "",
+                "alles_deepl": deepl_link("\n".join([a.brontekst or "", *(x["volledig"] for x in gr)]).strip()[:1800], b.taal)
+                if b.taal != "nl" and a.status == Status.OK and (a.brontekst or gr)
+                else "",
                 "gebiedniveaus": list(gebiedniveaus.values()),
                 "gebieden": sorted(
                     a.gebieden, key=lambda g: -(g.niveau.kleur.ernst if g.niveau.kleur else 0)
