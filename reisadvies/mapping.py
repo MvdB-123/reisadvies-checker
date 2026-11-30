@@ -53,23 +53,23 @@ MAPPING: dict[str, dict[str, Niveau]] = {
         ),
     },
     "fr": {
-        "vert": _n("Vigilance normale (vert)", "Normale waakzaamheid", G, L),
-        "jaune": _n("Vigilance renforcée (jaune)", "Verhoogde waakzaamheid", Y, L),
+        "vert": _n("Vigilance normale", "Normale waakzaamheid", G, L),
+        "jaune": _n("Vigilance renforcée", "Verhoogde waakzaamheid", Y, L),
         "orange": _n(
-            "Déconseillé sauf raison impérative (orange)",
+            "Déconseillé sauf raison impérative",
             "Afgeraden tenzij dringende reden",
             O,
             L,
         ),
-        "rouge": _n("Formellement déconseillé (rouge)", "Uitdrukkelijk afgeraden", R, L),
+        "rouge": _n("Formellement déconseillé", "Uitdrukkelijk afgeraden", R, L),
     },
     "de": {
         # Uitleg AA (ReiseUndSicherheit/10.2.8Reisewarnungen): 'Reisewarnungen enthalten einen dringenden
         # Appell, Reisen in ein Land oder eine Region zu unterlassen'; 'Sicherheitshinweise ... kann
         # beinhalten, dass das Auswärtige Amt von Reisen in ein Land abrät.'
-        "reisewarnung": _n("Reisewarnung (Vor Reisen ... wird gewarnt)", "Reiswaarschuwing", R, L),
+        "reisewarnung": _n("Reisewarnung", "Reiswaarschuwing", R, L),
         "teilreisewarnung": _n(
-            "Teilreisewarnung (Vor Reisen in ... wird gewarnt)",
+            "Teilreisewarnung",
             "Reiswaarschuwing voor een deel van het land",
             R,
             L,
@@ -96,8 +96,8 @@ MAPPING: dict[str, dict[str, Niveau]] = {
             L,
         ),
         "geen": _n(
-            "Reise- und Sicherheitshinweise (keine Warnung, kein Abraten)",
-            "Reis- en veiligheidsinformatie, geen waarschuwing of afraden",
+            "Geen waarschuwing of afraden vermeld",
+            "De pagina noemt geen Reisewarnung en geen afraden",
             None,
             X,
             "Duitsland noemt alleen waar het waarschuwt of afraadt. Er staat geen niveau en geen kleur op de "
@@ -142,8 +142,8 @@ MAPPING: dict[str, dict[str, Niveau]] = {
             L,
         ),
         "geen": _n(
-            "Ingen avrådan",
-            "Geen negatief reisadvies",
+            "Geen avrådan vermeld",
+            "Het land staat niet op de lijst met avrådan van het UD",
             None,
             X,
             "Zweden noemt alleen waar het afraadt. Er staat geen niveau en geen kleur; dat er niet wordt afgeraden "
