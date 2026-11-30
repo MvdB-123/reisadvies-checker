@@ -478,7 +478,7 @@ def test_ie_en_au_geblokkeerd_wordt_handmatig_nalopen(monkeypatch):
         mod.index.cache_clear()
         monkeypatch.setattr(mod, "_geblokkeerd", False)
         a = mod.ophalen("TR")
-        assert a.status == Status.HANDMATIG and "cloud" in a.melding
+        assert a.status == Status.HANDMATIG and "handmatig" in a.melding
         assert mod.ophalen("UA").status == Status.HANDMATIG  # tweede land: direct, zonder wachten
         mod.index.cache_clear()
 
