@@ -41,8 +41,20 @@ jobs:
       - name: Vorige data.json downloaden
         run: curl -fsSL "${{ steps.pages.outputs.base_url }}/data.json" -o vorige.json || echo "Geen vorige ronde."
 
+      # Opgeslagen DeepL-vertalingen (bewaard tussen de rondes, zodat alleen nieuwe of gewijzigde teksten
+      # tekens kosten). De sleutel hoort bij het gratis abonnement (eindigt op :fx) en staat als geheim in
+      # GitHub; zonder sleutel draait alles gewoon, alleen zonder vooraf-vertalingen.
+      - name: Vertalingen terugzetten
+        uses: actions/cache@v4
+        with:
+          path: vertalingen.json
+          key: vertalingen-${{ github.run_id }}
+          restore-keys: vertalingen-
+
       - name: Alle landen ophalen en site bouwen
-        run: python -m reisadvies site --uit site --vorige vorige.json
+        env:
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+        run: python -m reisadvies site --uit site --vorige vorige.json --vertalingen vertalingen.json
 
       - uses: actions/upload-pages-artifact@v3
         with:
