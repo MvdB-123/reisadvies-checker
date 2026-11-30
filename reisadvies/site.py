@@ -20,7 +20,17 @@ from .countries import naam
 from .model import Advies, Status
 from .regios import opties as regio_opties
 from .regios import regios_van
-from .report import RECENT_DAGEN, _dagen_geleden, _env, render, samenvatting, verzamel
+from .report import (
+    RECENT_DAGEN,
+    _dagen_geleden,
+    _env,
+    render,
+    samenvatting,
+    strengste,
+    teksten_om_te_vertalen,
+    verzamel,
+)
+from .vertalen import Vertalingen, maak_deepl, vertaal_nieuwe
 from .sources import BRONNEN
 from .sources import nl as nl_bron
 
@@ -116,20 +126,35 @@ def bouw(
     nu: datetime | None = None,
     log=print,
     vorige: Path | None = None,
+    vertalingen_pad: Path | None = None,
+    deepl=None,
 ) -> Path:
     nu = nu or datetime.now(UTC)
     landen = landen or alle_nl_landen()
     (uit / "landen").mkdir(parents=True, exist_ok=True)
     shutil.copytree(Path(__file__).parent / "static" / "fonts", uit / "fonts", dirs_exist_ok=True)
-    rijen = []
+    # Fase 1: alles ophalen. Fase 2: vooraf vertalen, belangrijkste landen eerst. Fase 3: de pagina's schrijven.
+    alle: dict[str, list] = {}
     for i, iso in enumerate(landen, 1):
-        adviezen = verzamel(iso)
-        (uit / "landen" / f"{iso}.html").write_text(
-            render(iso, adviezen, nu=nu, terug="../index.html", fonts="../fonts/"), encoding="utf-8"
-        )
-        rijen.append(samenvat_rij(iso, adviezen, nu))
+        alle[iso] = verzamel(iso)
         log(f"[{i}/{len(landen)}] {iso} {naam(iso)}")
         time.sleep(PAUZE_SECONDEN)
+    vertalingen = Vertalingen(vertalingen_pad)
+    gevraagd = [
+        x
+        for iso in sorted(alle, key=lambda c: (-strengste(alle[c]), c))
+        for x in teksten_om_te_vertalen(alle[iso])
+    ]
+    vertaal_nieuwe(deepl if deepl is not None else maak_deepl(), vertalingen, gevraagd, log)
+    vertalingen.bewaar()
+    rijen = []
+    for iso in landen:
+        adviezen = alle[iso]
+        (uit / "landen" / f"{iso}.html").write_text(
+            render(iso, adviezen, nu=nu, terug="../index.html", fonts="../fonts/", vertalingen=vertalingen),
+            encoding="utf-8",
+        )
+        rijen.append(samenvat_rij(iso, adviezen, nu))
     rijen.sort(key=lambda r: r["naam"])
     vorige_rijen = []
     if vorige and vorige.exists():

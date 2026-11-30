@@ -154,6 +154,9 @@
   <span class="kleur k-geen"><span class="blok" aria-hidden="true"></span>Geen kleur</span>
   {% endif %}
 {%- endmacro %}
+{% macro vooraf(taal, tekst) -%}
+  {% set nl = vertaal(taal, tekst) %}{% if nl %}<div class="nl-vertaling" data-vooraf hidden><span class="nl-label">Nederlands (machinevertaling door DeepL)</span>{{ nl }}</div>{% endif %}
+{%- endmacro %}
 {% macro vertaalbalk(taal, deepl_url) -%}
   <div class="vertaalbalk">
     <button type="button" class="vertaalknop" data-taal="{{ taal }}" hidden>Vertaal naar Nederlands</button>
@@ -253,7 +256,7 @@
         {% if r.gebieden_uitklap %}
         <details class="citaten" data-vertaalblok data-taal="{{ r.bron.taal }}"><summary>Volledige tekst uit de bron ({{ r.gebiedregels|length }})</summary>
           {% for g in r.gebiedregels %}
-          <div class="citaat k-{{ g.kleur }}"><span class="blok"></span><div class="citaat-inhoud"><div class="vertaal-tekst">“{{ g.volledig|truncate(1500) }}”</div></div></div>
+          <div class="citaat k-{{ g.kleur }}"><span class="blok"></span><div class="citaat-inhoud"><div class="vertaal-tekst">“{{ g.weergave }}”</div>{{ vooraf(r.bron.taal, g.weergave) }}</div></div>
           {% endfor %}
           {% if r.gebieden_deepl %}{{ vertaalbalk(r.bron.taal, r.gebieden_deepl) }}{% endif %}
         </details>
@@ -286,14 +289,14 @@
   <div class="bd-inhoud" data-vertaalblok data-taal="{{ r.bron.taal }}">
     {% if a.brontekst %}
     <div class="bd-blok"><div class="bd-kop">Landelijk</div>
-      <p class="vertaal-tekst">“{{ a.brontekst|truncate(3000) }}”</p>
+      <p class="vertaal-tekst">“{{ r.land_tekst }}”</p>{{ vooraf(r.bron.taal, r.land_tekst) }}
     </div>
     {% endif %}
     {% for g in r.gebiedregels %}
     <div class="bd-blok k-{{ g.kleur }}"><div class="bd-kop"><span class="blok"></span>{{ g.kleur|capitalize }} · deelgebied</div>
       {% if g.volledig == g.naam %}<p><strong>{{ g.naam }}</strong></p>
       {% else %}{% if g.naam not in g.volledig %}<div class="bd-naam2">{{ g.naam }}</div>{% endif %}
-      <p class="vertaal-tekst">“{{ g.volledig|truncate(1200) }}”</p>{% endif %}
+      <p class="vertaal-tekst">“{{ g.weergave }}”</p>{{ vooraf(r.bron.taal, g.weergave) }}{% endif %}
     </div>
     {% endfor %}
     {% if r.alles_deepl %}{{ vertaalbalk(r.bron.taal, r.alles_deepl) }}{% endif %}
@@ -319,49 +322,56 @@
   De adviezen van andere overheden zijn automatisch opgehaald en kunnen afwijken van hun eigen website: controleer via de bronlinks.</p>
 </main>
 <script>
-/* Vertaalknop: gebruikt de ingebouwde vertaalfunctie van de browser (Edge en Chrome op de computer, versie 138 of
-   nieuwer). Staat die er niet, dan blijft de knop verborgen en is er de DeepL-link. Niets verlaat je computer. */
+/* Vertaalknop. Vertalingen die de ronde al met DeepL heeft gemaakt, staan verborgen in de pagina en verschijnen
+   direct. Voor teksten zonder vooraf-vertaling gebruikt de knop de ingebouwde vertaalfunctie van de browser
+   (Edge en Chrome op de computer, versie 138 of nieuwer), als die er is. Anders blijft de DeepL-link. */
 (function () {
-  if (!('Translator' in self)) return;
+  var BROWSER = 'Translator' in self;
   document.querySelectorAll('.vertaalknop').forEach(function (kn) {
-    kn.hidden = false;
-    kn.addEventListener('click', function () { klik(kn); });
+    var doos = kn.closest('[data-vertaalblok]');
+    if (BROWSER || doos.querySelector('[data-vooraf]')) kn.hidden = false;
+    kn.addEventListener('click', function () { klik(kn, doos); });
   });
-  function blok(kn) { return kn.closest('[data-vertaalblok]'); }
   function schoon(t) { return t.replace(/^[\u201C"]\s*/, '').replace(/\s*[\u201D"]$/, '').trim(); }
-  async function klik(kn) {
-    var doos = blok(kn), status = kn.parentElement.querySelector('.vertaalstatus');
-    var vertalingen = doos.querySelectorAll('.nl-vertaling');
+  function zonderVertaling(doos) {
+    return Array.from(doos.querySelectorAll('.vertaal-tekst')).filter(function (el) {
+      var v = el.nextElementSibling; return !(v && v.classList.contains('nl-vertaling'));
+    });
+  }
+  async function klik(kn, doos) {
+    var status = kn.parentElement.querySelector('.vertaalstatus');
     if (kn.dataset.stand === 'nl') {                       // terug naar alleen het origineel
-      vertalingen.forEach(function (e) { e.hidden = true; });
+      doos.querySelectorAll('.nl-vertaling').forEach(function (e) { e.hidden = true; });
       kn.textContent = 'Vertaal naar Nederlands'; kn.dataset.stand = ''; status.textContent = ''; return;
     }
-    if (vertalingen.length) {                              // al vertaald: opnieuw tonen
-      vertalingen.forEach(function (e) { e.hidden = false; });
-      kn.textContent = 'Toon alleen origineel'; kn.dataset.stand = 'nl'; return;
+    doos.querySelectorAll('.nl-vertaling').forEach(function (e) { e.hidden = false; });
+    var ontbreekt = zonderVertaling(doos);
+    if (ontbreekt.length && BROWSER) {
+      var taal = kn.dataset.taal || doos.dataset.taal;
+      try {
+        var beschikbaar = await Translator.availability({ sourceLanguage: taal, targetLanguage: 'nl' });
+        if (beschikbaar === 'unavailable') throw new Error('deze taal wordt niet ondersteund door je browser');
+        kn.disabled = true;
+        status.textContent = beschikbaar === 'available' ? 'Vertalen…' : 'Taalmodel wordt eenmalig gedownload…';
+        var vertaler = await Translator.create({
+          sourceLanguage: taal, targetLanguage: 'nl',
+          monitor: function (m) { m.addEventListener('downloadprogress', function (e) { status.textContent = 'Taalmodel downloaden ' + Math.round(e.loaded * 100) + '%'; }); }
+        });
+        for (var i = 0; i < ontbreekt.length; i++) {
+          var nl = await vertaler.translate(schoon(ontbreekt[i].textContent));
+          var d = document.createElement('div'); d.className = 'nl-vertaling';
+          var l = document.createElement('span'); l.className = 'nl-label'; l.textContent = 'Nederlands (machinevertaling door je browser)';
+          d.appendChild(l); d.appendChild(document.createTextNode(nl));
+          ontbreekt[i].insertAdjacentElement('afterend', d);
+        }
+        status.textContent = '';
+      } catch (e) {
+        status.textContent = 'Vertalen in de browser lukte niet (' + (e && e.message ? e.message : e) + '). Gebruik de DeepL-link.';
+      } finally { kn.disabled = false; }
+    } else if (ontbreekt.length) {
+      status.textContent = 'Voor een deel van de teksten is er nog geen vertaling; gebruik de DeepL-link.';
     }
-    var taal = kn.dataset.taal || doos.dataset.taal;
-    try {
-      var beschikbaar = await Translator.availability({ sourceLanguage: taal, targetLanguage: 'nl' });
-      if (beschikbaar === 'unavailable') throw new Error('Deze taal wordt niet ondersteund door je browser.');
-      kn.disabled = true;
-      status.textContent = beschikbaar === 'available' ? 'Vertalen…' : 'Taalmodel wordt eenmalig gedownload…';
-      var vertaler = await Translator.create({
-        sourceLanguage: taal, targetLanguage: 'nl',
-        monitor: function (m) { m.addEventListener('downloadprogress', function (e) { status.textContent = 'Taalmodel downloaden ' + Math.round(e.loaded * 100) + '%'; }); }
-      });
-      var teksten = Array.from(doos.querySelectorAll('.vertaal-tekst'));
-      for (var i = 0; i < teksten.length; i++) {
-        var nl = await vertaler.translate(schoon(teksten[i].textContent));
-        var d = document.createElement('div'); d.className = 'nl-vertaling';
-        var l = document.createElement('span'); l.className = 'nl-label'; l.textContent = 'Nederlands (machinevertaling door je browser)';
-        d.appendChild(l); d.appendChild(document.createTextNode(nl));
-        teksten[i].insertAdjacentElement('afterend', d);
-      }
-      kn.textContent = 'Toon alleen origineel'; kn.dataset.stand = 'nl'; status.textContent = '';
-    } catch (e) {
-      status.textContent = 'Vertalen in de browser lukte niet (' + (e && e.message ? e.message : e) + '). Gebruik de DeepL-link.';
-    } finally { kn.disabled = false; }
+    kn.textContent = 'Toon alleen origineel'; kn.dataset.stand = 'nl';
   }
 })();
 </script>

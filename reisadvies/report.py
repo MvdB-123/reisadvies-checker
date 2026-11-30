@@ -19,7 +19,16 @@ OUD_DAGEN = 365  # ouder dan dit: waarschuwing naast de kleurcode
 KORT_CITAAT = 320  # tekens: het gebied en de reden, meestal de eerste één of twee zinnen
 
 
+WEERGAVE_MAX = 1500  # tekens: de tekst zoals getoond in de uitklapper en de brontekst-sectie (en dus vertaald)
 KORT_GEBIED = 130  # tekens: boven staat alleen kort om welk gebied het gaat; de volledige tekst staat in de uitklapper
+
+
+def inkorten(tekst: str, lengte: int = WEERGAVE_MAX) -> str:
+    """Zoals het sjabloon de tekst toont: op woordgrens afgekapt met '...'. Dezelfde tekst wordt vertaald."""
+    t = " ".join((tekst or "").split())
+    if len(t) <= lengte:
+        return t
+    return t[:lengte].rsplit(" ", 1)[0] + "..."
 
 
 def _gebiedregels(a: Advies) -> list[dict]:
@@ -34,6 +43,7 @@ def _gebiedregels(a: Advies) -> list[dict]:
             "naam": naam,
             "kort": kort,
             "volledig": uitleg or naam,
+            "weergave": inkorten(uitleg or naam),
             "meer": bool(uitleg and uitleg != naam) or kort != naam,  # er is méér te lezen dan de korte naam
         })
     return out
@@ -134,6 +144,7 @@ def render(
     nu: datetime | None = None,
     terug: str | None = None,
     fonts: str | None = None,
+    vertalingen=None,
 ) -> str:
     """fonts: pad naar de meegeleverde lettertypen (alleen in de site); los bestand: systeemletters."""
     nu = nu or datetime.now(UTC)
@@ -164,6 +175,7 @@ def render(
                 "geen_datum": heeft_niveau and not a.gewijzigd_op and not a.gewijzigd_label,
                 "oud": dagen is not None and dagen > OUD_DAGEN,
                 "vergelijk": vergelijk,
+                "land_tekst": inkorten(a.brontekst) if a.status == Status.OK else "",
                 "gebiedregels": (gr := _gebiedregels(a)),
                 # Uitklapper met de volledige teksten: altijd bij een vreemde taal (voor de DeepL-link), anders
                 # alleen als er meer te lezen is dan de korte namen.
@@ -197,6 +209,32 @@ def render(
             citaat=citaat,
             terug=terug,
             fonts=fonts,
+            vertaal=(vertalingen.zoek if vertalingen is not None else (lambda taal, tekst: None)),
         )
     )
 
+
+
+def teksten_om_te_vertalen(adviezen: list[Advies]) -> list[tuple[str, str]]:
+    """(taal, tekst) van alles wat de landpagina toont en vertaald kan worden, voor één land."""
+    uit: list[tuple[str, str]] = []
+    for a in adviezen:
+        b = BRONNEN[a.bron]
+        if b.taal == "nl" or a.status != Status.OK:
+            continue
+        if a.brontekst:
+            uit.append((b.taal, inkorten(a.brontekst)))
+        uit.extend((b.taal, x["weergave"]) for x in _gebiedregels(a))
+    return uit
+
+
+def strengste(adviezen: list[Advies]) -> int:
+    """Hoe streng is het advies in dit land bij de strengste overheid (1-4); voor de volgorde van het vertalen."""
+    n = 0
+    for a in adviezen:
+        if a.landelijk and a.landelijk.kleur:
+            n = max(n, a.landelijk.kleur.ernst)
+        for g in a.gebieden:
+            if g.niveau.kleur:
+                n = max(n, g.niveau.kleur.ernst)
+    return n

@@ -30,6 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     p.add_argument("--uit", default="uitvoer", help="map voor de overzichten (standaard: uitvoer/)")
     p.add_argument("--vorige", help="data.json van de vorige ronde, om wijzigingen te tonen (alleen bij 'site')")
+    p.add_argument("--vertalingen", help="bestand met opgeslagen DeepL-vertalingen (alleen bij 'site'; sleutel via DEEPL_API_KEY)")
     p.add_argument("--bron", action="append", choices=list(BRONNEN), help="alleen deze bron(nen)")
     args = p.parse_args(argv)
 
@@ -45,7 +46,9 @@ def main(argv: list[str] | None = None) -> int:
             print("Land niet herkend.", file=sys.stderr)
             return 1
         uit = Path(args.uit if args.uit != "uitvoer" else "site")
-        print(f"Site gebouwd: {bouw(uit, iso_lijst, vorige=Path(args.vorige) if args.vorige else None)}")
+        print(
+            f"Site gebouwd: {bouw(uit, iso_lijst, vorige=Path(args.vorige) if args.vorige else None, vertalingen_pad=Path(args.vertalingen) if args.vertalingen else None)}"
+        )
         return 0
     if args.landen == ["bronnen"]:
         for b in BRONNEN.values():
