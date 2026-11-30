@@ -76,7 +76,8 @@ def parse(html: str, iso: str, url: str) -> Advies:
             adv.landelijk = niveau("dk", sl)
             adv.brontekst = f"{titel} {sub}".strip()
         else:
-            adv.gebieden.append(Gebied(sub or titel, niveau("dk", sl), brontekst=uitleg))
+            # Letterlijk de tekst op de balk (kop + gebieden); de algemene uitleg achter de "+" is per kleur steeds dezelfde.
+            adv.gebieden.append(Gebied(sub or titel, niveau("dk", sl), brontekst=f"{titel} {sub}".strip()))
     if adv.landelijk is None and not balken and re.search(r"vi har ingen rejsevejledning", html, re.IGNORECASE):
         adv.status = Status.NIET_GEVONDEN
         adv.melding = "Denemarken heeft voor dit land geen reisadvies (op hun pagina: 'Vi har ingen rejsevejledning')."
