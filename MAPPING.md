@@ -21,6 +21,7 @@ Elke overheid heeft haar eigen niveaus. Deze tabel legt vast welke kleur van het
 
 | Bronniveau | Vertaling | Kleur | Soort | Toelichting |
 |---|---|---|---|---|
+| Groen op de officiële kaart van de FCDO | Rest van het land groen in de kaartlegenda | groen | afgeleid | Afgelezen van de kaart bij het Britse reisadvies: het land is (buiten de afwijkende gebieden) groen, de legendakleur die de FCDO gebruikt voor 'See our travel advice before travelling'. Het VK maakt geen onderscheid tussen groen en geel; bekijk de kaart via de bronlink. |
 | FCDO advises against all travel | Ontraadt alle reizen | rood | letterlijk |  |
 | FCDO advises against all but essential travel | Ontraadt alle niet-noodzakelijke reizen | oranje | letterlijk |  |
 | Geen waarschuwing of afraden voor het hele land vermeld |  | — | bestaat niet | Het VK (FCDO) noemt alleen waar het waarschuwt of afraadt. Er staat geen niveau en geen kleur op de pagina; dat er niet wordt gewaarschuwd of afgeraden volgt alleen uit het ontbreken daarvan. Lees de bron via de link. |
