@@ -9,6 +9,7 @@ Claude-artifact. De startpagina is het bookmarkadres.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import shutil
 import time
@@ -120,6 +121,9 @@ def wijzigingen(vorige: list[dict], nieuwe: list[dict]) -> list[dict]:
     return uit
 
 
+TRAGE_BRONNEN = ("ie", "au")
+
+
 def bouw(
     uit: Path,
     landen: list[str] | None = None,
@@ -134,11 +138,22 @@ def bouw(
     (uit / "landen").mkdir(parents=True, exist_ok=True)
     shutil.copytree(Path(__file__).parent / "static" / "fonts", uit / "fonts", dirs_exist_ok=True)
     # Fase 1: alles ophalen. Fase 2: vooraf vertalen, belangrijkste landen eerst. Fase 3: de pagina's schrijven.
+    # Ierland en Australië lopen (in de cloud) via de leesdienst: trager en met een tempolimiet.
+    # Die halen we daarom parallel aan de rest op, over alle landen heen.
+    traag = [b for b in TRAGE_BRONNEN if b in BRONNEN]
+    snel = [b for b in BRONNEN if b not in traag]
     alle: dict[str, list] = {}
-    for i, iso in enumerate(landen, 1):
-        alle[iso] = verzamel(iso)
-        log(f"[{i}/{len(landen)}] {iso} {naam(iso)}")
-        time.sleep(PAUZE_SECONDEN)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        later = {(iso, b): pool.submit(BRONNEN[b].haal, iso) for iso in landen for b in traag}
+        for i, iso in enumerate(landen, 1):
+            alle[iso] = verzamel(iso, snel)
+            log(f"[{i}/{len(landen)}] {iso} {naam(iso)}")
+            time.sleep(PAUZE_SECONDEN)
+        for iso in landen:
+            per_bron = {a.bron: a for a in alle[iso]}
+            per_bron.update({b: later[(iso, b)].result() for b in traag})
+            alle[iso] = [per_bron[b] for b in BRONNEN]
+        log(f"Ierland en Australië: {sum(a.status.value == 'ok' for iso in landen for a in alle[iso] if a.bron in traag)} van {len(landen) * len(traag)} opgehaald")
     vertalingen = Vertalingen(vertalingen_pad)
     gevraagd = [
         x

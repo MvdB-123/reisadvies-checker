@@ -149,3 +149,24 @@ def datum(s: str) -> str | None:
         if mnd:
             return date(int(m.group(3)), mnd, int(m.group(1))).isoformat()
     return None
+
+
+class LeesRoute:
+    """Haalt een bron eerst rechtstreeks op; weigert de site ons (datacenter), dan via de leesdienst.
+
+    Na één weigering gaan de volgende verzoeken van die bron meteen via de leesdienst."""
+
+    def __init__(self):
+        self.via_lezer = False
+
+    def html(self, url: str) -> str:
+        from .. import http
+
+        if not self.via_lezer:
+            try:
+                return http.text(url)
+            except http.OphaalFout as e:
+                if not (e.status in (401, 403) or e.status is None or e.status >= 500):
+                    raise
+                self.via_lezer = True
+        return http.via_lezer(url)

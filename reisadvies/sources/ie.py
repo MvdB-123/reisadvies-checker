@@ -22,7 +22,7 @@ from .. import http
 from ..countries import koppel
 from ..mapping import niveau
 from ..model import Advies, Gebied, Soort, Status
-from .base import Bron, datum, niet_gevonden, soep, tekst
+from .base import Bron, LeesRoute, datum, niet_gevonden, soep, tekst
 
 BASIS = "https://www.ireland.ie"
 WEB = BASIS + "/en/dfa/overseas-travel/advice/"
@@ -124,7 +124,7 @@ def parse(html: str, iso: str, url: str) -> Advies:
 
 @lru_cache(maxsize=1)
 def index() -> dict[str, str]:
-    s = soep(http.text(WEB))
+    s = soep(_route.html(WEB))
     out: dict[str, str] = {}
     for a in s.find_all("a", href=True):
         m = re.search(r"/en/dfa/overseas-travel/advice/([a-z0-9-]+)/?$", a["href"])
@@ -135,26 +135,30 @@ def index() -> dict[str, str]:
     return out
 
 
-GEBLOKKEERD = "De site van Ierland laat ons niet bij het advies. Controleer het reisadvies handmatig."
+NIET_OPGEHAALD = "Het advies van Ierland kon deze ronde niet worden opgehaald. Controleer het reisadvies handmatig."
+
+_route = LeesRoute()
 
 
-_geblokkeerd = False  # na één weigering niet bij elk land opnieuw wachten
+def _niet_opgehaald(iso: str, url: str, reden: str = "") -> Advies:
+    return Advies("ie", iso, Status.HANDMATIG, url=url, melding=NIET_OPGEHAALD + (f" ({reden})" if reden else ""))
 
 
 def ophalen(iso: str) -> Advies:
-    global _geblokkeerd
-    if _geblokkeerd:
-        return Advies("ie", iso, Status.HANDMATIG, url=WEB, melding=GEBLOKKEERD)
     try:
         url = koppel(iso, "en", index())
-        if not url:
-            return niet_gevonden("ie", iso, WEB)
-        return parse(http.text(url), iso, url)
     except http.OphaalFout as e:
-        if e.status in (401, 403) or e.status is None or e.status >= 500:
-            _geblokkeerd = True
-            return Advies("ie", iso, Status.HANDMATIG, url=WEB, melding=GEBLOKKEERD)
-        raise
+        return _niet_opgehaald(iso, WEB, "overzichtspagina niet bereikbaar")
+    if not url:
+        return niet_gevonden("ie", iso, WEB)
+    try:
+        adv = parse(_route.html(url), iso, url)
+    except http.OphaalFout:
+        return _niet_opgehaald(iso, url)
+    # Een pagina zonder niveau én zonder datum is geen advies (foutpagina, wachtkamer): niet tonen.
+    if adv.landelijk is None and adv.gewijzigd_op is None:
+        return _niet_opgehaald(iso, url, "pagina bevatte geen advies")
+    return adv
 
 
 BRON = Bron("ie", "Ierland", "🇮🇪", "en", WEB, _ophalen=ophalen)

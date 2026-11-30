@@ -474,13 +474,47 @@ def test_ie_en_au_geblokkeerd_wordt_handmatig_nalopen(monkeypatch):
         raise http.OphaalFout(f"{url}: HTTP 403", 403)
 
     monkeypatch.setattr(http, "text", weiger)
+    monkeypatch.setattr(http, "via_lezer", weiger)
     for mod in (ie, au):
         mod.index.cache_clear()
-        monkeypatch.setattr(mod, "_geblokkeerd", False)
+        monkeypatch.setattr(mod, "_route", __import__("reisadvies.sources.base", fromlist=["x"]).LeesRoute())
         a = mod.ophalen("TR")
         assert a.status == Status.HANDMATIG and "handmatig" in a.melding
-        assert mod.ophalen("UA").status == Status.HANDMATIG  # tweede land: direct, zonder wachten
         mod.index.cache_clear()
+
+
+def test_au_via_leesdienst_als_site_weigert(monkeypatch):
+    """Rechtstreeks geweigerd (datacenter): dan live via de leesdienst; een lege pagina is 'niet opgehaald'."""
+    from reisadvies import http
+    from reisadvies.sources.base import LeesRoute
+
+    def weiger(url):
+        raise http.OphaalFout(f"{url}: HTTP 403", 403)
+
+    gevraagd = []
+
+    def lezer(url):
+        gevraagd.append(url)
+        return lees("au_UA.html") if "ukraine" in url else "<html><title>Page not found</title></html>"
+
+    monkeypatch.setattr(http, "text", weiger)
+    monkeypatch.setattr(http, "via_lezer", lezer)
+    monkeypatch.setattr(au, "_route", LeesRoute())
+    monkeypatch.setattr(au, "index", lambda: {"Ukraine": "https://x/europe/ukraine", "Türkiye": "https://x/asia/turkey"})
+    ua = au.ophalen("UA")
+    assert ua.status == Status.OK and ua.landelijk.kleur == Kleur.ROOD
+    tr = au.ophalen("TR")
+    assert tr.status == Status.HANDMATIG and "geen advies" in tr.melding
+    assert gevraagd == ["https://x/europe/ukraine", "https://x/asia/turkey"]
+
+
+def test_au_niveaulink_met_spatie():
+    html = ('<div class="paragraph--type--advice-level"><div class="field--name-field-location">'
+            '<a href="https://x/explained#level2 ">Exercise a high degree of caution</a></div>'
+            '<div class="field--name-field-description"><p>Exercise a high degree of caution in France due to the threat of terrorism.</p></div></div>'
+            '<div class="views-field-field-overall-advice-level">Overall: Exercise a high degree of caution</div>')
+    a = au.parse(html, "FR", "x")
+    assert a.landelijk.kleur == Kleur.GEEL and "terrorism" in a.brontekst
 
 
 # ---------- Frankrijk: kleur afgelezen van de kaart ----------

@@ -93,6 +93,7 @@ def test_pagina_toont_vooraf_vertaling_verborgen_naast_het_origineel():
 
     a = Advies("fr", "AM", Status.OK, url="https://x", landelijk=niveau("fr", "jaune"))
     a.brontekst = "Vigilance renforcée sur tout le territoire."
+    a.gewijzigd_op = "2026-11-01"  # zonder datum toont de tabel bewust geen teksten (onzeker)
     a.gebieden = [Gebied("zone rouge", niveau("fr", "rouge"), brontekst="Il est formellement déconseillé de s'y rendre.")]
     opgeslagen = v.Vertalingen()
     opgeslagen.data[v.sleutel("fr", inkorten(a.gebieden[0].brontekst))] = "Het wordt formeel afgeraden om er heen te gaan."

@@ -25,9 +25,9 @@ frontend kan de gegevens ophalen zonder zelf een server nodig te hebben.
 | Denemarken | direct | |
 | Oostenrijk | direct | |
 | Canada | direct | |
-| Ierland | direct, alleen vanaf kantoornetwerk | weigert datacenters, ook Cloudflare; zie hieronder |
+| Ierland | via leesdienst (in de cloud) | weigert datacenters; zie hieronder |
 | Verenigde Staten | via feed | alle landen in één bestand, zie hieronder |
-| Australië | direct, alleen vanaf kantoornetwerk | weigert datacenters, ook Cloudflare; zie hieronder |
+| Australië | via leesdienst (in de cloud) | weigert datacenters; zie hieronder |
 | Zweden | direct | UD's lijst van avrådan op regeringen.se |
 
 ## Verenigde Staten — de beste bron
@@ -106,7 +106,22 @@ Daarom gelden deze eisen voor elke bron, niet voor een enkele:
 4. **De mapping periodiek tegen de bronnen houden**, niet alleen de landenadviezen. Een
    overheid kan haar hele schaal wijzigen.
 
-## Ierland en Australië — getest op 25 november 2026
+## Ierland en Australië — via de leesdienst (besluit eigenaar 30-11-2026)
+
+De eigenaar heeft besloten dat deze twee via de openbare leesdienst `r.jina.ai` mogen worden
+opgehaald (`http.via_lezer`). Werkwijze:
+
+- Eerst rechtstreeks; weigert de site (401/403/5xx), dan gaan die bron en de rest van de ronde via
+  de leesdienst. Vanaf een kantoornetwerk blijft het dus gewoon rechtstreeks.
+- Altijd met `X-No-Cache: true`: de leesdienst haalt de pagina op het moment zelf op, geen
+  opgeslagen versie.
+- Maximaal ongeveer 19 verzoeken per minuut (gratis laag); bij 429/503 tot twee keer opnieuw.
+- Een pagina zonder niveau én zonder datum (foutpagina, wachtkamer) of een mislukt verzoek wordt
+  "niet opgehaald — handmatig nalopen", nooit "geen risico".
+- Getest op 30-11-2026: Armenië, Thailand, Frankrijk en Israël (Australië) en Armenië (Ierland)
+  kwamen overeen met de live pagina's.
+
+### Eerdere test, 25 november 2026
 
 Beide weigeren verzoeken uit datacenters: vanuit de Claude Code-omgeving (403 en een hangende
 verbinding) en ook via een eigen Cloudflare Worker (Ierland 403, Australië 520). De eerdere

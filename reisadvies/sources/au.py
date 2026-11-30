@@ -7,7 +7,7 @@
          Blok 'Advice levels': per .paragraph--type--advice-level het niveau (link #level1-4) en
          een letterlijke zin met gebied en reden. Het blok met het 'Overall'-niveau is het land.
 
-Smartraveller weigert verzoeken uit datacenters; vanaf een kantoornetwerk werkt het wel.
+Smartraveller weigert verzoeken uit datacenters; dan halen we live op via de leesdienst (http.via_lezer).
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from .. import http
 from ..countries import koppel
 from ..mapping import niveau
 from ..model import Advies, Gebied, Status
-from .base import Bron, datum, niet_gevonden, soep, tekst
+from .base import Bron, LeesRoute, datum, niet_gevonden, soep, tekst
 
 BASIS = "https://www.smartraveller.gov.au"
 WEB = BASIS + "/destinations"
@@ -50,7 +50,7 @@ def parse(html: str, iso: str, url: str) -> Advies:
     overall = _niveau_uit_tekst(tekst(s.select_one(".views-field-field-overall-advice-level")))
     for p in s.select(".paragraph--type--advice-level"):
         a = p.select_one(".field--name-field-location a[href*='#level']")
-        n = a["href"].rsplit("#level", 1)[-1] if a else _niveau_uit_tekst(tekst(p))
+        n = a["href"].rsplit("#level", 1)[-1].strip() if a else _niveau_uit_tekst(tekst(p))
         zin = tekst(p.select_one(".field--name-field-description"))
         if n not in ("1", "2", "3", "4") or not zin:
             continue
@@ -68,7 +68,7 @@ def parse(html: str, iso: str, url: str) -> Advies:
 
 @lru_cache(maxsize=1)
 def index() -> dict[str, str]:
-    s = soep(http.text(WEB))
+    s = soep(_route.html(WEB))
     out: dict[str, str] = {}
     for a in s.find_all("a", href=True):
         if re.search(r"/destinations/[a-z-]+/[a-z0-9-]+/?$", a["href"]) and tekst(a):
@@ -76,26 +76,30 @@ def index() -> dict[str, str]:
     return out
 
 
-GEBLOKKEERD = "De site van Australië laat ons niet bij het advies. Controleer het reisadvies handmatig."
+NIET_OPGEHAALD = "Het advies van Australië kon deze ronde niet worden opgehaald. Controleer het reisadvies handmatig."
+
+_route = LeesRoute()
 
 
-_geblokkeerd = False  # na één weigering niet bij elk land opnieuw wachten
+def _niet_opgehaald(iso: str, url: str, reden: str = "") -> Advies:
+    return Advies("au", iso, Status.HANDMATIG, url=url, melding=NIET_OPGEHAALD + (f" ({reden})" if reden else ""))
 
 
 def ophalen(iso: str) -> Advies:
-    global _geblokkeerd
-    if _geblokkeerd:
-        return Advies("au", iso, Status.HANDMATIG, url=WEB, melding=GEBLOKKEERD)
     try:
         url = koppel(iso, "en", index())
-        if not url:
-            return niet_gevonden("au", iso, WEB)
-        return parse(http.text(url), iso, url)
     except http.OphaalFout as e:
-        if e.status in (401, 403) or e.status is None or e.status >= 500:
-            _geblokkeerd = True
-            return Advies("au", iso, Status.HANDMATIG, url=WEB, melding=GEBLOKKEERD)
-        raise
+        return _niet_opgehaald(iso, WEB, "overzichtspagina niet bereikbaar")
+    if not url:
+        return niet_gevonden("au", iso, WEB)
+    try:
+        adv = parse(_route.html(url), iso, url)
+    except http.OphaalFout:
+        return _niet_opgehaald(iso, url)
+    # Een pagina zonder niveau én zonder datum is geen advies (foutpagina, wachtkamer): niet tonen.
+    if adv.landelijk is None and adv.gewijzigd_op is None:
+        return _niet_opgehaald(iso, url, "pagina bevatte geen advies")
+    return adv
 
 
 BRON = Bron("au", "Australië", "🇦🇺", "en", WEB, _ophalen=ophalen)
