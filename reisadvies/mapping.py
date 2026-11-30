@@ -43,13 +43,12 @@ MAPPING: dict[str, dict[str, Niveau]] = {
             L,
         ),
         "geen": _n(
-            "Geen afraden voor het hele land vermeld",
+            "Geen waarschuwing of afraden voor het hele land vermeld",
             "",
             None,
             X,
-            "De FCDO noemt alleen waar zij afraadt. Er staat geen niveau en geen kleur op de pagina; dat er niet "
-            "wordt afgeraden volgt alleen uit het ontbreken van een waarschuwing. Zie ook de kaart en de tekst "
-            "(bijvoorbeeld 'Regional tensions') via de bronlink.",
+            "Het VK (FCDO) noemt alleen waar het waarschuwt of afraadt. Er staat geen niveau en geen kleur op de pagina; "
+            "dat er niet wordt gewaarschuwd of afgeraden volgt alleen uit het ontbreken daarvan. Lees de bron via de link.",
         ),
     },
     "fr": {
@@ -100,8 +99,8 @@ MAPPING: dict[str, dict[str, Niveau]] = {
             "",
             None,
             X,
-            "Duitsland noemt alleen waar het waarschuwt of afraadt. Er staat geen niveau en geen kleur op de "
-            "pagina; dat er niet wordt gewaarschuwd of afgeraden volgt alleen uit het ontbreken daarvan.",
+            "Duitsland noemt alleen waar het waarschuwt of afraadt. Er staat geen niveau en geen kleur op de pagina; "
+            "dat er niet wordt gewaarschuwd of afgeraden volgt alleen uit het ontbreken daarvan. Lees de bron via de link.",
         ),
     },
     "dk": {
@@ -142,12 +141,12 @@ MAPPING: dict[str, dict[str, Niveau]] = {
             L,
         ),
         "geen": _n(
-            "Geen avrådan voor het hele land vermeld",
+            "Geen waarschuwing of afraden voor het hele land vermeld",
             "",
             None,
             X,
-            "Zweden noemt alleen waar het afraadt. Er staat geen niveau en geen kleur; dat er niet wordt afgeraden "
-            "volgt alleen uit het ontbreken van het land op de lijst met afraden van het UD.",
+            "Zweden (UD) noemt alleen waar het waarschuwt of afraadt. Er staat geen niveau en geen kleur op de lijst van het UD; "
+            "dat er niet wordt gewaarschuwd of afgeraden volgt alleen uit het ontbreken daarvan. Lees de bron via de link.",
         ),
     },
     "us": {
