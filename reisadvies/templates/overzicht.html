@@ -294,9 +294,9 @@
           <div class="citaat-kop">Algemeen</div>
           <div class="citaat"><div class="citaat-inhoud"><div class="vertaal-tekst">“{{ r.land_tekst }}”</div>{{ vooraf(r.bron.taal, r.land_tekst) }}</div></div>
           {% endif %}
-          {% if r.gebiedregels and r.gebieden_uitklap %}
+          {% if r.gebiedcitaten and r.gebieden_uitklap %}
           <div class="citaat-kop">Deelgebieden</div>
-          {% for g in r.gebiedregels %}
+          {% for g in r.gebiedcitaten %}
           <div class="citaat k-{{ g.kleur }}"><span class="blok"></span><div class="citaat-inhoud"><div class="vertaal-tekst">“{{ g.weergave }}”</div>{{ vooraf(r.bron.taal, g.weergave) }}</div></div>
           {% endfor %}
           {% endif %}

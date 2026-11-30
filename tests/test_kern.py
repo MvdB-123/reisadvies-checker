@@ -167,3 +167,19 @@ def test_gebiedregels_kort_boven_en_volledig_in_de_uitklapper():
     assert lang_r["kort"].endswith("…") and len(lang_r["kort"]) <= KORT_GEBIED + 2
     assert lang_r["volledig"].startswith("Vor Reisen in die Region") and lang_r["meer"]
     assert regels["Nord"]["meer"] is False and regels["Nord"]["kort"] == "Nord"  # alleen een naam: niets uit te klappen
+
+
+def test_deelgebied_citaat_niet_dubbel_als_het_al_in_de_algemene_tekst_staat():
+    from reisadvies.mapping import niveau
+    from reisadvies.model import Advies, Gebied, Status
+    from reisadvies.report import render
+
+    zin = "Följande avrådan gäller: UD avråder från alla resor till gränsen."
+    a = Advies("se", "AM", Status.OK, url="https://x", landelijk=None)
+    a.gewijzigd_op = "2026-01-28"
+    a.brontekst = "UD har beslutat att lätta avrådan. " + zin + " Avrådan gäller tills vidare."
+    a.gebieden = [Gebied("gränsen", niveau("se", "alla"), brontekst=zin)]
+    html = render("AM", [a])
+    uitklap = html.split('<details class="citaten"', 1)[1].split("</details>", 1)[0]
+    assert uitklap.count("Följande avrådan gäller") == 1  # alleen in de algemene tekst
+    assert "Deelgebieden</div>" not in uitklap

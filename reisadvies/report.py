@@ -188,6 +188,11 @@ def render(
                 "vergelijk": vergelijk,
                 "land_tekst": inkorten(a.brontekst) if a.status == Status.OK else "",
                 "gebiedregels": (gr := _gebiedregels(a)),
+                # Citaten die al letterlijk in de algemene tekst staan, tonen we in de uitklapper niet nog eens.
+                "gebiedcitaten": [
+                    g for g in gr
+                    if " ".join(g["weergave"].split()) not in " ".join(inkorten(a.brontekst or "").split())
+                ],
                 # Uitklapper met de volledige teksten: altijd bij een vreemde taal (voor de DeepL-link), anders
                 # alleen als er meer te lezen is dan de korte namen.
                 "gebieden_uitklap": bool(gr) and (b.taal != "nl" or any(x["meer"] for x in gr)),
