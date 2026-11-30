@@ -23,27 +23,27 @@ Elke overheid heeft haar eigen niveaus. Deze tabel legt vast welke kleur van het
 |---|---|---|---|---|
 | FCDO advises against all travel | Ontraadt alle reizen | rood | letterlijk |  |
 | FCDO advises against all but essential travel | Ontraadt alle niet-noodzakelijke reizen | oranje | letterlijk |  |
-| No FCDO advice against travel | Geen negatief reisadvies van de FCDO | — | bestaat niet | Het VK kent geen onderscheid tussen groen en geel: zonder 'advise against' is het advies alleen 'lees de risico's'. Dat kan groen of geel zijn. |
+| Geen afraden vermeld | De pagina noemt geen land of gebied waarvoor de FCDO afraadt | — | bestaat niet | De FCDO noemt alleen waar zij afraadt. Er staat geen niveau en geen kleur op de pagina; dat er niet wordt afgeraden volgt alleen uit het ontbreken van een waarschuwing. Zie ook de kaart en de tekst (bijvoorbeeld 'Regional tensions') via de bronlink. |
 
 ## Frankrijk
 
 | Bronniveau | Vertaling | Kleur | Soort | Toelichting |
 |---|---|---|---|---|
-| Vigilance normale (vert) | Normale waakzaamheid | groen | letterlijk |  |
-| Vigilance renforcée (jaune) | Verhoogde waakzaamheid | geel | letterlijk |  |
-| Déconseillé sauf raison impérative (orange) | Afgeraden tenzij dringende reden | oranje | letterlijk |  |
-| Formellement déconseillé (rouge) | Uitdrukkelijk afgeraden | rood | letterlijk |  |
+| Vigilance normale | Normale waakzaamheid | groen | letterlijk |  |
+| Vigilance renforcée | Verhoogde waakzaamheid | geel | letterlijk |  |
+| Déconseillé sauf raison impérative | Afgeraden tenzij dringende reden | oranje | letterlijk |  |
+| Formellement déconseillé | Uitdrukkelijk afgeraden | rood | letterlijk |  |
 
 ## Duitsland
 
 | Bronniveau | Vertaling | Kleur | Soort | Toelichting |
 |---|---|---|---|---|
-| Reisewarnung (Vor Reisen ... wird gewarnt) | Reiswaarschuwing | rood | letterlijk |  |
-| Teilreisewarnung (Vor Reisen in ... wird gewarnt) | Reiswaarschuwing voor een deel van het land | rood | letterlijk |  |
+| Reisewarnung | Reiswaarschuwing | rood | letterlijk |  |
+| Teilreisewarnung | Reiswaarschuwing voor een deel van het land | rood | letterlijk |  |
 | Von Reisen ... wird dringend abgeraten | Van reizen wordt dringend afgeraden | oranje | afgeleid | Sterker dan 'abgeraten', zwakker dan een Reisewarnung. Het AA raadt álle reizen af, niet alleen niet-noodzakelijke; daarom oranje met de kanttekening dat het richting rood gaat. |
 | Von Reisen ... wird abgeraten | Van reizen wordt afgeraden | oranje | afgeleid | Het AA raadt reizen af zonder formele waarschuwing. Ligt het dichtst bij oranje. |
 | Von nicht notwendigen Reisen ... wird abgeraten | Van niet-noodzakelijke reizen wordt afgeraden | oranje | letterlijk |  |
-| Reise- und Sicherheitshinweise (keine Warnung, kein Abraten) | Reis- en veiligheidsinformatie, geen waarschuwing of afraden | — | bestaat niet | Duitsland kent alleen waarschuwen en afraden; daaronder geen onderscheid tussen groen en geel. |
+| Geen waarschuwing of afraden vermeld | De pagina noemt geen Reisewarnung en geen afraden | — | bestaat niet | Duitsland noemt alleen waar het waarschuwt of afraadt. Er staat geen niveau en geen kleur op de pagina; dat er niet wordt gewaarschuwd of afgeraden volgt alleen uit het ontbreken daarvan. |
 
 ## Denemarken
 
@@ -70,7 +70,7 @@ Elke overheid heeft haar eigen niveaus. Deze tabel legt vast welke kleur van het
 | UD avråder från alla resor och uppmanar svenskar att lämna landet | Ontraadt alle reizen en roept op het land te verlaten | rood | letterlijk |  |
 | UD avråder från alla resor | Ontraadt alle reizen | rood | letterlijk |  |
 | UD avråder från icke nödvändiga resor | Ontraadt niet-noodzakelijke reizen | oranje | letterlijk |  |
-| Ingen avrådan | Geen negatief reisadvies | — | bestaat niet | Zweden kent alleen 'avrådan'; daaronder geen onderscheid tussen groen en geel. |
+| Geen avrådan vermeld | Het land staat niet op de lijst met avrådan van het UD | — | bestaat niet | Zweden noemt alleen waar het afraadt. Er staat geen niveau en geen kleur; dat er niet wordt afgeraden volgt alleen uit het ontbreken van het land op de lijst met afraden van het UD. |
 
 ## Verenigde Staten
 
