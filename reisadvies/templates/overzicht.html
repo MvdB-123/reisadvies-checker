@@ -270,7 +270,7 @@
         <div class="nrij">
           <div class="npil">{{ pil(nv) }}<span class="sub">{{ label }}</span></div>
           <div class="ntekst"><span class="orig">{{ nv.bronlabel }}</span>
-            <span class="nl">{{ nv.vertaling }}</span></div>
+            {% if nv.vertaling %}<span class="nl">{{ nv.vertaling }}</span>{% endif %}</div>
         </div>
         {%- endmacro %}
         {% if a.landelijk %}{{ niveaurij(a.landelijk, 'Algemeen') }}

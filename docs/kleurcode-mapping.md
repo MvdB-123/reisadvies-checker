@@ -99,7 +99,7 @@ Vorsicht` wel in adviesteksten, maar niet als officieel niveau — vandaar `afge
 Het Verenigd Koninkrijk, Duitsland en Zweden noemen alleen waar ze waarschuwen of afraden. Staat er niets, dan
 staat er ook geen niveau en geen kleur op de pagina. De matrix van NWW noemt hier groen, maar die bewoording
 ("Take normal precautions", "Keine besonderen Sicherheitshinweise") staat niet (meer) op hun pagina's. De tool
-neemt dat niet aan: er staat "Geen afraden vermeld" zonder kleur, met een toelichting. Nergens in het overzicht
+neemt dat niet aan: er staat "Geen afraden voor het hele land vermeld" zonder kleur, met een toelichting. Nergens in het overzicht
 wordt een kleur gekozen die de bron zelf niet noemt.
 
 ## Nog te controleren

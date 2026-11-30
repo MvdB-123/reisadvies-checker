@@ -43,8 +43,8 @@ MAPPING: dict[str, dict[str, Niveau]] = {
             L,
         ),
         "geen": _n(
-            "Geen afraden vermeld",
-            "De pagina noemt geen land of gebied waarvoor de FCDO afraadt",
+            "Geen afraden voor het hele land vermeld",
+            "",
             None,
             X,
             "De FCDO noemt alleen waar zij afraadt. Er staat geen niveau en geen kleur op de pagina; dat er niet "
@@ -96,8 +96,8 @@ MAPPING: dict[str, dict[str, Niveau]] = {
             L,
         ),
         "geen": _n(
-            "Geen waarschuwing of afraden vermeld",
-            "De pagina noemt geen Reisewarnung en geen afraden",
+            "Geen waarschuwing of afraden voor het hele land vermeld",
+            "",
             None,
             X,
             "Duitsland noemt alleen waar het waarschuwt of afraadt. Er staat geen niveau en geen kleur op de "
@@ -142,8 +142,8 @@ MAPPING: dict[str, dict[str, Niveau]] = {
             L,
         ),
         "geen": _n(
-            "Geen avrådan vermeld",
-            "Het land staat niet op de lijst met avrådan van het UD",
+            "Geen avrådan voor het hele land vermeld",
+            "",
             None,
             X,
             "Zweden noemt alleen waar het afraadt. Er staat geen niveau en geen kleur; dat er niet wordt afgeraden "

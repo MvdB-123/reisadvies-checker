@@ -48,7 +48,8 @@ def test_mappingtabel_volledig_en_consistent():
                 assert n.kleur is None, (bron, sleutel)
             else:
                 assert n.kleur is not None, (bron, sleutel)
-            assert n.bronlabel and n.vertaling
+            # Een vertaling is verplicht, behalve bij 'geen niveau': dat label is al Nederlands.
+            assert n.bronlabel and (n.vertaling or n.soort == Soort.BESTAAT_NIET), (bron, sleutel)
 
 
 def test_niveau_is_kopie():
