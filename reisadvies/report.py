@@ -209,6 +209,7 @@ def render(
             citaat=citaat,
             terug=terug,
             fonts=fonts,
+            kort_naam=lambda n: next((b.kort for b in BRONNEN.values() if b.naam == n), n),
             vertaal=(vertalingen.zoek if vertalingen is not None else (lambda taal, tekst: None)),
         )
     )

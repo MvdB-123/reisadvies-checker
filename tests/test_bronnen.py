@@ -695,3 +695,59 @@ def test_de_oproep_land_te_verlaten_hoort_bij_het_landelijke_niveau():
     }
     a = de.parse("1", v, "ML")
     assert "zu verlassen" in a.brontekst
+
+
+def _us_item(beschrijving, titel="Armenia - Level 2: Exercise Increased Caution"):
+    import xml.etree.ElementTree as ET
+
+    item = ET.Element("item")
+    ET.SubElement(item, "title").text = titel
+    ET.SubElement(item, "pubDate").text = "Fri, 05 Sep 2025 00:00:00 GMT"
+    ET.SubElement(item, "link").text = "https://x"
+    c = ET.SubElement(item, "category", domain="Threat-Level")
+    c.text = "Level 2: Exercise Increased Caution"
+    ET.SubElement(item, "description").text = beschrijving
+    return item
+
+
+def test_us_kopzin_met_gebieden_in_een_lijst_eronder():
+    a = us.parse(
+        _us_item(
+            "<p>in <b>Armenia</b> due to areas of conflict.</p>"
+            "<p><b>Do Not Travel</b> To These Areas for Any Reason:</p><ul><li>The border region with Azerbaijan.</li></ul>"
+            "<p>Americans should reconsider travel to:</p><ul><li>Western Desert due to terrorism.</li></ul>"
+        ),
+        "AM",
+    )
+    assert [(g.niveau.kleur, g.omschrijving) for g in a.gebieden] == [
+        (Kleur.ROOD, "The border region with Azerbaijan"),
+        (Kleur.ORANJE, "Western Desert"),
+    ]
+    assert "Do Not Travel To These Areas for Any Reason:" in a.gebieden[0].brontekst
+
+
+def test_us_kopzin_met_gebieden_als_losse_alineas_stopt_bij_de_volgende_kop():
+    a = us.parse(
+        _us_item(
+            "<p>to Colombia due to crime.</p>"
+            "<p><b>Do Not Travel to: </b></p>"
+            "<p><b>Arauca and Cauca</b> departments due to <b>crime</b>.</p>"
+            "<p>Within 10km of the border due to kidnapping.</p>"
+            "<p><b>Reconsider Travel to:</b></p>"
+            "<p>Bogota due to crime.</p>"
+            "<p>Gewone alinea zonder gebied.</p>",
+            titel="Colombia - Level 2: Exercise Increased Caution",
+        ),
+        "CO",
+    )
+    assert [(g.niveau.kleur, g.omschrijving) for g in a.gebieden] == [
+        (Kleur.ROOD, "Arauca and Cauca departments"),
+        (Kleur.ROOD, "Within 10km of the border"),
+        (Kleur.ORANJE, "Bogota"),
+    ]
+
+
+def test_bron_kort_vk_en_vs():
+    from reisadvies.sources import BRONNEN
+
+    assert BRONNEN["uk"].kort == "VK" and BRONNEN["us"].kort == "VS" and BRONNEN["de"].kort == "Duitsland"

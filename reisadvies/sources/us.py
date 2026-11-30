@@ -27,9 +27,31 @@ _GEBIED = re.compile(
     r"^(Do not travel|Reconsider travel|Exercise increased caution)\s+(?:to|in)\s+(.+?)(?:\s+due to\b.*)?\.?$",
     re.IGNORECASE,
 )
+# Kopzin met de gebieden eronder: 'Do not travel to:', 'Do Not Travel To These Areas for Any Reason:',
+# 'Americans should reconsider travel to:'. Het niveau staat in de zin, de gebieden in de lijst of alinea's erna.
+_KOPZIN = re.compile(r"(do not travel|reconsider travel|exercise increased caution)\b[^.]*:\s*$", re.IGNORECASE)
+_REDEN = re.compile(r"\s+(?:due to|for any reason|because of)\b.*$", re.IGNORECASE)
 _NIVEAU_VAN_ZIN = {"do not travel": "4", "reconsider travel": "3", "exercise increased caution": "2"}
 # De feed laat het werkwoord soms weg ('in Cambodia due to crime'); wij vullen het zichtbaar aan.
 _ZINSBEGIN = {"1": "Exercise normal precautions", "2": "Exercise increased caution", "3": "Reconsider travel", "4": "Do not travel"}
+
+
+def _gebieden_onder(kop) -> list:
+    """De gebieden onder een kopzin: de items van de lijst eronder, of de alinea's die het gebied noemen,
+    tot de volgende kopzin of tot iets dat geen gebied is."""
+    uit = []
+    for sib in kop.find_next_siblings():
+        if sib.name == "ul":
+            uit.extend(sib.find_all("li", recursive=False))
+            continue
+        t = tekst(sib)
+        if sib.name != "p" or not t or _KOPZIN.search(t):
+            break
+        if re.search(r"\bdue to\b|^within\b", t, re.IGNORECASE):
+            uit.append(sib)
+        else:
+            break
+    return uit
 
 
 def _naam(titel: str) -> str:
@@ -69,10 +91,23 @@ def parse(item: ET.Element, iso: str) -> Advies:
     adv.brontekst = tekst(eerste) if eerste else ""
     if re.match(r"(?:in|to)\b", adv.brontekst) and landelijk_sleutel in _ZINSBEGIN:
         adv.brontekst = f"[{_ZINSBEGIN[landelijk_sleutel]}] {adv.brontekst}"  # [ ] = aanvulling van ons
+    verwerkt: set[int] = set()
     for el in s.find_all(["p", "li"]):
-        if el is eerste:
+        if el is eerste or id(el) in verwerkt:
             continue
         zin = tekst(el)
+        kop = _KOPZIN.search(zin) if el.name == "p" else None
+        if kop:
+            sleutel = _NIVEAU_VAN_ZIN[kop.group(1).lower()]
+            for gebied_el in _gebieden_onder(el):
+                verwerkt.add(id(gebied_el))
+                if sleutel == landelijk_sleutel:
+                    continue  # zelfde niveau als het hele land: geen afwijking
+                tekst_ = tekst(gebied_el)
+                naam_ = _REDEN.sub("", tekst_).strip(" .:")
+                if naam_:
+                    adv.gebieden.append(Gebied(naam_, niveau("us", sleutel), brontekst=f"{zin} {tekst_}"))
+            continue
         g = _GEBIED.match(zin)
         if g and g.group(2).lower() not in ("the country", "this country"):
             sleutel = _NIVEAU_VAN_ZIN[g.group(1).lower()]

@@ -27,6 +27,16 @@
   h2 { font-size: 18px; margin: 32px 0 12px; color: var(--accent); }
   .meta { color: var(--zacht); font-size: 13px; margin-bottom: 20px; }
   .pagina, .kop .tekst { min-width: 0; }
+  .vergelijking { background: var(--licht); border-left: 4px solid var(--accent); padding: 8px 18px; margin: 16px 0 24px; }
+  .vgl-rij { display: flex; gap: 6px 16px; align-items: baseline; padding: 6px 0; }
+  .vgl-rij + .vgl-rij { border-top: 1px solid #dcebf5; }
+  .vgl-label { flex: 0 0 190px; font-size: 13px; font-weight: 600; color: var(--zacht); }
+  .vgl-label.strenger { color: var(--rood); } .vgl-label.milder { color: #9a4d00; }
+  .vgl-nl .vgl-label { color: var(--accent); }
+  .vgl-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .vgl-uitleg { font-size: 13px; color: var(--zacht); }
+  .tag { font-size: 13px; background: #fff; border: 1px solid #c4dbea; border-radius: 4px; padding: 1px 9px; }
+  @media (max-width: 600px) { .vgl-rij { flex-direction: column; gap: 2px; } .vgl-label { flex-basis: auto; } }
   .kern { background: var(--licht); border-left: 4px solid var(--accent); padding: 14px 18px; margin: 16px 0 24px; }
   .kern p { margin: 4px 0; }
   table { width: 100%; border-collapse: collapse; }
@@ -55,6 +65,7 @@
   .gebieden li .blok { margin-top: 3px; }
   .datum { white-space: nowrap; width: 16%; }
   .datum .vertaling, .datum .oud { white-space: normal; font-size: 12px; }
+  .datum .oud { display: block; margin-top: 4px; max-width: 100%; box-sizing: border-box; }
   .recent { display: inline-block; font-size: 11px; background: var(--accent); color: #fff; padding: 1px 6px; border-radius: 8px; margin-top: 3px; }
   .let-op { border: 2px solid var(--rood); background: #fdecea; padding: 8px 10px; font-size: 13px; }
   .let-op strong { color: var(--rood); }
@@ -183,20 +194,30 @@
 </div></header>
 <main class="pagina">
 
-<div class="kern">
-  {% if som.nl_kleur %}
-  <p><strong>Nederland: {{ som.nl_kleur.value }}</strong> voor (de rest van) het land.</p>
-  {% else %}
-  <p><strong>Het Nederlandse landelijke niveau is niet automatisch herkend.</strong> Zie de rij Nederland.</p>
-  {% endif %}
-  {% if som.strenger %}<p>Landelijk <strong>strenger</strong> dan Nederland: {{ som.strenger|join(', ') }}.</p>{% endif %}
-  {% if som.gelijk %}<p>Landelijk gelijk aan Nederland: {{ som.gelijk|join(', ') }}.</p>{% endif %}
-  {% if som.milder %}<p>Landelijk <strong>milder</strong> dan Nederland: {{ som.milder|join(', ') }}.</p>{% endif %}
-  {% if som.geen_kleur %}<p>Geen vergelijkbaar landelijk niveau (onderscheid bestaat niet of niet herkend): {{ som.geen_kleur|join(', ') }}.</p>{% endif %}
-  {% if som.strengere_gebieden %}<p>Strengere adviezen voor <strong>gebieden</strong> bij: {{ som.strengere_gebieden|join(', ') }}.</p>{% endif %}
-  {% if som.onzeker %}<p><strong>Onzeker (geen wijzigingsdatum):</strong> {{ som.onzeker|join(', ') }}.</p>{% endif %}
-  {% if som.niet_beschikbaar %}<p><strong>Handmatig nalopen:</strong> {{ som.niet_beschikbaar|join(', ') }}.</p>{% endif %}
-</div>
+<section class="vergelijking" aria-label="Vergelijking met Nederland">
+  <div class="vgl-rij vgl-nl">
+    <div class="vgl-label">Nederland</div>
+    <div class="vgl-tags">
+      {% if som.nl_kleur %}<span class="pil p-{{ som.nl_kleur.value }}"><span class="stip"></span>{{ som.nl_kleur.value|capitalize }}</span>
+      <span class="vgl-uitleg">voor het land of de rest van het land</span>
+      {% else %}<span class="pil p-geen"><span class="stip"></span>Geen landelijke kleur</span>
+      <span class="vgl-uitleg">het Nederlandse advies noemt die niet</span>{% endif %}
+    </div>
+  </div>
+  {% macro vgl(klasse, label, namen) -%}
+  {% if namen %}<div class="vgl-rij">
+    <div class="vgl-label {{ klasse }}">{{ label }}</div>
+    <div class="vgl-tags">{% for n in namen %}<span class="tag">{{ kort_naam(n) }}</span>{% endfor %}</div>
+  </div>{% endif %}
+  {%- endmacro %}
+  {{ vgl('strenger', '↑ Landelijk strenger', som.strenger) }}
+  {{ vgl('gelijk', '= Landelijk gelijk', som.gelijk) }}
+  {{ vgl('milder', '↓ Landelijk milder', som.milder) }}
+  {{ vgl('geen', 'Geen vergelijkbaar niveau', som.geen_kleur) }}
+  {{ vgl('strenger', 'Strengere gebieden', som.strengere_gebieden) }}
+  {{ vgl('onzeker', 'Onzeker (geen datum)', som.onzeker) }}
+  {{ vgl('handmatig', 'Handmatig nalopen', som.niet_beschikbaar) }}
+</section>
 
 <h2>Adviezen per overheid</h2>
 <div class="tabelwrap"><table class="overzicht">
@@ -207,12 +228,12 @@
   {% for r in rijen %}
     {% set a = r.a %}
     <tr class="{{ a.bron }}">
-      <td><strong>{{ r.bron.vlag }} {{ r.bron.naam }}</strong>
+      <td><strong>{{ r.bron.kort }}</strong>
         {% if a.bron == 'nl' %}<div class="vergelijk referentie">Referentie</div>
         {% elif r.vergelijk == 'strenger' %}<div class="vergelijk strenger">↑ Strenger</div>
         {% elif r.vergelijk == 'milder' %}<div class="vergelijk milder">↓ Milder</div>
         {% elif r.vergelijk == 'gelijk' %}<div class="vergelijk gelijk">= Gelijk</div>{% endif %}
-        <a class="bronlink" href="{{ a.url or r.bron.startpagina }}">bron</a></td>
+        <a class="bronlink" href="{{ a.url or r.bron.startpagina }}" target="_blank" rel="noopener">bron</a></td>
       {% if a.status == Status.NVT %}
       <td colspan="2"><span class="vertaling">n.v.t. – {{ a.melding }}</span></td>
       <td>–</td>
@@ -220,14 +241,14 @@
       <td colspan="2">
         <div class="let-op{{ ' info' if a.status == Status.NIET_GEVONDEN else '' }}"><strong>{% if a.status == Status.NIET_GEVONDEN %}Geen reisadvies gevonden{% elif a.status == Status.FOUT %}Ophalen mislukt{% else %}Niet automatisch opgehaald{% endif %}.</strong>
           {{ a.melding }} <strong>Dit is niet "geen risico".</strong>
-          <a href="{{ a.url or r.bron.startpagina }}">Open de bron</a></div>
+          <a href="{{ a.url or r.bron.startpagina }}" target="_blank" rel="noopener">Open de bron</a></div>
       </td>
       <td>–</td>
       {% elif a.landelijk and r.geen_datum %}
       <td colspan="2">
         <div class="let-op"><strong>Onzeker – niet vast te stellen hoe actueel dit is.</strong>
           Geen wijzigingsdatum gevonden, dus geen kleurcode. De bron noemt: <em>{{ a.landelijk.bronlabel }}</em>.
-          <a href="{{ a.url or r.bron.startpagina }}">Open de bron</a>.</div>
+          <a href="{{ a.url or r.bron.startpagina }}" target="_blank" rel="noopener">Open de bron</a>.</div>
       </td>
       <td>–</td>
       {% else %}
@@ -282,7 +303,7 @@
 {% set a = r.a %}
 <details class="bron-detail">
   <summary>
-    <span class="bd-naam">{{ r.bron.vlag }} {{ r.bron.naam }}</span>
+    <span class="bd-naam">{{ r.bron.kort }}</span>
     {% if a.landelijk %}{{ pil(a.landelijk) }}{% else %}<span class="pil p-geen"><span class="stip"></span>Niet herkend</span>{% endif %}
     {% if r.gebieden %}<span class="bd-meta">{{ r.gebieden|length }} deelgebied{{ 'en' if r.gebieden|length != 1 else '' }}</span>{% endif %}
   </summary>
@@ -300,7 +321,7 @@
     </div>
     {% endfor %}
     {% if r.alles_deepl %}{{ vertaalbalk(r.bron.taal, r.alles_deepl) }}{% endif %}
-    <div class="bd-voet">Opgehaald {{ a.opgehaald_op[8:10] }}-{{ a.opgehaald_op[5:7] }}-{{ a.opgehaald_op[:4] }} {{ a.opgehaald_op[11:16] }} UTC · <a href="{{ a.url }}">naar de bron</a></div>
+    <div class="bd-voet">Opgehaald {{ a.opgehaald_op[8:10] }}-{{ a.opgehaald_op[5:7] }}-{{ a.opgehaald_op[:4] }} {{ a.opgehaald_op[11:16] }} UTC · <a href="{{ a.url }}" target="_blank" rel="noopener">naar de bron</a></div>
   </div>
 </details>
 {% endfor %}

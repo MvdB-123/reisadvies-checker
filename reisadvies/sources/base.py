@@ -22,6 +22,11 @@ class Bron:
     _ophalen: object = field(default=None, repr=False)
 
     @property
+    def kort(self) -> str:
+        """Korte naam voor in tabellen: VK en VS kennen we."""
+        return {"uk": "VK", "us": "VS"}.get(self.sleutel, self.naam)
+
+    @property
     def eigen_land(self) -> str:
         """ISO-code van het land van deze overheid ('uk' -> 'GB')."""
         return {"uk": "GB"}.get(self.sleutel, self.sleutel.upper())
