@@ -122,8 +122,7 @@ def parse(html: str, iso: str, url: str) -> Advies:
     return adv
 
 
-@lru_cache(maxsize=1)
-def index() -> dict[str, str]:
+def _index_eenmaal() -> dict[str, str]:
     s = soep(_route.html(WEB))
     out: dict[str, str] = {}
     for a in s.find_all("a", href=True):
@@ -133,6 +132,28 @@ def index() -> dict[str, str]:
             for n in _landnamen(naam):
                 out.setdefault(n, urljoin(BASIS, a["href"]))
     return out
+
+
+MIN_LANDEN = 100  # minder landen in de lijst = onvolledig binnengekomen (bv. via de leesdienst)
+_index_mislukt = False
+
+
+@lru_cache(maxsize=1)
+def index() -> dict[str, str]:
+    """De landenlijst; tot drie pogingen. Blijft hij onvolledig, dan is deze bron deze ronde 'niet opgehaald'
+    (en niet 'geen advies voor dit land')."""
+    global _index_mislukt
+    if _index_mislukt:
+        raise http.OphaalFout("landenlijst eerder onvolledig")
+    for _ in range(3):
+        try:
+            out = _index_eenmaal()
+        except http.OphaalFout:
+            continue
+        if len(out) >= MIN_LANDEN:
+            return out
+    _index_mislukt = True
+    raise http.OphaalFout("landenlijst onvolledig")
 
 
 NIET_OPGEHAALD = "Het advies van Ierland kon deze ronde niet worden opgehaald. Controleer het reisadvies handmatig."
@@ -147,8 +168,8 @@ def _niet_opgehaald(iso: str, url: str, reden: str = "") -> Advies:
 def ophalen(iso: str) -> Advies:
     try:
         url = koppel(iso, "en", index())
-    except http.OphaalFout as e:
-        return _niet_opgehaald(iso, WEB, "overzichtspagina niet bereikbaar")
+    except http.OphaalFout:
+        return _niet_opgehaald(iso, WEB, "landenlijst niet (volledig) binnengekomen")
     if not url:
         return niet_gevonden("ie", iso, WEB)
     try:

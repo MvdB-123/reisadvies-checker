@@ -35,6 +35,15 @@ MAPPING: dict[str, dict[str, Niveau]] = {
         "rood": _n("Rood", "Niet reizen", R, L, "Referentie."),
     },
     "uk": {
+        "kaart_groen": _n(
+            "Groen op de officiële kaart van de FCDO",
+            "Rest van het land groen in de kaartlegenda",
+            G,
+            A,
+            "Afgelezen van de kaart bij het Britse reisadvies: het land is (buiten de afwijkende gebieden) groen, "
+            "de legendakleur die de FCDO gebruikt voor 'See our travel advice before travelling'. Het VK maakt "
+            "geen onderscheid tussen groen en geel; bekijk de kaart via de bronlink.",
+        ),
         "avoid_all": _n("FCDO advises against all travel", "Ontraadt alle reizen", R, L),
         "avoid_non_essential": _n(
             "FCDO advises against all but essential travel",

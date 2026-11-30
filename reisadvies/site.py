@@ -85,7 +85,7 @@ def samenvat_rij(iso: str, adviezen: list[Advies], nu: datetime) -> dict:
 
 
 _ERNST = {0: "geen", 1: "groen", 2: "geel", 3: "oranje", 4: "rood"}
-_NIET_VERGELIJKEN = {"handmatig", "fout", "n.v.t."}  # ophaalproblemen zijn geen wijziging van het advies
+_NIET_VERGELIJKEN = {"handmatig", "fout", "n.v.t.", "niet gevonden"}  # ophaalproblemen zijn geen wijziging van het advies
 
 
 def wijzigingen(vorige: list[dict], nieuwe: list[dict]) -> list[dict]:

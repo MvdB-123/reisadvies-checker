@@ -184,8 +184,10 @@ def _kern(body_html: str) -> str:
     return " ".join(delen)
 
 
-# Kleuren in de legenda van de FCDO-kaarten (rood = 'Advise against all travel', amber = '... all but essential').
-_KAART_KLEUREN = {"rood": (241, 91, 66), "amber": (252, 185, 19)}
+# Kleuren in de legenda van de FCDO-kaarten (rood = 'Advise against all travel', amber = '... all but essential',
+# groen = 'See our travel advice before travelling').
+_KAART_KLEUREN = {"rood": (241, 91, 66), "amber": (252, 185, 19), "groen": (190, 212, 88)}
+_MIN_GROEN = 5000  # pixels: een echt landvlak, geen randje
 _TOLERANTIE = 40
 _MIN_VLAK = 25  # pixels: kleiner is een lijn of rafelrand, geen vlak
 
@@ -265,6 +267,12 @@ def parse(data: dict, iso: str, kaart: dict[str, int] | None = None) -> Advies:
             adv.gebieden = [g for g in adv.gebieden if g is not rest]
         if not adv.gebieden:
             adv.melding = "Het VK waarschuwt voor delen van het land, maar de gebieden zijn niet automatisch herkend; zie de bron."
+    if (
+        kaart is not None
+        and kaart.get("groen", 0) >= _MIN_GROEN
+        and adv.landelijk.bronlabel == niveau("uk", "geen").bronlabel
+    ):
+        adv.landelijk = niveau("uk", "kaart_groen")
     if kaart is not None:
         in_tekst = {g.niveau.kleur for g in adv.gebieden} | ({adv.landelijk.kleur} if adv.landelijk else set())
         ontbreekt = []

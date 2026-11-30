@@ -34,7 +34,7 @@ def inkorten(tekst: str, lengte: int = WEERGAVE_MAX) -> str:
 def _gebiedregels(a: Advies) -> list[dict]:
     """Per afwijkend gebied: de naam (kort, voor boven) en de volledige tekst uit de bron (voor de uitklapper)."""
     out = []
-    for g in sorted(a.gebieden, key=lambda g: -(g.niveau.kleur.ernst if g.niveau.kleur else 0)):
+    for g in sorted(a.gebieden, key=lambda g: (g.niveau.kleur.ernst if g.niveau.kleur else 0)):
         naam = " ".join(g.omschrijving.split())
         uitleg = " ".join((g.brontekst or "").split())
         kort = naam if len(naam) <= KORT_GEBIED else naam[:KORT_GEBIED].rsplit(" ", 1)[0] + " …"
@@ -116,7 +116,7 @@ def samenvatting(adviezen: list[Advies]) -> dict:
         and nl_kleur
         and any(g.niveau.kleur and g.niveau.kleur.ernst > nl_kleur.ernst for g in a.gebieden)
     ]
-    # Strengste deelgebied per overheid, gegroepeerd op kleur (strengste eerst); Nederland erbij ter vergelijking.
+    # Strengste deelgebied per overheid, gegroepeerd op kleur (van groen naar rood); Nederland erbij ter vergelijking.
     def _strengste_gebied(a: Advies) -> Kleur | None:
         kleuren = [g.niveau.kleur for g in a.gebieden if g.niveau.kleur]
         return max(kleuren, key=lambda k: k.ernst) if kleuren else None
@@ -127,7 +127,7 @@ def samenvatting(adviezen: list[Advies]) -> dict:
             gebied_max.setdefault(k, []).append(BRONNEN[a.bron].naam)
     return {
         "nl_gebied_max": _strengste_gebied(nl) if nl and nl.status == Status.OK else None,
-        "gebied_max": sorted(gebied_max.items(), key=lambda kv: -kv[0].ernst),
+        "gebied_max": sorted(gebied_max.items(), key=lambda kv: kv[0].ernst),
         "nl_kleur": nl_kleur,
         "strenger": strenger,
         "gelijk": gelijk,
@@ -172,7 +172,7 @@ def render(
             vergelijk = "strenger" if eigen.ernst > nl_kleur.ernst else "milder" if eigen.ernst < nl_kleur.ernst else "gelijk"
         # De niveaus van de deelgebieden, één keer per kleur/typering, strengste eerst.
         gebiedniveaus: dict[tuple, object] = {}
-        for g in sorted(a.gebieden, key=lambda g: -(g.niveau.kleur.ernst if g.niveau.kleur else 0)):
+        for g in sorted(a.gebieden, key=lambda g: (g.niveau.kleur.ernst if g.niveau.kleur else 0)):
             gebiedniveaus.setdefault((g.niveau.kleur, g.niveau.bronlabel), g.niveau)
         dagen = _dagen_geleden(a.gewijzigd_op, vandaag)
         heeft_niveau = a.status == Status.OK and a.landelijk is not None
@@ -208,7 +208,7 @@ def render(
                 else "",
                 "gebiedniveaus": list(gebiedniveaus.values()),
                 "gebieden": sorted(
-                    a.gebieden, key=lambda g: -(g.niveau.kleur.ernst if g.niveau.kleur else 0)
+                    a.gebieden, key=lambda g: (g.niveau.kleur.ernst if g.niveau.kleur else 0)
                 ),
             }
         )

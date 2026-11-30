@@ -785,3 +785,13 @@ def test_bron_kort_vk_en_vs():
     from reisadvies.sources import BRONNEN
 
     assert BRONNEN["uk"].kort == "VK" and BRONNEN["us"].kort == "VS" and BRONNEN["de"].kort == "Duitsland"
+
+
+def test_uk_kaart_groen_wordt_landelijk_groen(monkeypatch):
+    """Rest van het land groen op de FCDO-kaart (legenda 'See our travel advice before travelling'): groen, afgeleid."""
+    data = {"details": {"alert_status": ["avoid_all_but_essential_travel_to_parts"], "parts": [], "country": {"name": "Thailand"}},
+            "base_path": "/foreign-travel-advice/thailand", "public_updated_at": "2026-10-12"}
+    a = uk.parse(data, "TH", {"rood": 0, "amber": 1676, "groen": 33974})
+    assert a.landelijk.kleur == Kleur.GROEN and a.landelijk.soort.value == "afgeleid"
+    b = uk.parse(data, "TH", None)  # geen kaart (of legenda niet gevonden): geen kleur
+    assert b.landelijk.kleur is None
