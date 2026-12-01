@@ -79,12 +79,12 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict]) 
         uit = []
         for s in sig["items"]:
             if nieuw(s):
-                uit.append(f"  - {s.datum.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m %H:%M} · "
+                uit.append(f"    - {s.datum.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m %H:%M} · "
                            f"{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO'}[s.bron] }"
                            f"{' · ' + s.ernst if s.ernst else ''}: [{s.kop}]({s.url})")
         for s in sig["nieuws"]:
             if nieuw(s):
-                uit.append(f"  - {s.datum.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m %H:%M} · {s.ernst}: [{s.kop}]({s.url})")
+                uit.append(f"    - {s.datum.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m %H:%M} · {s.ernst}: [{s.kop}]({s.url})")
         if not uit:
             return []
         return [f"- **[{naam(iso, 'nl')}]({SITE}landen/{iso}.html)**", *uit]
@@ -92,7 +92,7 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict]) 
     # Prioriteitslanden apart, daarna de overige landen per regio (zelfde indeling als op de startpagina).
     regels.append("## Prioriteitslanden (laag 1)")
     blokken = [b for iso in LAAG1 if iso in signalen_per_land for b in land_blok(iso)]
-    aantal += sum(1 for b in blokken if b.startswith("  - "))
+    aantal += sum(1 for b in blokken if b.startswith("    - "))
     regels += blokken or ["- Geen nieuwe meldingen of nieuws."]
     regels.append("")
     regels.append("## Overige landen, per regio")
@@ -103,13 +103,13 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict]) 
         blokken = [b for iso in landen for b in land_blok(iso)]
         if blokken:
             iets = True
-            aantal += sum(1 for b in blokken if b.startswith("  - "))
+            aantal += sum(1 for b in blokken if b.startswith("    - "))
             regels += [f"### {regio_naam}", *blokken, ""]
     rest = sorted((i for i in overig if regios_van(i)[0] == "overig"), key=lambda i: naam(i, "nl"))
     blokken = [b for iso in rest for b in land_blok(iso)]
     if blokken:
         iets = True
-        aantal += sum(1 for b in blokken if b.startswith("  - "))
+        aantal += sum(1 for b in blokken if b.startswith("    - "))
         regels += ["### Overig", *blokken, ""]
     if not iets:
         regels += ["- Geen nieuwe meldingen of nieuws.", ""]

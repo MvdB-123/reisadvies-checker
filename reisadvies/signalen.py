@@ -264,6 +264,11 @@ def nieuws(iso: str) -> tuple[list[Signaal], str]:
             for sep in (" - ", " | "):  # naam van de bron achter de kop weghalen
                 if titel.endswith(sep + bron.get_text(strip=True)):
                     titel = titel[: -len(sep + bron.get_text(strip=True))]
+        # Rubrieken achter de kop weghalen ('… - Society - Egypt', '… - War on Gaza'): korte stukjes na ' - '.
+        delen = titel.split(" - ")
+        while len(delen) > 1 and len(delen[-1]) <= 30:
+            delen.pop()
+        titel = " - ".join(delen)
         try:
             datum = parsedate_to_datetime(it.find("pubDate").get_text(strip=True))
         except Exception:  # noqa: BLE001
