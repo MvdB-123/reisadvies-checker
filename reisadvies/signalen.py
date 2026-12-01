@@ -55,14 +55,26 @@ BRONNEN = {
 NIEUWS_SITES = {
     "apnews.com": "AP", "reuters.com": "Reuters", "afp.com": "AFP", "france24.com": "France 24",
     "bbc.com": "BBC", "aljazeera.com": "Al Jazeera", "dw.com": "DW",
+    "rnz.co.nz": "RNZ", "abc.net.au": "ABC (Australië)",
 }
+
+
+@lru_cache(maxsize=1)
+def lokale_bronnen() -> dict[str, list[dict]]:
+    """Engelstalige lokale bronnen per land, uit de lijst van de eigenaar
+    ('Nieuwsbronnen veiligheidsmonitor reisadviezen', 01-12-2026). Alleen Engels: de trefwoorden zijn Engels."""
+    import json
+    from pathlib import Path
+
+    return json.loads((Path(__file__).parent / "data_nieuwsbronnen.json").read_text(encoding="utf-8"))
 NIEUWS_ZOEK = ('(curfew OR "state of emergency" OR "state of disaster" OR disaster OR coup OR airstrike OR attack OR evacuation OR airport '
                'OR earthquake OR clashes OR protests OR killed OR explosion OR border)')
 NIEUWS_WOORDEN = re.compile(
-    r"curfew|state of emergency|emergency|state of disaster|disaster|drought|wildfire|coup|air ?strike|attack|bomb|explosion|blast|evacuat|airport|airspace|"
-    r"border|earthquake|quake|flood|cyclone|hurricane|typhoon|volcan|eruption|clash|protest|riot|unrest|killed|"
-    r"dead|deaths|gunmen|kidnap|hostage|terror|militant|rebel|fighting|\bwar\b|ceasefire|missile|drone|"
-    r"martial law|outbreak|cholera|ebola|shooting",
+    r"\b(?:curfew|state of emergency|emergency|state of (?:national )?disaster|disaster|drought|wildfires?|coup|"
+    r"air ?strikes?|attacks?|attacked|bomb\w*|explosions?|blasts?|evacuat\w*|airports?|airspace|borders?|"
+    r"earthquakes?|quakes?|floods?|flooding|cyclones?|hurricanes?|typhoons?|volcan\w*|eruptions?|clash\w*|"
+    r"protests?|riots?|unrest|killed|dead|deaths?|gunmen|kidnap\w*|hostages?|terror\w*|militants?|rebels?|"
+    r"fighting|war|ceasefire|missiles?|drones?|martial law|outbreak|cholera|ebola|shootings?)\b",
     re.IGNORECASE,
 )
 MAX_NIEUWS = 5
@@ -208,11 +220,19 @@ def nieuws(iso: str) -> tuple[list[Signaal], str]:
         return [], ""
     zoek = " OR ".join(f'"{n}"' for n in namen[:3])
     # Google News geeft maximaal 100 berichten per zoekopdracht; één grote bron verdringt dan de rest.
-    groepen = [["apnews.com"], ["reuters.com"], [d for d in NIEUWS_SITES if d not in ("apnews.com", "reuters.com")]]
+    lokaal = {b["domein"]: b for b in lokale_bronnen().get(iso, [])}
+    groepen = [
+        (["apnews.com"], True), (["reuters.com"], True),
+        ([d for d in NIEUWS_SITES if d not in ("apnews.com", "reuters.com")], True),
+    ]
+    if lokaal:
+        # Lokale media: zonder de lange trefwoordenlijst in de zoekopdracht (Google negeert dan de site-filter);
+        # de trefwoorden en de landnaam worden daarna in de kop gecontroleerd.
+        groepen.append((list(lokaal), False))
     items, fout = [], ""
-    for groep in groepen:
+    for groep, met_naam in groepen:
         sites = " OR ".join(f"site:{d}" for d in groep)
-        q = f"({zoek}) {NIEUWS_ZOEK} ({sites}) when:{DAGEN}d"
+        q = f"({zoek}) {NIEUWS_ZOEK} ({sites}) when:{DAGEN}d" if met_naam else f"({zoek}) ({sites}) when:{DAGEN}d"
         for poging in range(2):
             with _nieuws_slot:  # rustig aan: één verzoek per seconde
                 wacht = 1.0 - (time.monotonic() - _nieuws_laatste)
@@ -233,9 +253,17 @@ def nieuws(iso: str) -> tuple[list[Signaal], str]:
         bron = it.find("source")
         domein = (bron.get("url", "") if bron else "").split("//")[-1].removeprefix("www.").rstrip("/")
         naam_bron = NIEUWS_SITES.get(domein)
+        is_lokaal = False
+        if not naam_bron:
+            b = lokaal.get(domein) or next((v for k, v in lokaal.items() if domein.endswith("." + k) or k.endswith("." + domein)), None)
+            if b:
+                naam_bron = b["naam"] + (" (staatsgebonden)" if b.get("staatsgebonden") == "Ja" else "")
+                is_lokaal = True
         titel = it.find("title").get_text(strip=True) if it.find("title") else ""
-        if bron is not None and titel.endswith(" - " + bron.get_text(strip=True)):
-            titel = titel[: -len(" - " + bron.get_text(strip=True))]
+        if bron is not None:
+            for sep in (" - ", " | "):  # naam van de bron achter de kop weghalen
+                if titel.endswith(sep + bron.get_text(strip=True)):
+                    titel = titel[: -len(sep + bron.get_text(strip=True))]
         try:
             datum = parsedate_to_datetime(it.find("pubDate").get_text(strip=True))
         except Exception:  # noqa: BLE001
@@ -279,6 +307,7 @@ def voor_land(iso: str, nu: datetime | None = None) -> dict:
         "nieuws": nieuwsberichten,
         "nieuws_fout": nieuws_fout,
         "nieuws_bronnen": sorted(set(NIEUWS_SITES.values())),
+        "nieuws_lokaal": [b["naam"] for b in lokale_bronnen().get(iso, [])],
         "bronnen": [{"sleutel": k, "naam": n, "url": u, "wat": w} for k, (n, u, w) in BRONNEN.items()],
         "fouten": {BRONNEN[k][0]: v for k, v in fouten.items()},
         "dagen": DAGEN,
