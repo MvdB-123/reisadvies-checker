@@ -84,5 +84,6 @@ def via_lezer(url: str) -> str:
         if r.status_code in (429, 503) and poging < 2:
             time.sleep(20 * (poging + 1))
             continue
-        raise OphaalFout(f"leesdienst {url}: HTTP {r.status_code}", r.status_code)
+        reden = " ".join(r.text.split())[:160] if r.text else ""
+        raise OphaalFout(f"leesdienst {url}: HTTP {r.status_code}" + (f" ({reden})" if reden else ""), r.status_code)
     raise OphaalFout(f"leesdienst {url}: geen antwoord", None)

@@ -13,6 +13,7 @@ Smartraveller weigert verzoeken uit datacenters; dan halen we live op via de lee
 from __future__ import annotations
 
 import re
+import threading
 import time
 from functools import lru_cache
 from urllib.parse import urljoin
@@ -82,10 +83,16 @@ def _index_eenmaal() -> dict[str, str]:
 
 MIN_LANDEN = 100  # minder landen in de lijst = onvolledig binnengekomen (bv. via de leesdienst)
 _index_mislukt = False
+_index_slot = threading.Lock()  # de ronde haalt landen parallel op: de lijst maar één keer tegelijk
+
+
+def index() -> dict[str, str]:
+    with _index_slot:
+        return _index()
 
 
 @lru_cache(maxsize=1)
-def index() -> dict[str, str]:
+def _index() -> dict[str, str]:
     """De landenlijst; tot drie pogingen. Blijft hij onvolledig, dan is deze bron deze ronde 'niet opgehaald'
     (en niet 'geen advies voor dit land')."""
     global _index_mislukt
