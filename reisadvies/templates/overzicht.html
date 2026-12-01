@@ -330,7 +330,11 @@
 {% if signalen is not none %}
 <section class="signalen" aria-label="Signalen">
 <h2>Signalen</h2>
+{% if not signalen['items'] and not signalen.nieuws and not signalen.nieuws_fout %}
+<p class="sig-leeg">Geen meldingen of nieuws in de laatste {{ signalen.dagen }} dagen in de bekeken bronnen. Dat betekent niet "geen risico".</p>
+{% endif %}
 {% if signalen['items'] %}
+<h3 class="sig-sub">Waarschuwingen (GDACS, USGS, WHO)</h3>
 <ul class="sig-lijst">
   {% for s in signalen['items'] %}
   <li class="sig{{ ' sig-' ~ s.ernst if s.ernst in ('oranje', 'rood') else '' }}">
@@ -345,10 +349,10 @@
   </li>
   {% endfor %}
 </ul>
-{% else %}
-<p class="sig-leeg">Geen meldingen in de laatste {{ signalen.dagen }} dagen in de bekeken bronnen. Dat betekent niet "geen risico".</p>
 {% endif %}
+{% if signalen.nieuws or signalen.nieuws_fout %}
 <h3 class="sig-sub">Nieuws van persbureaus en internationale media</h3>
+{% endif %}
 {% if signalen.nieuws %}
 <div data-vertaalblok data-taal="en">
 <ul class="sig-lijst">
@@ -363,8 +367,6 @@
 </div>
 {% elif signalen.nieuws_fout %}
 <div class="let-op"><strong>Nieuws niet opgehaald.</strong> Dit is niet "geen nieuws".</div>
-{% else %}
-<p class="sig-leeg">Geen koppen gevonden die aan de criteria voldoen. Dat betekent niet "geen risico".</p>
 {% endif %}
 {% if signalen.fouten %}<div class="let-op"><strong>Niet opgehaald:</strong> {{ signalen.fouten.keys()|join(', ') }}. Controleer die bron handmatig.</div>{% endif %}
 </section>
@@ -377,7 +379,8 @@
     {% for b in signalen.bronnen %}<a href="{{ b.url }}" target="_blank" rel="noopener">{{ b.naam }}</a> ({{ b.wat }}){{ ', ' if not loop.last else '.' }}{% endfor %}
     Nieuws: koppen van de laatste {{ signalen.dagen }} dagen van {{ signalen.nieuws_bronnen|join(', ') }}, gevonden via Google News, met de landnaam én een
     veiligheidswoord (zoals curfew, coup, attack, killed, earthquake, protest, airport, border) in de kop. Die selectie gebeurt automatisch
-    op trefwoorden: er komt ook nieuws door dat voor reizigers niet relevant is, en er kan iets ontbreken. Maximaal 5, nieuwste eerst.</dd>{% endif %}
+    op trefwoorden: er komt ook nieuws door dat voor reizigers niet relevant is, en er kan iets ontbreken. Maximaal 5, nieuwste eerst.
+    Een blok verschijnt alleen als er iets in staat; ontbreekt het, dan is er niets gevonden, en dat betekent niet "geen risico".</dd>{% endif %}
   <dt>Kleur</dt><dd>De kleurcode van het Nederlandse reisadvies waaraan we het niveau van die overheid koppelen. Het niveau zelf staat er altijd letterlijk bij, met vertaling.</dd>
   <dt><span class="soort">letterlijk</span></dt><dd>De overheid kent een niveau met dezelfde betekenis als onze kleur.</dd>
   <dt><span class="soort soort-afgeleid">afgeleid</span></dt><dd>De overheid kent een niveau, maar de criteria wijken af. Onze vertaling; nalezen bij twijfel.</dd>
