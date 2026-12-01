@@ -230,7 +230,7 @@ def bouw(
         geschiedenis, nu, sig_per_land, vertaal=vertalingen.zoek,
         controle_regels=melding.controle(vorige_rijen, rijen, extra),
     )
-    melding.schrijf(uit, geschiedenis, titel, md)
+    melding.schrijf(uit, geschiedenis, titel, md, nu)
     log(f"Melding: {aantal} nieuwe regels in de laatste 24 uur.")
     return uit / "index.html"
 
@@ -265,5 +265,6 @@ def ververs(uit: Path, iso: str, nu: datetime | None = None, log=print, vertalin
             data.write_text(json.dumps(rijen, ensure_ascii=False, indent=1), encoding="utf-8")
         except (ValueError, KeyError):
             log("data.json niet leesbaar; alleen de landpagina is ververst.")
+    melding.paginas(uit, melding.lees(uit / "geschiedenis.json"))  # meldingpagina's blijven bestaan
     log(f"Ververst: landen/{iso}.html")
     return uit / "landen" / f"{iso}.html"

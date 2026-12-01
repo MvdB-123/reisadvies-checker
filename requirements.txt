@@ -6,3 +6,4 @@ Babel>=2.14
 pytest>=8
 Pillow>=10
 numpy>=1.26
+Markdown>=3.5
