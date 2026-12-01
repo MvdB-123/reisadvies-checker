@@ -45,7 +45,47 @@ def werk_bij(vorige: dict, nu: datetime, signalen_per_land: dict[str, dict], gew
     return {"gezien": gezien, "wijzigingen": wijz}
 
 
-def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], vertaal=None) -> tuple[str, str, int]:
+HERKEND = {"letterlijk", "afgeleid", "geen kleur"}
+_ERNST = {"groen": 1, "geel": 2, "oranje": 3, "rood": 4}
+
+
+def controle(vorige_rijen: list[dict], rijen: list[dict], extra: list[str] | None = None) -> list[str]:
+    """Automatische controle van de tool zelf (afspraak eigenaar 01-12-2026), als regels voor de melding."""
+    from .sources import BRONNEN
+
+    uit: list[str] = list(extra or [])
+    oud = {r["iso"]: r for r in vorige_rijen}
+    # 1. Een bron die plotseling veel minder landen herkent dan de vorige ronde (site verbouwd?).
+    for sleutel, bron in BRONNEN.items():
+        nu_n = sum(1 for r in rijen if r["bronnen"].get(sleutel, {}).get("stand") in HERKEND)
+        toen = sum(1 for r in vorige_rijen if r["bronnen"].get(sleutel, {}).get("stand") in HERKEND)
+        if toen >= 20 and nu_n < 0.8 * toen:
+            uit.append(f"⚠ **{bron.naam}**: {nu_n} landen herkend, vorige ronde {toen}. Mogelijk is de site veranderd.")
+    # 2. Kleur veranderd terwijl de overheid haar advies niet aanpaste (dan ligt het aan de tool).
+    for r in rijen:
+        v = oud.get(r["iso"])
+        if not v:
+            continue
+        for sleutel, b in r["bronnen"].items():
+            a = v["bronnen"].get(sleutel)
+            if (a and a.get("stand") in HERKEND and b.get("stand") in HERKEND and a.get("kleur") != b.get("kleur")
+                    and a.get("gewijzigd") == b.get("gewijzigd")):
+                uit.append(f"⚠ {r['naam']}, {BRONNEN[sleutel].naam}: kleur {a.get('kleur') or 'geen'} → "
+                           f"{b.get('kleur') or 'geen'} zonder wijzigingsdatum van de overheid. Controleren.")
+    # 3. Twee of meer kleuren verschil met Nederland (landelijk): eerst de moeite van nakijken waard.
+    groot = []
+    for r in rijen:
+        nl = r.get("nl")
+        for sleutel, b in r["bronnen"].items():
+            if sleutel != "nl" and nl and b.get("kleur") and abs(_ERNST[b["kleur"]] - _ERNST[nl]) >= 2:
+                groot.append(f"{r['naam']} ({BRONNEN[sleutel].kort}: {b['kleur']}, NL: {nl})")
+    if groot:
+        uit.append("Twee of meer kleuren verschil met Nederland: " + "; ".join(groot) + ".")
+    return uit
+
+
+def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], vertaal=None,
+          controle_regels: list[str] | None = None) -> tuple[str, str, int]:
     """(titel, markdown, aantal) van de melding over de laatste 24 uur."""
     sinds = nu - VENSTER
     gezien = geschiedenis["gezien"]
@@ -127,6 +167,10 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
         regels += ["### Overig", *blokken, ""]
     if not iets:
         regels += ["- Geen nieuwe meldingen of nieuws.", ""]
+    if controle_regels is not None:
+        regels.append("## Controle van de tool")
+        regels += [f"- {c}" for c in controle_regels] or ["- Geen bijzonderheden."]
+        regels.append("")
     regels.append("_Selectie automatisch op bron en trefwoord: er kan ruis in staan en iets ontbreken. "
                   "Geen melding betekent niet \"geen risico\"._")
     # De eigenaar noemen, zodat GitHub de melding altijd mailt (ongeacht de volginstelling van de repo).

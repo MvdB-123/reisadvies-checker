@@ -1,11 +1,9 @@
 name: Reisadviezen ophalen en publiceren
 
-# Elke ochtend één ronde, plus de knop "Run workflow" om direct te verversen.
-# GitHub rekent in UTC: 06:15 UTC is 08:15 in de zomer en 07:15 in de winter. Een ronde duurt
-# ongeveer een kwartier; GitHub start geplande rondes soms enkele minuten later.
+# Gestart door: de geplande taak van Claude (elke dag 7:23 Amsterdamse tijd, met melding=true), de knop
+# "Ververs dit land" op de site (via de Cloudflare Worker, met land=XX) of met de hand ("Run workflow").
+# Het eigen schema van GitHub is weggehaald (besluit eigenaar 01-12-2026): dat startte uren te laat.
 on:
-  schedule:
-    - cron: "15 6 * * *"
   workflow_dispatch:
     inputs:
       melding:

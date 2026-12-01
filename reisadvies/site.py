@@ -221,7 +221,15 @@ def bouw(
     (uit / "data.json").write_text(json.dumps(rijen, ensure_ascii=False, indent=1), encoding="utf-8")
     # Dagelijkse melding: wat er de afgelopen 24 uur nieuw is (geschiedenis gaat mee van ronde naar ronde).
     geschiedenis = melding.werk_bij(melding.lees(geschiedenis_pad), nu, sig_per_land, gewijzigd)
-    titel, md, aantal = melding.tekst(geschiedenis, nu, sig_per_land, vertaal=vertalingen.zoek)
+    traag_ok = sum(a.status.value == "ok" for iso in landen for a in alle[iso] if a.bron in traag)
+    extra = [
+        f"Ierland en Australië: {traag_ok} van {len(landen) * len(traag)} adviezen opgehaald (de rest staat als 'niet opgehaald').",
+        f"Nieuws: bij {sum(bool(x['nieuws_fout']) for x in sig)} landen niet opgehaald.",
+    ]
+    titel, md, aantal = melding.tekst(
+        geschiedenis, nu, sig_per_land, vertaal=vertalingen.zoek,
+        controle_regels=melding.controle(vorige_rijen, rijen, extra),
+    )
     melding.schrijf(uit, geschiedenis, titel, md)
     log(f"Melding: {aantal} nieuwe regels in de laatste 24 uur.")
     return uit / "index.html"
