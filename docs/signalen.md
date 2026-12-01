@@ -1,0 +1,32 @@
+# Signalen (versie 1, 01-12-2026)
+
+Sectie "Signalen" onder de vergelijkingstabel op elke landpagina. Doel: signaleren, niet beoordelen.
+De redactie beslist of het reisadvies moet veranderen.
+
+## Criteria (afgesproken met de eigenaar)
+
+1. **Bron**: alleen officiële waarschuwingssystemen, overheden en (versie 2) erkende persbureaus en
+   onafhankelijke nationale media van een vaste lijst.
+2. **Onderwerp**: veiligheid en rampen: noodtoestand, avondklok, staatsgreep, gewapend conflict,
+   aanslag, grote onrust, sluiting luchtruim/grenzen, evacuatie; natuurrampen; uitbraken.
+3. **Actueel**: laatste 14 dagen, nieuwste eerst, maximaal 5 per land.
+4. **Letterlijk**: kop van de bron met datum en link; niets samengevat.
+5. **Geen oordeel**; "geen signalen" is nooit "geen risico"; welke bronnen zijn bekeken staat erbij,
+   en een bron die niet kon worden opgehaald staat er als "niet opgehaald".
+
+## Versie 1: bronnen (automatisch, gratis, alle landen)
+
+| Bron | Wat | Filter |
+| --- | --- | --- |
+| GDACS (VN/EU), `gdacs.org/xml/rss.xml` | aardbevingen, cyclonen, overstromingen, vulkanen, droogte, bosbranden | alleen alarm oranje of rood |
+| USGS, `4.5_month.geojson` | aardbevingen | kracht 6 of meer; dezelfde beving als bij GDACS (binnen een uur) één keer |
+| WHO Disease Outbreak News (API) | uitbraken | land uit de kop ("Ziekte – Land") |
+
+Afgevallen: de "Security Alert"-feeds van Amerikaanse ambassades (`<land>.usembassy.gov/category/alert/feed/`)
+weigeren geautomatiseerde verzoeken (403); die omzeilen we niet.
+
+## Versie 2 (gepland)
+
+Internationale persbureaus (AP, AFP, Reuters e.a.) en per land lokale bronnen uit de lijst
+"Nieuwsbronnen veiligheidsmonitor reisadviezen" van de eigenaar. Volledige feeds van Reuters/AP/AFP
+zijn betaald; eerst nagaan wat gratis en toegestaan is.

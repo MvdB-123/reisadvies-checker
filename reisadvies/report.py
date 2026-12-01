@@ -156,8 +156,10 @@ def render(
     terug: str | None = None,
     fonts: str | None = None,
     vertalingen=None,
+    signalen: dict | None = None,
 ) -> str:
-    """fonts: pad naar de meegeleverde lettertypen (alleen in de site); los bestand: systeemletters."""
+    """signalen: uitkomst van signalen.voor_land(); None = sectie weglaten.
+    fonts: pad naar de meegeleverde lettertypen (alleen in de site); los bestand: systeemletters."""
     nu = nu or datetime.now(UTC)
     vandaag = nu.date()
     nl = next((x for x in adviezen if x.bron == "nl"), None)
@@ -231,6 +233,8 @@ def render(
             fonts=fonts,
             kort_naam=lambda n: next((b.kort for b in BRONNEN.values() if b.naam == n), n),
             vertaal=(vertalingen.zoek if vertalingen is not None else (lambda taal, tekst: None)),
+            signalen=signalen,
+            amsterdam=lambda d: d.astimezone(ZoneInfo("Europe/Amsterdam")).strftime("%d-%m-%Y %H:%M"),
         )
     )
 

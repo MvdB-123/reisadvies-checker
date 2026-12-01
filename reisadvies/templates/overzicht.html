@@ -82,6 +82,14 @@
   details.bron-detail { padding: 0; margin: 0 0 8px; }
   details.bron-detail summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 9px 14px; font-weight: 400; }
   details.bron-detail .bd-naam { font-weight: 600; flex: 1 1 190px; min-width: 0; }
+  .signalen { margin-top: 28px; }
+  .sig-lijst { list-style: none; padding: 0; margin: 8px 0; }
+  .sig { border-left: 4px solid var(--lijn); padding: 6px 12px; margin: 0 0 8px; background: var(--vlak); }
+  .sig-oranje { border-left-color: var(--oranje); } .sig-rood { border-left-color: var(--rood); }
+  .sig-meta { font-size: 12px; color: var(--zacht); }
+  .sig a { font-size: 14px; }
+  .sig-leeg { font-size: 14px; }
+  .sig-bronnen { font-size: 12px; }
   details.hoe-te-lezen { margin-top: 28px; }
   details.hoe-te-lezen > summary { cursor: pointer; font-weight: 600; color: var(--zacht); font-size: 14px; }
   .citaat-kop { font-size: 12px; font-weight: 600; color: var(--zacht); margin: 10px 0 2px; }
@@ -316,6 +324,28 @@
   {% endfor %}
   </tbody>
 </table></div>
+
+{% if signalen is not none %}
+<section class="signalen" aria-label="Signalen">
+<h2>Signalen</h2>
+<p class="vertaling sig-uitleg">Meldingen van de laatste {{ signalen.dagen }} dagen uit officiële waarschuwingssystemen, letterlijk en met link.
+  De tool beoordeelt niets: of het reisadvies moet veranderen, bepaalt de redactie.</p>
+{% if signalen['items'] %}
+<ul class="sig-lijst">
+  {% for s in signalen['items'] %}
+  <li class="sig{{ ' sig-' ~ s.ernst if s.ernst in ('oranje', 'rood') else '' }}">
+    <div class="sig-meta">{{ amsterdam(s.datum) }} · {{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO'}[s.bron] }}{% if s.ernst %} · {% if s.ernst in ('oranje', 'rood') %}alarm {{ s.ernst }}{% else %}{{ s.ernst }}{% endif %}{% endif %}</div>
+    <a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.kop }}</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="sig-leeg">Geen meldingen gevonden in de bekeken bronnen. Dat betekent niet "geen risico".</p>
+{% endif %}
+{% if signalen.fouten %}<div class="let-op"><strong>Niet opgehaald:</strong> {{ signalen.fouten.keys()|join(', ') }}. Controleer die bron handmatig.</div>{% endif %}
+<p class="vertaling sig-bronnen">Bekeken: {% for b in signalen.bronnen %}<a href="{{ b.url }}" target="_blank" rel="noopener">{{ b.naam }}</a> ({{ b.wat }}){{ ', ' if not loop.last else '.' }}{% endfor %}</p>
+</section>
+{% endif %}
 
 <details class="hoe-te-lezen"><summary>Hoe te lezen</summary>
 <dl class="legenda">

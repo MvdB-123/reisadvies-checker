@@ -184,3 +184,21 @@ def test_deelgebied_citaat_niet_dubbel_als_het_al_in_de_algemene_tekst_staat():
     uitklap = html.split('<details class="citaten"', 1)[1].split("</details>", 1)[0]
     assert uitklap.count("Följande avrådan gäller") == 1  # alleen in de algemene tekst
     assert "Deelgebieden</div>" not in uitklap
+
+
+def test_signalen_who_landnaam_en_filter(monkeypatch):
+    from datetime import UTC, datetime
+
+    from reisadvies import signalen as sg
+
+    nu = datetime(2026, 12, 1, tzinfo=UTC)
+    who = {"value": [
+        {"Title": "Ebola disease - Guinea-Bissau", "PublicationDate": "2026-11-25T00:00:00Z", "UrlName": "a"},
+        {"Title": "Cholera – Haiti", "PublicationDate": "2026-10-01T00:00:00Z", "UrlName": "b"},  # te oud
+    ]}
+    monkeypatch.setattr(sg.http, "json", lambda url: who if "who.int" in url else {"features": []})
+    monkeypatch.setattr(sg.http, "text", lambda url: "<rss><channel></channel></rss>")
+    sg.alle.cache_clear()
+    assert [s.kop for s in sg.voor_land("GW", nu)["items"]] == ["Ebola disease - Guinea-Bissau"]
+    assert sg.voor_land("HT", nu)["items"] == []
+    sg.alle.cache_clear()

@@ -15,6 +15,7 @@ from pathlib import Path
 
 from .countries import naam, zoek
 from .mapping import als_markdown
+from .signalen import voor_land
 from .report import render, verzamel
 from .sources import BRONNEN
 
@@ -67,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
             fouten += 1
             continue
         adviezen = verzamel(iso, args.bron)
-        (uit / f"{iso}.html").write_text(render(iso, adviezen), encoding="utf-8")
+        (uit / f"{iso}.html").write_text(render(iso, adviezen, signalen=voor_land(iso)), encoding="utf-8")
         (uit / f"{iso}.json").write_text(
             json.dumps([a.to_dict() for a in adviezen], ensure_ascii=False, indent=2, default=str),
             encoding="utf-8",
