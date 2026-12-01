@@ -14,6 +14,7 @@ vanuit de cloud tonen we 'handmatig nalopen' met link in plaats van een fout.
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import replace
 from functools import lru_cache
 from urllib.parse import urljoin
@@ -145,14 +146,20 @@ def index() -> dict[str, str]:
     global _index_mislukt
     if _index_mislukt:
         raise http.OphaalFout("landenlijst eerder onvolledig")
-    for _ in range(3):
+    reden = ""
+    for poging in range(3):
+        if poging:
+            time.sleep(30 * poging)  # leesdienst even laten afkoelen
         try:
             out = _index_eenmaal()
-        except http.OphaalFout:
+        except http.OphaalFout as e:
+            reden = str(e)
             continue
         if len(out) >= MIN_LANDEN:
             return out
+        reden = f"maar {len(out)} landen in de lijst"
     _index_mislukt = True
+    print(f"[{BRON.naam}] landenlijst niet opgehaald: {reden}", flush=True)
     raise http.OphaalFout("landenlijst onvolledig")
 
 

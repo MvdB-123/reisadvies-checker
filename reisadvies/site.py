@@ -18,6 +18,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .countries import naam
+from .signalen import voor_land
 from .model import Advies, Status
 from .regios import opties as regio_opties
 from .regios import regios_van
@@ -166,7 +167,8 @@ def bouw(
     for iso in landen:
         adviezen = alle[iso]
         (uit / "landen" / f"{iso}.html").write_text(
-            render(iso, adviezen, nu=nu, terug="../index.html", fonts="../fonts/", vertalingen=vertalingen),
+            render(iso, adviezen, nu=nu, terug="../index.html", fonts="../fonts/", vertalingen=vertalingen,
+                   signalen=voor_land(iso, nu)),
             encoding="utf-8",
         )
         rijen.append(samenvat_rij(iso, adviezen, nu))
