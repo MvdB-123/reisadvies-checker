@@ -162,8 +162,10 @@ def bouw(
     gevraagd = [
         x
         for iso in sorted(alle, key=lambda c: (-strengste(alle[c]), c))
-        for x in [*teksten_om_te_vertalen(alle[iso]), *signaal_teksten(iso, nu)]
+        for x in teksten_om_te_vertalen(alle[iso])
     ]
+    # Daarna pas de koppen van signalen en nieuws: de reisadviezen gaan voor als het DeepL-budget krap is.
+    gevraagd += [x for iso in landen for x in signaal_teksten(iso, nu)]
     vertaal_nieuwe(deepl if deepl is not None else maak_deepl(), vertalingen, gevraagd, log)
     vertalingen.bewaar()
     rijen = []
