@@ -236,3 +236,18 @@ def test_melding_met_nederlandse_vertaling():
     g = melding.werk_bij({"gezien": {"x": nu.isoformat()}}, nu, sig, [])
     _, md, _ = melding.tekst(g, nu, sig, vertaal=lambda taal, t: "Aardbeving treft Turkije" if t == "Quake hits Turkey" else None)
     assert "[Quake hits Turkey](https://b)<br>🇳🇱 _Aardbeving treft Turkije_" in md
+
+
+def test_controle_van_de_tool():
+    from reisadvies.melding import controle
+
+    def rij(iso, naam, nl, **b):
+        return {"iso": iso, "naam": naam, "nl": nl, "bronnen": b}
+
+    oud = [rij(f"X{i}", f"Land{i}", "geel", fr={"stand": "letterlijk", "kleur": "geel", "gewijzigd": "2026-01-01"}) for i in range(30)]
+    nieuw = [rij(f"X{i}", f"Land{i}", "geel", fr={"stand": "fout" if i > 5 else "letterlijk", "kleur": "geel", "gewijzigd": "2026-01-01"}) for i in range(30)]
+    nieuw[0]["bronnen"]["fr"]["kleur"] = "rood"  # kleur anders, datum gelijk
+    c = controle(oud, nieuw)
+    assert any("Frankrijk" in x and "6 landen herkend" in x for x in c)
+    assert any("Land0, Frankrijk: kleur geel → rood" in x for x in c)
+    assert any("Twee of meer kleuren" not in x for x in c)
