@@ -49,8 +49,12 @@ def parse(html: str, iso: str, url: str) -> Advies:
 
     overall = _niveau_uit_tekst(tekst(s.select_one(".views-field-field-overall-advice-level")))
     for p in s.select(".paragraph--type--advice-level"):
+        # Eerst de letterlijke tekst van het niveau ('Do not travel'); het linknummer (#level1-4) alleen als
+        # die ontbreekt. Smartraveller linkt soms naar het verkeerde niveau (Libanon: 'Do not travel' -> #level3).
+        loc = p.select_one(".field--name-field-location")
         a = p.select_one(".field--name-field-location a[href*='#level']")
-        n = a["href"].rsplit("#level", 1)[-1].strip() if a else _niveau_uit_tekst(tekst(p))
+        n = _niveau_uit_tekst(tekst(loc)) if loc else None
+        n = n or (a["href"].rsplit("#level", 1)[-1].strip() if a else _niveau_uit_tekst(tekst(p)))
         zin = tekst(p.select_one(".field--name-field-description"))
         if n not in ("1", "2", "3", "4") or not zin:
             continue
