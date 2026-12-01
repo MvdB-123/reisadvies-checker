@@ -126,7 +126,7 @@ def wijzigingen(vorige: list[dict], nieuwe: list[dict]) -> list[dict]:
 
 TRAGE_BRONNEN = ("ie", "au")
 # Cloudflare Worker achter de knop 'Ververs dit land' (code: worker/ververs.js).
-VERVERS_URL = "https://reisadvies-ververs.martijnvdboom.workers.dev/"
+VERVERS_URL = "https://reisadvies-relay.martijnvdboom.workers.dev/"
 
 
 def bouw(
