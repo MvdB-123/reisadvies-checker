@@ -1,4 +1,4 @@
-// Cloudflare Worker "reisadvies-ververs": de knop 'Ververs dit land' op de site.
+// Cloudflare Worker "reisadvies-relay" (knop ververs): de knop 'Ververs dit land' op de site.
 //
 // De site (GitHub Pages) vraagt hier: POST /?land=LB. De Worker start dan de GitHub-workflow
 // "Reisadviezen ophalen en publiceren" met invoer land=LB. De GitHub-sleutel staat alleen hier, als geheim
