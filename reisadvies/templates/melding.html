@@ -112,9 +112,7 @@
 <article class="melding">
 {{ inhoud|safe }}
 </article>
-{% if archief %}<section class="archief"><h2>Eerdere meldingen</h2><ul>
-{% for d, label in archief %}<li><a href="{{ d }}.html">{{ label }}</a></li>{% endfor %}
-</ul></section>{% endif %}
+{% if archief_link %}<p class="archief"><a href="{{ archief_link }}">Archief (14 dagen)</a></p>{% endif %}
 <p class="disclaimer">Interne vergelijkingstool, geen officiële publicatie van Nederland Wereldwijd of de rijksoverheid.</p>
 </main>
 </body>
