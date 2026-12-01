@@ -795,3 +795,14 @@ def test_uk_kaart_groen_wordt_landelijk_groen(monkeypatch):
     assert a.landelijk.kleur == Kleur.GROEN and a.landelijk.soort.value == "afgeleid"
     b = uk.parse(data, "TH", None)  # geen kaart (of legenda niet gevonden): geen kleur
     assert b.landelijk.kleur is None
+
+
+def test_au_tekst_van_het_niveau_gaat_voor_het_linknummer():
+    """Libanon: 'Do not travel' linkt op Smartraveller naar #level3. De tekst telt, niet het linknummer."""
+    html = ('<div class="views-field-field-overall-advice-level">Overall: <strong>Do not travel</strong></div>'
+            '<div class="do-not-travel paragraph paragraph--type--advice-level"><div class="field--name-field-location">'
+            '<a href="https://x/explained#level3">Do not travel</a></div>'
+            '<div class="field--name-field-description"><p><a href="https://x/explained#level3">Do not travel</a>'
+            ' to Lebanon due to the volatile security situation.</p></div></div>')
+    a = au.parse(html, "LB", "x")
+    assert a.landelijk.kleur == Kleur.ROOD and a.gebieden == []
