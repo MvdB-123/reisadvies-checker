@@ -97,7 +97,7 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
     lokaal = nu.astimezone(ZoneInfo("Europe/Amsterdam"))
     titel = f"Signalen reisadviezen {lokaal:%d-%m-%Y}"
     regels: list[str] = [
-        f"**Bekijk deze melding op de site:** {SITE}meldingen/{lokaal:%Y-%m-%d}.html",
+        f"**Bekijk het actuele overzicht op de site:** {SITE}melding.html",
         "",
         f"Nieuw sinds {sinds.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m-%Y %H:%M}. "
         f"Koppen letterlijk uit de bron, met Nederlandse machinevertaling (🇳🇱); de tool beoordeelt niets. "
@@ -194,7 +194,7 @@ MAX_TEKENS = 60_000  # een GitHub-issue mag ruim 65.000 tekens
 
 
 def paginas(uit: Path, geschiedenis: dict) -> None:
-    """De meldingen als pagina's in de stijl van de tool: melding.html (nieuwste) en meldingen/<datum>.html."""
+    """De nieuwste melding als pagina in de stijl van de tool: melding.html (één vast adres)."""
     import markdown
 
     from .report import _env
@@ -202,22 +202,13 @@ def paginas(uit: Path, geschiedenis: dict) -> None:
     lijst = sorted((geschiedenis.get("meldingen") or {}).items(), reverse=True)
     if not lijst:
         return
-    (uit / "meldingen").mkdir(parents=True, exist_ok=True)
-    archief = [(d, f"{d[8:10]}-{d[5:7]}-{d[:4]}") for d, _ in lijst]
-    sjabloon = _env().get_template("melding.html")
-    for i, (d, m) in enumerate(lijst):
-        tekst_md = "\n".join(r for r in m["md"].split("\n") if not r.startswith("**Bekijk deze melding op de site:**"))
-        html = markdown.markdown(tekst_md.replace("cc @" + EIGENAAR, ""))
-        for map_, pad, thuis, fonts in (("meldingen/", uit / "meldingen" / f"{d}.html", "../", "../fonts/"),):
-            pad.write_text(sjabloon.render(titel=m["titel"], inhoud=html, thuis=thuis, fonts=fonts,
-                                           archief=[a for a in archief if a[0] != d]), encoding="utf-8")
-        if i == 0:
-            (uit / "melding.html").write_text(
-                sjabloon.render(titel=m["titel"], inhoud=html.replace('href="meldingen/', 'href="meldingen/'),
-                                thuis="./", fonts="fonts/",
-                                archief=[(f"meldingen/{a}", b) for a, b in archief[1:]]),
-                encoding="utf-8",
-            )
+    m = lijst[0][1]
+    tekst_md = "\n".join(r for r in m["md"].split("\n") if not r.startswith("**Bekijk het actuele overzicht op de site:**"))
+    html = markdown.markdown(tekst_md.replace("cc @" + EIGENAAR, ""))
+    (uit / "melding.html").write_text(
+        _env().get_template("melding.html").render(titel=m["titel"], inhoud=html, thuis="./", fonts="fonts/", archief=[]),
+        encoding="utf-8",
+    )
 
 
 def schrijf(uit: Path, geschiedenis: dict, titel: str, md: str, nu: datetime | None = None) -> None:
@@ -225,9 +216,7 @@ def schrijf(uit: Path, geschiedenis: dict, titel: str, md: str, nu: datetime | N
         md = md[:MAX_TEKENS].rsplit("\n", 1)[0] + f"\n\n_… ingekort; zie de landpagina's op {SITE}_"
     nu = nu or datetime.now(UTC)
     dag = nu.astimezone(ZoneInfo("Europe/Amsterdam")).date()
-    grens = (dag - timedelta(days=BEWAAR_DAGEN)).isoformat()
-    meldingen = {d: m for d, m in (geschiedenis.get("meldingen") or {}).items() if d >= grens}
-    meldingen[dag.isoformat()] = {"titel": titel, "md": md}
+    meldingen = {dag.isoformat(): {"titel": titel, "md": md}}  # alleen de nieuwste
     geschiedenis["meldingen"] = meldingen
     paginas(uit, geschiedenis)
     (uit / "geschiedenis.json").write_text(json.dumps(geschiedenis, ensure_ascii=False), encoding="utf-8")
