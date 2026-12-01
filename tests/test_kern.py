@@ -202,3 +202,23 @@ def test_signalen_who_landnaam_en_filter(monkeypatch):
     assert [s.kop for s in sg.voor_land("GW", nu)["items"]] == ["Ebola disease - Guinea-Bissau"]
     assert sg.voor_land("HT", nu)["items"] == []
     sg.alle.cache_clear()
+
+
+def test_melding_alleen_nieuw_in_24_uur_laag1_eerst():
+    from datetime import UTC, datetime, timedelta
+
+    from reisadvies import melding
+    from reisadvies.signalen import Signaal
+
+    nu = datetime(2026, 12, 2, 7, 0, tzinfo=UTC)
+    oud = Signaal("nieuws", "TR", nu - timedelta(days=2), "Oude kop", "https://a", "AP")
+    nieuw_tr = Signaal("nieuws", "TR", nu - timedelta(hours=3), "Turkey quake kills 5", "https://b", "Reuters")
+    nieuw_fj = Signaal("gdacs", "Fiji", nu - timedelta(hours=1), "Red cyclone", "https://c", "rood")
+    sig = {"TR": {"items": [], "nieuws": [oud, nieuw_tr]}, "FJ": {"items": [nieuw_fj], "nieuws": []}}
+    vorige = {"gezien": {"nieuws|https://a": (nu - timedelta(days=2)).isoformat()}}
+    g = melding.werk_bij(vorige, nu, sig, [{"iso": "TR", "naam": "Turkije", "regels": ["VK: landelijk geel → oranje"]}])
+    titel, md, aantal = melding.tekst(g, nu, sig)
+    assert "Oude kop" not in md and "Turkey quake kills 5" in md and "Red cyclone" in md
+    p, o = md.index("Prioriteitslanden"), md.index("Overige landen")
+    assert p < md.index("Turkey quake kills 5") < o < md.index("Red cyclone")
+    assert "VK: landelijk geel → oranje" in md and aantal == 3
