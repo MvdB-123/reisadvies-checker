@@ -219,7 +219,7 @@ def test_melding_alleen_nieuw_in_24_uur_laag1_eerst():
     g = melding.werk_bij(vorige, nu, sig, [{"iso": "TR", "naam": "Turkije", "regels": ["VK: landelijk geel → oranje"]}])
     titel, md, aantal = melding.tekst(g, nu, sig)
     assert "Oude kop" not in md and "Turkey quake kills 5" in md and "Red cyclone" in md
-    p, o = md.index("Prioriteitslanden"), md.index("Overige landen")
+    p, o = md.index("Prio-landen"), md.index("Overige landen")
     assert p < md.index("Turkey quake kills 5") < o < md.index("Oceanië") < md.index("Red cyclone")
     assert "VK: landelijk geel → oranje" in md and aantal == 3
 
