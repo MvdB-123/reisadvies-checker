@@ -30,3 +30,13 @@ weigeren geautomatiseerde verzoeken (403); die omzeilen we niet.
 Internationale persbureaus (AP, AFP, Reuters e.a.) en per land lokale bronnen uit de lijst
 "Nieuwsbronnen veiligheidsmonitor reisadviezen" van de eigenaar. Volledige feeds van Reuters/AP/AFP
 zijn betaald; eerst nagaan wat gratis en toegestaan is.
+
+## Versie 2a: nieuws (01-12-2026)
+
+Koppen van AP, Reuters, AFP, France 24, BBC, Al Jazeera en DW via de RSS-zoekfunctie van Google News
+(`news.google.com/rss/search`), per land drie zoekopdrachten (AP / Reuters / overige; Google geeft
+maximaal 100 berichten per zoekopdracht). Daarna streng gefilterd: alleen deze bronnen, laatste 14
+dagen, landnaam én een veiligheidswoord in de kop. Maximaal 5. Selectie op trefwoorden: niet volledig
+en niet alles is relevant voor reizigers; dat staat erbij. Google News is geen officiële feed en kan
+veranderen. Persbureaus geciteerd door andere media en de lokale bronnen uit de lijst van de eigenaar
+volgen later.
