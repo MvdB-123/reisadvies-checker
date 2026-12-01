@@ -194,7 +194,7 @@ MAX_TEKENS = 60_000  # een GitHub-issue mag ruim 65.000 tekens
 
 
 def paginas(uit: Path, geschiedenis: dict) -> None:
-    """melding.html (de nieuwste, vast adres) en een archief: meldingen/index.html + meldingen/<datum>.html."""
+    """melding.html: de nieuwste melding op een vast adres, in de stijl van de tool."""
     import markdown
 
     from .report import _env
@@ -208,18 +208,11 @@ def paginas(uit: Path, geschiedenis: dict) -> None:
         t = "\n".join(r for r in m["md"].split("\n") if not r.startswith("**Bekijk het actuele overzicht op de site:**"))
         return markdown.markdown(t.replace("cc @" + EIGENAAR, ""))
 
-    (uit / "meldingen").mkdir(parents=True, exist_ok=True)
-    for d, m in lijst:
-        (uit / "meldingen" / f"{d}.html").write_text(
-            sjabloon.render(titel=m["titel"], inhoud=html_van(m), thuis="../", fonts="../fonts/",
-                            archief_link="index.html"), encoding="utf-8")
-    items = "".join(f'<li><a href="{d}.html">{m["titel"]}</a></li>' for d, m in lijst)
-    (uit / "meldingen" / "index.html").write_text(
-        sjabloon.render(titel="Archief (14 dagen)", inhoud=f"<h2>Archief (14 dagen)</h2><ul>{items}</ul>",
-                        thuis="../", fonts="../fonts/", archief_link=None), encoding="utf-8")
+    # Archief (meldingen/<datum>.html) staat uit op verzoek van de eigenaar (01-12-2026); de meldingen van
+    # 14 dagen blijven wel in geschiedenis.json, zodat het later zo terug kan.
     (uit / "melding.html").write_text(
         sjabloon.render(titel=lijst[0][1]["titel"], inhoud=html_van(lijst[0][1]), thuis="./", fonts="fonts/",
-                        archief_link="meldingen/index.html"), encoding="utf-8")
+                        archief_link=None), encoding="utf-8")
 
 
 def schrijf(uit: Path, geschiedenis: dict, titel: str, md: str, nu: datetime | None = None) -> None:
