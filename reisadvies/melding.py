@@ -17,6 +17,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .countries import naam
+from .regios import REGIOS, regios_van
 
 # Laag 1: veel Nederlandse reizigers én risico (lijst eigenaar, 'Nieuwsbronnen veiligheidsmonitor', 01-12-2026).
 LAAG1 = ["TR", "EG", "MA", "MX", "TH", "ID", "US", "IL", "LB", "JO", "ZA", "KE", "TZ", "CW", "AW", "BQ", "SX", "DO", "AE"]
@@ -88,15 +89,30 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict]) 
             return []
         return [f"- **[{naam(iso, 'nl')}]({SITE}landen/{iso}.html)**", *uit]
 
-    for kop, landen in (
-        ("## Prioriteitslanden (laag 1)", [i for i in LAAG1 if i in signalen_per_land]),
-        ("## Overige landen", sorted((i for i in signalen_per_land if i not in LAAG1), key=lambda i: naam(i, "nl"))),
-    ):
-        regels.append(kop)
+    # Prioriteitslanden apart, daarna de overige landen per regio (zelfde indeling als op de startpagina).
+    regels.append("## Prioriteitslanden (laag 1)")
+    blokken = [b for iso in LAAG1 if iso in signalen_per_land for b in land_blok(iso)]
+    aantal += sum(1 for b in blokken if b.startswith("  - "))
+    regels += blokken or ["- Geen nieuwe meldingen of nieuws."]
+    regels.append("")
+    regels.append("## Overige landen, per regio")
+    overig = [i for i in signalen_per_land if i not in LAAG1]
+    iets = False
+    for sleutel, (regio_naam, _) in REGIOS.items():
+        landen = sorted((i for i in overig if regios_van(i)[0] == sleutel), key=lambda i: naam(i, "nl"))
         blokken = [b for iso in landen for b in land_blok(iso)]
+        if blokken:
+            iets = True
+            aantal += sum(1 for b in blokken if b.startswith("  - "))
+            regels += [f"### {regio_naam}", *blokken, ""]
+    rest = sorted((i for i in overig if regios_van(i)[0] == "overig"), key=lambda i: naam(i, "nl"))
+    blokken = [b for iso in rest for b in land_blok(iso)]
+    if blokken:
+        iets = True
         aantal += sum(1 for b in blokken if b.startswith("  - "))
-        regels += blokken or ["- Geen nieuwe meldingen of nieuws."]
-        regels.append("")
+        regels += ["### Overig", *blokken, ""]
+    if not iets:
+        regels += ["- Geen nieuwe meldingen of nieuws.", ""]
     regels.append("_Selectie automatisch op bron en trefwoord: er kan ruis in staan en iets ontbreken. "
                   "Geen melding betekent niet \"geen risico\"._")
     return titel, "\n".join(regels), aantal
