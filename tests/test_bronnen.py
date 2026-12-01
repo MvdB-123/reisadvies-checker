@@ -807,3 +807,11 @@ def test_au_tekst_van_het_niveau_gaat_voor_het_linknummer():
             ' to Lebanon due to the volatile security situation.</p></div></div>')
     a = au.parse(html, "LB", "x")
     assert a.landelijk.kleur == Kleur.ROOD and a.gebieden == []
+
+
+def test_fr_ensemble_van_ander_land_of_regio_is_niet_het_land():
+    """Georgië: '… l'ensemble du territoire de la Russie' en Ethiopië: 'L'ensemble de la région Amhara'."""
+    assert fr._kleur_heel_land("Il est formellement déconseillé de se rendre dans l’ensemble du territoire de la Russie.", "GE") is None
+    assert fr._kleur_heel_land("L’ensemble de la région Amhara est formellement déconseillé.", "ET") is None
+    assert fr._kleur_heel_land("L’ensemble du territoire de la République des Palaos est en vigilance renforcée.", "PW") == "jaune"
+    assert fr._kleur_heel_land("L’ensemble de l’archipel des Tonga est en zone de vigilance renforcée.", "TO") == "jaune"
