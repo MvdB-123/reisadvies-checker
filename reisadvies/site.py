@@ -173,6 +173,11 @@ def bouw(
             encoding="utf-8",
         )
         rijen.append(samenvat_rij(iso, adviezen, nu))
+    sig = [voor_land(iso, nu) for iso in landen]
+    log(
+        f"Signalen: {sum(bool(x['items']) for x in sig)} landen met meldingen; nieuws: "
+        f"{sum(bool(x['nieuws']) for x in sig)} landen met koppen, {sum(bool(x['nieuws_fout']) for x in sig)} niet opgehaald"
+    )
     rijen.sort(key=lambda r: r["naam"])
     vorige_rijen = []
     if vorige and vorige.exists():
