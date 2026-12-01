@@ -27,14 +27,14 @@
   .meta { color: var(--zacht); font-size: 13px; margin-bottom: 16px; }
   .balk { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; position: sticky; top: 0;
           background: #fff; padding: 10px 0; border-bottom: 1px solid var(--lijn); z-index: 2; }
-  #zoek { font-size: 17px; padding: 8px 12px; width: 300px; border: 2px solid var(--accent); border-radius: 4px; }
+  #zoek { font-size: 15px; padding: 8px 12px; width: 300px; border: 2px solid var(--accent); border-radius: 4px; }
   label { white-space: nowrap; cursor: pointer; }
   label.regio select { font-size: 15px; padding: 7px 8px; border: 2px solid var(--accent); border-radius: 4px; background: #fff; margin-left: 4px; }
   select { font-size: 14px; padding: 4px; }
   #aantal { color: var(--zacht); margin-left: auto; }
   table { width: 100%; border-collapse: collapse; margin-top: 4px; }
   th, td { padding: 6px 6px; border-bottom: 1px solid var(--lijn); text-align: left; vertical-align: middle; }
-  th { font-size: 11px; color: var(--zacht); font-weight: 600; background: #fff; }
+  th { font-size: 13px; color: var(--zacht); font-weight: 600; background: #fff; }
   th.bron, td.bron { text-align: center; width: 44px; }
   th.bron span { display: block; font-size: 18px; }
   tr:hover td { background: #eef3f8; }
@@ -51,19 +51,19 @@
   .s.leeg { background: none; border: none; color: #bbb; }
   .s .stip { position: absolute; right: -5px; top: -5px; width: 9px; height: 9px; border-radius: 50%; border: 1px solid #fff; }
   .stip.rood { background: var(--rood); } .stip.oranje { background: var(--oranje); }
-  td.opv { font-size: 12px; }
-  .label { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 10px; color: #fff; margin: 1px 4px 1px 0; }
+  td.opv { font-size: 13px; }
+  .label { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; color: #fff; margin: 1px 4px 1px 0; }
   .l-recent { background: var(--accent); }
   .l-strenger { background: var(--rood); }
   td.opv div { margin: 2px 0; }
   .signalenlink { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
-  .wijzigingen details summary { cursor: pointer; color: var(--link); margin: 6px 0 0; font-size: 14px; }
+  .wijzigingen details summary { cursor: pointer; color: var(--link); margin: 6px 0 0; font-size: 15px; }
   .wijzigingen { background: #fff8e1; border-left: 4px solid #b98900; padding: 10px 16px; margin: 14px 0 18px; }
   .wijzigingen h2 { font-size: 16px; margin: 0 0 6px; }
-  .wijzigingen ul { margin: 0; padding-left: 18px; font-size: 14px; }
-  .wijzigingen .zacht { margin: 0; font-size: 14px; color: var(--zacht, #5c5c5c); }
+  .wijzigingen ul { margin: 0; padding-left: 18px; font-size: 15px; }
+  .wijzigingen .zacht { margin: 0; font-size: 15px; color: var(--zacht, #5c5c5c); }
   .recent { display: inline-block; font-size: 11px; background: var(--accent); color: #fff; padding: 1px 6px; border-radius: 8px; }
-  .legenda { margin-top: 24px; font-size: 12px; color: var(--zacht); display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+  .legenda { margin-top: 24px; font-size: 13px; color: var(--zacht); display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
   .legenda .s { vertical-align: middle; margin-right: 4px; }
   .verborgen { display: none; }
   @media (max-width: 900px) { th.bron, td.bron { width: 30px; } body { padding: 12px; } #zoek { width: 100%; } }
@@ -74,7 +74,7 @@
   .rijkslijn { height: 6px; background: var(--accent); }
   .organisatie { border-bottom: 1px solid var(--lijn); font-size: 13px; font-weight: 600; color: var(--accent); }
   .organisatie .binnen { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; padding-bottom: 14px; gap: 12px; flex-wrap: wrap; }
-  .badge { font-weight: 400; color: var(--zacht); border: 1px solid #b9b9b9; border-radius: 3px; padding: 3px 10px; font-size: 12px; }
+  .badge { font-weight: 400; color: var(--zacht); font-size: 13px; }
   .kop { background: #007bc7; color: #fff; margin: 0; padding: 28px 0 26px; border: 0; }
   .kop .binnen { display: flex; gap: 20px; align-items: flex-start; }
   .kop .tekst { min-width: 0; }
@@ -96,7 +96,7 @@
 </head>
 <body>
 <div class="rijkslijn"></div>
-<div class="organisatie"><div class="binnen"><span>Ministerie van Buitenlandse Zaken · NederlandWereldwijd</span><span class="badge">Intern prototype — geen officiële uitgave</span></div></div>
+<div class="organisatie"><div class="binnen"><span>Ministerie van Buitenlandse Zaken · NederlandWereldwijd</span><span class="badge">intern prototype</span></div></div>
 <header class="kop"><div class="binnen">
   <a class="thuis" href="./" title="Naar de startpagina"><svg class="wereld" viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19M4 7h16M4 17h16"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="7.2" cy="9" r="1" fill="currentColor"/><circle cx="16.8" cy="15" r="1" fill="currentColor"/></svg></a>
   <div class="tekst"><h1>Reisadvies-checker</h1>
@@ -135,7 +135,7 @@
 
 <!-- Filters en teller voorlopig verborgen (hidden); de code blijft staan om ze later weer te tonen. -->
 <div class="balk">
-  <input id="zoek" type="search" placeholder="Zoek land (bv. Turkije, Israel, UA)…" autofocus autocomplete="off"
+  <input id="zoek" type="search" placeholder="Zoek land" autofocus autocomplete="off"
          aria-label="Zoek land">
   <label class="regio">Regio <select id="f-regio"><option value="">Alle regio's</option>
     {% for sleutel, naam, in_ in regio_opties %}<option value="{{ sleutel }}">{{ '  ' if in_ }}{{ naam }}</option>{% endfor %}
