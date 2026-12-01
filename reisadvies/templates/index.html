@@ -209,11 +209,24 @@
     }
     aantal.textContent = n + ' van ' + rijen.length + ' landen';
   }
-  [zoek, fs, fr, fnl, freg].forEach(e => e.addEventListener('input', filter));
+  // Keuzes onthouden binnen dit tabblad, zodat ze na "terug" van een landpagina nog gelden.
+  const velden = {zoek, fs, fr, fnl, freg};
+  function bewaar() {
+    const w = {}; for (const [k, e] of Object.entries(velden)) w[k] = e.type === 'checkbox' ? e.checked : e.value;
+    try { sessionStorage.setItem('reisadvies-filter', JSON.stringify(w)); } catch (_) {}
+  }
+  function herstel() {
+    let w = null; try { w = JSON.parse(sessionStorage.getItem('reisadvies-filter')); } catch (_) {}
+    if (w) for (const [k, e] of Object.entries(velden)) if (k in w) { if (e.type === 'checkbox') e.checked = w[k]; else e.value = w[k]; }
+    filter();
+  }
+  [zoek, fs, fr, fnl, freg].forEach(e => { e.addEventListener('input', () => { filter(); bewaar(); });
+                                          e.addEventListener('change', () => { filter(); bewaar(); }); });
+  window.addEventListener('pageshow', herstel);   // ook bij terugkeren via de terugknop (paginacache)
   zoek.addEventListener('keydown', e => {   // Enter opent het eerste land in de lijst
     if (e.key === 'Enter') { const r = rijen.find(r => !r.classList.contains('verborgen')); if (r) location.href = r.querySelector('a').href; }
   });
-  filter();
+  herstel();
 })();
 </script>
 <p class="disclaimer">Interne vergelijkingstool, geen officiële publicatie van Nederland Wereldwijd of de rijksoverheid.
