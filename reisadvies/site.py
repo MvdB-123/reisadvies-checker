@@ -17,6 +17,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from . import melding
 from .countries import naam
 from .signalen import teksten as signaal_teksten
 from .signalen import voor_land
@@ -134,6 +135,7 @@ def bouw(
     vorige: Path | None = None,
     vertalingen_pad: Path | None = None,
     deepl=None,
+    geschiedenis_pad: Path | None = None,
 ) -> Path:
     nu = nu or datetime.now(UTC)
     landen = landen or alle_nl_landen()
@@ -173,7 +175,8 @@ def bouw(
             encoding="utf-8",
         )
         rijen.append(samenvat_rij(iso, adviezen, nu))
-    sig = [voor_land(iso, nu) for iso in landen]
+    sig_per_land = {iso: voor_land(iso, nu) for iso in landen}
+    sig = list(sig_per_land.values())
     log(
         f"Signalen: {sum(bool(x['items']) for x in sig)} landen met meldingen; nieuws: "
         f"{sum(bool(x['nieuws']) for x in sig)} landen met koppen, {sum(bool(x['nieuws_fout']) for x in sig)} niet opgehaald"
@@ -204,4 +207,9 @@ def bouw(
     )
     (uit / "index.html").write_text(html, encoding="utf-8")
     (uit / "data.json").write_text(json.dumps(rijen, ensure_ascii=False, indent=1), encoding="utf-8")
+    # Dagelijkse melding: wat er de afgelopen 24 uur nieuw is (geschiedenis gaat mee van ronde naar ronde).
+    geschiedenis = melding.werk_bij(melding.lees(geschiedenis_pad), nu, sig_per_land, gewijzigd)
+    titel, md, aantal = melding.tekst(geschiedenis, nu, sig_per_land)
+    melding.schrijf(uit, geschiedenis, titel, md)
+    log(f"Melding: {aantal} nieuwe regels in de laatste 24 uur.")
     return uit / "index.html"
