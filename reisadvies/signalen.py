@@ -56,10 +56,10 @@ NIEUWS_SITES = {
     "apnews.com": "AP", "reuters.com": "Reuters", "afp.com": "AFP", "france24.com": "France 24",
     "bbc.com": "BBC", "aljazeera.com": "Al Jazeera", "dw.com": "DW",
 }
-NIEUWS_ZOEK = ('(curfew OR "state of emergency" OR coup OR airstrike OR attack OR evacuation OR airport '
+NIEUWS_ZOEK = ('(curfew OR "state of emergency" OR "state of disaster" OR disaster OR coup OR airstrike OR attack OR evacuation OR airport '
                'OR earthquake OR clashes OR protests OR killed OR explosion OR border)')
 NIEUWS_WOORDEN = re.compile(
-    r"curfew|state of emergency|emergency|coup|air ?strike|attack|bomb|explosion|blast|evacuat|airport|airspace|"
+    r"curfew|state of emergency|emergency|state of disaster|disaster|drought|wildfire|coup|air ?strike|attack|bomb|explosion|blast|evacuat|airport|airspace|"
     r"border|earthquake|quake|flood|cyclone|hurricane|typhoon|volcan|eruption|clash|protest|riot|unrest|killed|"
     r"dead|deaths|gunmen|kidnap|hostage|terror|militant|rebel|fighting|\bwar\b|ceasefire|missile|drone|"
     r"martial law|outbreak|cholera|ebola|shooting",
