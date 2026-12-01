@@ -157,6 +157,7 @@ def render(
     fonts: str | None = None,
     vertalingen=None,
     signalen: dict | None = None,
+    ververs_url: str | None = None,
 ) -> str:
     """signalen: uitkomst van signalen.voor_land(); None = sectie weglaten.
     fonts: pad naar de meegeleverde lettertypen (alleen in de site); los bestand: systeemletters."""
@@ -234,6 +235,7 @@ def render(
             kort_naam=lambda n: next((b.kort for b in BRONNEN.values() if b.naam == n), n),
             vertaal=(vertalingen.zoek if vertalingen is not None else (lambda taal, tekst: None)),
             signalen=signalen,
+            ververs_url=ververs_url,
             amsterdam=lambda d: d.astimezone(ZoneInfo("Europe/Amsterdam")).strftime("%d-%m-%Y %H:%M"),
         )
     )

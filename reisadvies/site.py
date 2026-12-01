@@ -125,6 +125,8 @@ def wijzigingen(vorige: list[dict], nieuwe: list[dict]) -> list[dict]:
 
 
 TRAGE_BRONNEN = ("ie", "au")
+# Cloudflare Worker achter de knop 'Ververs dit land' (code: worker/ververs.js).
+VERVERS_URL = "https://reisadvies-ververs.martijnvdboom.workers.dev/"
 
 
 def bouw(
@@ -173,7 +175,7 @@ def bouw(
         adviezen = alle[iso]
         (uit / "landen" / f"{iso}.html").write_text(
             render(iso, adviezen, nu=nu, terug="../index.html", fonts="../fonts/", vertalingen=vertalingen,
-                   signalen=voor_land(iso, nu)),
+                   signalen=voor_land(iso, nu), ververs_url=VERVERS_URL),
             encoding="utf-8",
         )
         rijen.append(samenvat_rij(iso, adviezen, nu))
@@ -243,7 +245,7 @@ def ververs(uit: Path, iso: str, nu: datetime | None = None, log=print, vertalin
     vertalingen.bewaar()
     (uit / "landen" / f"{iso}.html").write_text(
         render(iso, adviezen, nu=nu, terug="../index.html", fonts="../fonts/", vertalingen=vertalingen,
-               signalen=voor_land(iso, nu)),
+               signalen=voor_land(iso, nu), ververs_url=VERVERS_URL),
         encoding="utf-8",
     )
     data = uit / "data.json"
