@@ -52,7 +52,8 @@ class Signaal:
     datum: datetime
     kop: str  # letterlijk
     url: str
-    ernst: str = ""  # bv. 'Orange', 'Red', 'M 6.4'
+    ernst: str = ""  # bv. 'oranje', 'rood', 'M 6.4'
+    tekst: str = ""  # korte letterlijke tekst uit de bron (intro), Engels
 
 
 def _gdacs() -> list[Signaal]:
@@ -76,6 +77,7 @@ def _gdacs() -> list[Signaal]:
                     it.find("title").get_text(strip=True),
                     it.find("link").get_text(strip=True).replace("http://", "https://"),
                     {"Orange": "oranje", "Red": "rood"}[niveau],
+                    _kort((it.find("description").get_text(" ", strip=True) if it.find("description") else "")),
                 )
             )
     return uit
@@ -96,6 +98,12 @@ def _usgs() -> list[Signaal]:
                 p.get("title") or f"M {p['mag']} - {p['place']}",
                 p.get("url", ""),
                 f"M {p['mag']:.1f}",
+                " ".join(
+                    x for x in (
+                        f"PAGER alert level: {p['alert']}." if p.get("alert") else "",
+                        f"Felt reports: {p['felt']}." if p.get("felt") else "",
+                    ) if x
+                ),
             )
         )
     return uit
@@ -117,8 +125,32 @@ def _who() -> list[Signaal]:
                     datetime.fromisoformat(v["PublicationDate"].replace("Z", "+00:00")),
                     kop,
                     WHO_ITEM + v.get("UrlName", ""),
+                    tekst=_kort(BeautifulSoup(v.get("Summary") or v.get("Overview") or "", "lxml").get_text(" ", strip=True)),
                 )
             )
+    return uit
+
+
+def _kort(tekst: str, lengte: int = 320) -> str:
+    """De eerste zinnen letterlijk; alleen aan het eind ingekort, met ' …'."""
+    t = " ".join(tekst.split())
+    if len(t) <= lengte:
+        return t
+    zinnen, uit = re.split(r"(?<=[.!?])\s+", t), ""
+    for z in zinnen:
+        if len(uit) + len(z) + 1 > lengte:
+            break
+        uit = (uit + " " + z).strip()
+    return (uit or t[:lengte].rsplit(" ", 1)[0]) + " …"
+
+
+def teksten(iso: str, nu: datetime | None = None) -> list[tuple[str, str]]:
+    """(taal, tekst) om vooraf te vertalen: kop en intro van elk signaal."""
+    uit = []
+    for s in voor_land(iso, nu)["items"]:
+        uit.append(("en", s.kop))
+        if s.tekst:
+            uit.append(("en", s.tekst))
     return uit
 
 
@@ -161,4 +193,5 @@ def voor_land(iso: str, nu: datetime | None = None) -> dict:
         "bronnen": [{"sleutel": k, "naam": n, "url": u, "wat": w} for k, (n, u, w) in BRONNEN.items()],
         "fouten": {BRONNEN[k][0]: v for k, v in fouten.items()},
         "dagen": DAGEN,
+        "alles": "\n\n".join(f"{s.kop}\n{s.tekst}".strip() for s in items),
     }
