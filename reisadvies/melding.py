@@ -91,8 +91,10 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
     gezien = geschiedenis["gezien"]
 
     def nieuw(s) -> bool:
+        # Voor het eerst gezien in de laatste 24 uur én zelf niet ouder dan 2 dagen: een oud bericht dat
+        # pas nu opduikt (bv. een nieuwe bron), hoort niet in de melding van vandaag.
         t = gezien.get(_sleutel(s))
-        return t is not None and datetime.fromisoformat(t) >= sinds
+        return t is not None and datetime.fromisoformat(t) >= sinds and s.datum >= nu - timedelta(days=2)
 
     lokaal = nu.astimezone(ZoneInfo("Europe/Amsterdam"))
     titel = f"Signalen reisadviezen {lokaal:%d-%m-%Y}"
