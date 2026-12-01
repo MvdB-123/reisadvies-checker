@@ -183,6 +183,14 @@ def bouw(
         f"Signalen: {sum(bool(x['items']) for x in sig)} landen met meldingen; nieuws: "
         f"{sum(bool(x['nieuws']) for x in sig)} landen met koppen, {sum(bool(x['nieuws_fout']) for x in sig)} niet opgehaald"
     )
+    from .signalen import FEED_TELLING
+
+    berichten = [n for x in sig for n in x["nieuws"]]
+    log(
+        f"Directe artikellinks: {sum(not n.url.startswith('https://news.google.com') for n in berichten)} van "
+        f"{len(berichten)} nieuwsberichten; feeds van lokale bronnen gevonden: "
+        f"{FEED_TELLING.get('lokale_feeds', 0)} van {FEED_TELLING.get('lokale_bronnen', 0)}"
+    )
     rijen.sort(key=lambda r: r["naam"])
     vorige_rijen = []
     if vorige and vorige.exists():

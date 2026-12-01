@@ -59,6 +59,79 @@ NIEUWS_SITES = {
 }
 
 
+# Eigen nieuwsfeeds van media: die geven de directe link naar het artikel (Google News geeft een
+# doorverwijzing). Ze bevatten alleen de laatste berichten, dus Google blijft de bron voor 14 dagen;
+# staat dezelfde kop in de eigen feed, dan nemen we die link.
+EIGEN_FEEDS = [
+    "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "https://feeds.bbci.co.uk/news/world/africa/rss.xml",
+    "https://feeds.bbci.co.uk/news/world/asia/rss.xml",
+    "https://feeds.bbci.co.uk/news/world/europe/rss.xml",
+    "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml",
+    "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml",
+    "https://www.aljazeera.com/xml/rss/all.xml",
+    "https://www.france24.com/en/rss",
+    "https://rss.dw.com/rdf/rss-en-all",
+    "https://www.rnz.co.nz/rss/world.xml",
+    "https://www.rnz.co.nz/rss/pacific.xml",
+    "https://www.abc.net.au/news/feed/2942460/rss.xml",
+]
+
+
+def _kop_sleutel(t: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", normaliseer(t)).strip()
+
+
+FEED_TELLING: dict[str, int] = {}
+
+
+def _feed_van_site(domein: str) -> str | None:
+    """Zoek de nieuwsfeed van een site: eerst de vaste plekken (/feed, /rss), dan de link in de homepage."""
+    for pad in ("/feed/", "/rss", "/rss.xml", "/feed"):
+        url = f"https://{domein}{pad}"
+        try:
+            t = http.text(url)
+        except Exception:  # noqa: BLE001
+            continue
+        if "<rss" in t[:2000] or "<feed" in t[:2000] or "<rdf" in t[:2000].lower():
+            return url
+    try:
+        home = BeautifulSoup(http.text(f"https://{domein}/"), "lxml")
+        alt = home.find("link", rel="alternate", type=re.compile(r"rss|atom"))
+        if alt and alt.get("href"):
+            from urllib.parse import urljoin
+
+            return urljoin(f"https://{domein}/", alt["href"])
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+@lru_cache(maxsize=1)
+def directe_links() -> dict[str, str]:
+    """{genormaliseerde kop: directe artikellink} uit de eigen feeds van media en de lokale bronnen.
+    Een feed die faalt of niet bestaat, slaan we over (dan blijft de link via Google News)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    domeinen = sorted({b["domein"] for lijst in lokale_bronnen().values() for b in lijst})
+    with ThreadPoolExecutor(8) as pool:
+        lokaal = [u for u in pool.map(_feed_van_site, domeinen) if u]
+    FEED_TELLING.update(lokale_bronnen=len(domeinen), lokale_feeds=len(lokaal))
+    uit: dict[str, str] = {}
+    for url in [*EIGEN_FEEDS, *lokaal]:
+        try:
+            soep = BeautifulSoup(http.text(url), "xml")
+        except Exception:  # noqa: BLE001
+            continue
+        for it in soep.find_all(["item", "entry"]):
+            titel = it.find("title").get_text(strip=True) if it.find("title") else ""
+            link = it.find("link")
+            href = (link.get_text(strip=True) or link.get("href", "")) if link else ""
+            if titel and href.startswith("http"):
+                uit.setdefault(_kop_sleutel(titel), href.split("?at_medium=")[0])
+    return uit
+
+
 @lru_cache(maxsize=1)
 def lokale_bronnen() -> dict[str, list[dict]]:
     """Engelstalige lokale bronnen per land, uit de lijst van de eigenaar
@@ -280,7 +353,8 @@ def nieuws(iso: str) -> tuple[list[Signaal], str]:
             and any(f" {n} " in kop_norm for n in namen)
             and NIEUWS_WOORDEN.search(titel)
         ):
-            uit.append(Signaal("nieuws", iso, datum, titel, it.find("link").get_text(strip=True), naam_bron))
+            link = directe_links().get(_kop_sleutel(titel)) or it.find("link").get_text(strip=True)
+            uit.append(Signaal("nieuws", iso, datum, titel, link, naam_bron))
     uniek = {s.kop: s for s in uit}
     return sorted(uniek.values(), key=lambda s: s.datum, reverse=True)[:MAX_NIEUWS], ""
 
