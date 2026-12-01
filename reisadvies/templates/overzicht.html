@@ -31,7 +31,7 @@
   .vgl-rij { display: flex; gap: 6px 16px; align-items: baseline; padding: 6px 0; }
   .vgl-rij + .vgl-rij { border-top: 1px solid #dcebf5; }
   .vgl-label { flex: 0 0 190px; font-size: 13px; font-weight: 600; color: var(--zacht); }
-  .vgl-label.strenger { color: var(--rood); } .vgl-label.milder { color: #9a4d00; }
+  .sym { font-weight: 700; margin-right: 3px; } .sym.strenger { color: var(--rood); } .sym.gelijk { color: var(--link); } .sym.milder { color: var(--groen); }
   .vgl-nl .vgl-label { color: var(--accent); }
   .vgl-groepen { display: flex; flex-direction: column; gap: 6px; }
   .vgl-groep { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -118,7 +118,7 @@
   .classificatie .wat { color: var(--zacht); font-size: 13px; }
   .classificatie .vertaling { margin-left: 10px; }
   .vergelijk { font-size: 13px; font-weight: 600; margin-top: 2px; }
-  .vergelijk.strenger { color: var(--rood); } .vergelijk.milder { color: #9a4d00; } .vergelijk.gelijk { color: var(--zacht); }
+  .vergelijk.strenger, .vergelijk.milder, .vergelijk.gelijk { color: var(--tekst); }
   .vergelijk.referentie { color: var(--accent); font-weight: 400; }
   .bronlink { display: block; width: fit-content; font-size: 13px; margin-top: 4px; }
   .gebiednamen { list-style: none; margin: 0; padding: 0; font-size: 14px; }
@@ -211,15 +211,15 @@
       <span class="vgl-uitleg">het Nederlandse advies noemt die niet</span>{% endif %}
     </div>
   </div>
-  {% macro vgl(klasse, label, namen) -%}
+  {% macro vgl(klasse, label, namen, sym='') -%}
   {% if namen %}<div class="vgl-rij">
-    <div class="vgl-label {{ klasse }}">{{ label }}</div>
+    <div class="vgl-label {{ klasse }}">{% if sym %}<span class="sym {{ klasse }}">{{ sym }}</span>{% endif %}{{ label }}</div>
     <div class="vgl-tags">{% for n in namen %}<span class="tag">{{ kort_naam(n) }}</span>{% endfor %}</div>
   </div>{% endif %}
   {%- endmacro %}
-  {{ vgl('strenger', '↑ Landelijk strenger', som.strenger) }}
-  {{ vgl('gelijk', '= Landelijk gelijk', som.gelijk) }}
-  {{ vgl('milder', '↓ Landelijk milder', som.milder) }}
+  {{ vgl('strenger', 'Landelijk strenger', som.strenger, '↑') }}
+  {{ vgl('gelijk', 'Landelijk gelijk', som.gelijk, '=') }}
+  {{ vgl('milder', 'Landelijk milder', som.milder, '↓') }}
   {{ vgl('geen', 'Geen vergelijkbaar niveau', som.geen_kleur) }}
   {% if som.gebied_max %}<div class="vgl-rij vgl-gebieden">
     <div class="vgl-label">Strengste deelgebied</div>
@@ -243,9 +243,9 @@
     <tr class="{{ a.bron }}">
       <td><strong>{{ r.bron.kort }}</strong>
         {% if a.bron == 'nl' %}<div class="vergelijk referentie">Referentie</div>
-        {% elif r.vergelijk == 'strenger' %}<div class="vergelijk strenger">↑ Strenger</div>
-        {% elif r.vergelijk == 'milder' %}<div class="vergelijk milder">↓ Milder</div>
-        {% elif r.vergelijk == 'gelijk' %}<div class="vergelijk gelijk">= Gelijk</div>{% endif %}
+        {% elif r.vergelijk == 'strenger' %}<div class="vergelijk strenger"><span class="sym strenger">↑</span>Strenger</div>
+        {% elif r.vergelijk == 'milder' %}<div class="vergelijk milder"><span class="sym milder">↓</span>Milder</div>
+        {% elif r.vergelijk == 'gelijk' %}<div class="vergelijk gelijk"><span class="sym gelijk">=</span>Gelijk</div>{% endif %}
         <a class="bronlink" href="{{ a.url or r.bron.startpagina }}" target="_blank" rel="noopener">bron</a></td>
       {% if a.status == Status.NVT %}
       <td colspan="2"><span class="vertaling">n.v.t. – {{ a.melding }}</span></td>
