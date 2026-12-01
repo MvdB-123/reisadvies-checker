@@ -88,6 +88,7 @@
   .sig-oranje { border-left-color: var(--oranje); } .sig-rood { border-left-color: var(--rood); }
   .sig-meta { font-size: 12px; color: var(--zacht); }
   .sig a { font-size: 14px; }
+  .sig-tekst { font-size: 13px; color: var(--tekst); margin-top: 3px; }
   .sig-leeg { font-size: 14px; }
   .sig-bronnen { font-size: 12px; }
   details.hoe-te-lezen { margin-top: 28px; }
@@ -328,27 +329,33 @@
 {% if signalen is not none %}
 <section class="signalen" aria-label="Signalen">
 <h2>Signalen</h2>
-<p class="vertaling sig-uitleg">Meldingen van de laatste {{ signalen.dagen }} dagen uit officiële waarschuwingssystemen, letterlijk en met link.
-  De tool beoordeelt niets: of het reisadvies moet veranderen, bepaalt de redactie.</p>
 {% if signalen['items'] %}
 <ul class="sig-lijst">
   {% for s in signalen['items'] %}
   <li class="sig{{ ' sig-' ~ s.ernst if s.ernst in ('oranje', 'rood') else '' }}">
     <div class="sig-meta">{{ amsterdam(s.datum) }} · {{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO'}[s.bron] }}{% if s.ernst %} · {% if s.ernst in ('oranje', 'rood') %}alarm {{ s.ernst }}{% else %}{{ s.ernst }}{% endif %}{% endif %}</div>
-    <a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.kop }}</a>
+    <div class="sig-kop"><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.kop }}</a></div>
+    {% if s.tekst %}
+    <details class="citaten" data-vertaalblok data-taal="en"><summary>Meer uit de bron</summary>
+      <div class="citaat"><div class="citaat-inhoud"><div class="vertaal-tekst">“{{ s.tekst }}”</div>{{ vooraf('en', s.tekst) }}</div></div>
+      {{ vertaalbalk('en', deepl(s.kop ~ '\n' ~ s.tekst, 'en')) }}
+    </details>
+    {% endif %}
   </li>
   {% endfor %}
 </ul>
 {% else %}
-<p class="sig-leeg">Geen meldingen gevonden in de bekeken bronnen. Dat betekent niet "geen risico".</p>
+<p class="sig-leeg">Geen meldingen in de laatste {{ signalen.dagen }} dagen in de bekeken bronnen. Dat betekent niet "geen risico".</p>
 {% endif %}
 {% if signalen.fouten %}<div class="let-op"><strong>Niet opgehaald:</strong> {{ signalen.fouten.keys()|join(', ') }}. Controleer die bron handmatig.</div>{% endif %}
-<p class="vertaling sig-bronnen">Bekeken: {% for b in signalen.bronnen %}<a href="{{ b.url }}" target="_blank" rel="noopener">{{ b.naam }}</a> ({{ b.wat }}){{ ', ' if not loop.last else '.' }}{% endfor %}</p>
 </section>
 {% endif %}
 
 <details class="hoe-te-lezen"><summary>Hoe te lezen</summary>
 <dl class="legenda">
+  {% if signalen is not none %}<dt>Signalen</dt><dd>Meldingen van de laatste {{ signalen.dagen }} dagen (maximaal 5, nieuwste eerst) uit officiële waarschuwingssystemen, letterlijk en met link.
+    De tool beoordeelt niets: of het reisadvies moet veranderen, bepaalt de redactie. Bekeken:
+    {% for b in signalen.bronnen %}<a href="{{ b.url }}" target="_blank" rel="noopener">{{ b.naam }}</a> ({{ b.wat }}){{ ', ' if not loop.last else '.' }}{% endfor %}</dd>{% endif %}
   <dt>Kleur</dt><dd>De kleurcode van het Nederlandse reisadvies waaraan we het niveau van die overheid koppelen. Het niveau zelf staat er altijd letterlijk bij, met vertaling.</dd>
   <dt><span class="soort">letterlijk</span></dt><dd>De overheid kent een niveau met dezelfde betekenis als onze kleur.</dd>
   <dt><span class="soort soort-afgeleid">afgeleid</span></dt><dd>De overheid kent een niveau, maar de criteria wijken af. Onze vertaling; nalezen bij twijfel.</dd>

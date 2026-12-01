@@ -18,6 +18,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .countries import naam
+from .signalen import teksten as signaal_teksten
 from .signalen import voor_land
 from .model import Advies, Status
 from .regios import opties as regio_opties
@@ -159,7 +160,7 @@ def bouw(
     gevraagd = [
         x
         for iso in sorted(alle, key=lambda c: (-strengste(alle[c]), c))
-        for x in teksten_om_te_vertalen(alle[iso])
+        for x in [*teksten_om_te_vertalen(alle[iso]), *signaal_teksten(iso, nu)]
     ]
     vertaal_nieuwe(deepl if deepl is not None else maak_deepl(), vertalingen, gevraagd, log)
     vertalingen.bewaar()
