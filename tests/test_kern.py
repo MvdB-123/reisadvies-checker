@@ -222,3 +222,17 @@ def test_melding_alleen_nieuw_in_24_uur_laag1_eerst():
     p, o = md.index("Prioriteitslanden"), md.index("Overige landen")
     assert p < md.index("Turkey quake kills 5") < o < md.index("Oceanië") < md.index("Red cyclone")
     assert "VK: landelijk geel → oranje" in md and aantal == 3
+
+
+def test_melding_met_nederlandse_vertaling():
+    from datetime import UTC, datetime, timedelta
+
+    from reisadvies import melding
+    from reisadvies.signalen import Signaal
+
+    nu = datetime(2026, 12, 2, 7, 0, tzinfo=UTC)
+    s = Signaal("nieuws", "TR", nu - timedelta(hours=2), "Quake hits Turkey", "https://b", "AP")
+    sig = {"TR": {"items": [], "nieuws": [s]}}
+    g = melding.werk_bij({"gezien": {"x": nu.isoformat()}}, nu, sig, [])
+    _, md, _ = melding.tekst(g, nu, sig, vertaal=lambda taal, t: "Aardbeving treft Turkije" if t == "Quake hits Turkey" else None)
+    assert "[Quake hits Turkey](https://b)<br>🇳🇱 _Aardbeving treft Turkije_" in md

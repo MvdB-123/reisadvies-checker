@@ -44,7 +44,7 @@ def werk_bij(vorige: dict, nu: datetime, signalen_per_land: dict[str, dict], gew
     return {"gezien": gezien, "wijzigingen": wijz}
 
 
-def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict]) -> tuple[str, str, int]:
+def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], vertaal=None) -> tuple[str, str, int]:
     """(titel, markdown, aantal) van de melding over de laatste 24 uur."""
     sinds = nu - VENSTER
     gezien = geschiedenis["gezien"]
@@ -57,7 +57,8 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict]) 
     titel = f"Signalen reisadviezen {lokaal:%d-%m-%Y}"
     regels: list[str] = [
         f"Nieuw sinds {sinds.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m-%Y %H:%M}. "
-        f"Koppen letterlijk uit de bron; de tool beoordeelt niets. Overzicht: {SITE}",
+        f"Koppen letterlijk uit de bron, met Nederlandse machinevertaling (DeepL, 🇳🇱); de tool beoordeelt niets. "
+        f"Overzicht: {SITE}",
         "",
     ]
     aantal = 0
@@ -72,6 +73,18 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict]) 
         regels.append("- Geen.")
     regels.append("")
 
+    vertaal = vertaal or (lambda taal, t: None)
+
+    def nl(s) -> str:
+        """Nederlandse vertaling (DeepL, vooraf gemaakt) van kop en korte tekst, achter de regel."""
+        uit = ""
+        if (v := vertaal("en", s.kop)):
+            uit += f"<br>🇳🇱 _{v}_"
+        if s.tekst:
+            v = vertaal("en", s.tekst)
+            uit += f"<br>_{v}_" if v else f"<br>_“{s.tekst}”_"
+        return uit
+
     def land_blok(iso: str) -> list[str]:
         sig = signalen_per_land.get(iso)
         if not sig:
@@ -81,10 +94,10 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict]) 
             if nieuw(s):
                 uit.append(f"    - {s.datum.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m %H:%M} · "
                            f"{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO'}[s.bron] }"
-                           f"{' · ' + s.ernst if s.ernst else ''}: [{s.kop}]({s.url})")
+                           f"{' · ' + s.ernst if s.ernst else ''}: [{s.kop}]({s.url})" + nl(s))
         for s in sig["nieuws"]:
             if nieuw(s):
-                uit.append(f"    - {s.datum.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m %H:%M} · {s.ernst}: [{s.kop}]({s.url})")
+                uit.append(f"    - {s.datum.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m %H:%M} · {s.ernst}: [{s.kop}]({s.url})" + nl(s))
         if not uit:
             return []
         return [f"- **[{naam(iso, 'nl')}]({SITE}landen/{iso}.html)**", *uit]
