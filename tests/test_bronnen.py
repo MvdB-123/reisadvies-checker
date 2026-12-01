@@ -476,11 +476,12 @@ def test_ie_en_au_geblokkeerd_wordt_handmatig_nalopen(monkeypatch):
     monkeypatch.setattr(http, "text", weiger)
     monkeypatch.setattr(http, "via_lezer", weiger)
     for mod in (ie, au):
-        mod.index.cache_clear()
+        mod._index.cache_clear()
+        monkeypatch.setattr(mod, "_index_mislukt", False)
         monkeypatch.setattr(mod, "_route", __import__("reisadvies.sources.base", fromlist=["x"]).LeesRoute())
         a = mod.ophalen("TR")
         assert a.status == Status.HANDMATIG and "handmatig" in a.melding
-        mod.index.cache_clear()
+        mod._index.cache_clear()
 
 
 def test_au_via_leesdienst_als_site_weigert(monkeypatch):
