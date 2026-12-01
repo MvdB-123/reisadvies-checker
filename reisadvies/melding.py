@@ -24,6 +24,7 @@ LAAG1 = ["TR", "EG", "MA", "MX", "TH", "ID", "US", "IL", "LB", "JO", "ZA", "KE",
 BEWAAR_DAGEN = 14
 VENSTER = timedelta(hours=24)
 SITE = "https://mvdb-123.github.io/reisadvies-checker/"
+EIGENAAR = "MvdB-123"  # GitHub-account dat de melding per mail krijgt
 
 
 def _sleutel(s) -> str:
@@ -128,6 +129,9 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
         regels += ["- Geen nieuwe meldingen of nieuws.", ""]
     regels.append("_Selectie automatisch op bron en trefwoord: er kan ruis in staan en iets ontbreken. "
                   "Geen melding betekent niet \"geen risico\"._")
+    # De eigenaar noemen, zodat GitHub de melding altijd mailt (ongeacht de volginstelling van de repo).
+    regels.append("")
+    regels.append(f"cc @{EIGENAAR}")
     return titel, "\n".join(regels), aantal
 
 
