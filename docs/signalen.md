@@ -40,3 +40,13 @@ dagen, landnaam én een veiligheidswoord in de kop. Maximaal 5. Selectie op tref
 en niet alles is relevant voor reizigers; dat staat erbij. Google News is geen officiële feed en kan
 veranderen. Persbureaus geciteerd door andere media en de lokale bronnen uit de lijst van de eigenaar
 volgen later.
+
+## Versie 2b: RNZ, ABC en lokale bronnen (01-12-2026)
+
+- RNZ en ABC (Australië) toegevoegd aan de internationale lijst (Fiji: 'state of disaster' werd gemist).
+- Extra veiligheidswoorden: state of (national) disaster, disaster, drought, wildfire. Woordgrenzen,
+  zodat bv. 'deadlock' niet als 'dead' telt.
+- Lokale bronnen per land uit de lijst van de eigenaar (`reisadvies/data_nieuwsbronnen.json`, 32 landen,
+  109 bronnen): alleen bronnen met Engels als taal, want de trefwoorden zijn Engels (44 overgeslagen).
+  Eén extra zoekopdracht per land; ook hier moeten landnaam en veiligheidswoord in de kop staan.
+  Staatsgebonden bronnen staan er met "(staatsgebonden)" achter.

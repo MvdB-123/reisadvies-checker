@@ -1,0 +1,720 @@
+{
+ "AE": [
+  {
+   "naam": "WAM (Emirates News Agency)",
+   "domein": "wam.ae",
+   "type": "Persbureau",
+   "staatsgebonden": "Ja"
+  },
+  {
+   "naam": "The National",
+   "domein": "thenationalnews.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "Gulf News",
+   "domein": "gulfnews.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "Khaleej Times",
+   "domein": "khaleejtimes.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "National Center of Meteorology (NCM)",
+   "domein": "ncm.gov.ae",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ],
+ "AU": [
+  {
+   "naam": "ABC News",
+   "domein": "abc.net.au",
+   "type": "Publieke omroep",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "The Sydney Morning Herald",
+   "domein": "smh.com.au",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  }
+ ],
+ "CA": [
+  {
+   "naam": "CBC News",
+   "domein": "cbc.ca",
+   "type": "Publieke omroep",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "The Globe and Mail",
+   "domein": "theglobeandmail.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  }
+ ],
+ "CW": [
+  {
+   "naam": "Curaçao Chronicle",
+   "domein": "curacaochronicle.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Meteorologische Dienst Curaçao",
+   "domein": "meteo.cw",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ],
+ "DE": [
+  {
+   "naam": "dpa",
+   "domein": "dpa.com",
+   "type": "Persbureau",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Tagesschau",
+   "domein": "tagesschau.de",
+   "type": "Publieke omroep",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "Deutsche Welle",
+   "domein": "dw.com",
+   "type": "Publieke omroep",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "Der Spiegel",
+   "domein": "spiegel.de",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  }
+ ],
+ "DO": [
+  {
+   "naam": "Dominican Today",
+   "domein": "dominicantoday.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  }
+ ],
+ "EG": [
+  {
+   "naam": "MENA (Middle East News Agency)",
+   "domein": "mena.org.eg",
+   "type": "Persbureau",
+   "staatsgebonden": "Ja"
+  },
+  {
+   "naam": "Ahram Online",
+   "domein": "english.ahram.org.eg",
+   "type": "Krant/online",
+   "staatsgebonden": "Ja"
+  },
+  {
+   "naam": "Egypt Independent",
+   "domein": "egyptindependent.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "Mada Masr",
+   "domein": "madamasr.com",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Egyptian Streets",
+   "domein": "egyptianstreets.com",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  }
+ ],
+ "ES": [
+  {
+   "naam": "EFE",
+   "domein": "efe.com",
+   "type": "Persbureau",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "El País",
+   "domein": "elpais.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "AEMET",
+   "domein": "aemet.es",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ],
+ "FR": [
+  {
+   "naam": "AFP",
+   "domein": "afp.com",
+   "type": "Persbureau",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Le Monde",
+   "domein": "lemonde.fr",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  }
+ ],
+ "GB": [
+  {
+   "naam": "BBC News",
+   "domein": "bbc.com",
+   "type": "Publieke omroep",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "The Guardian",
+   "domein": "theguardian.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  }
+ ],
+ "GR": [
+  {
+   "naam": "ANA-MPA",
+   "domein": "amna.gr",
+   "type": "Persbureau",
+   "staatsgebonden": "Ja"
+  },
+  {
+   "naam": "ERT",
+   "domein": "ertnews.gr",
+   "type": "Publieke omroep",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "Kathimerini (ekathimerini)",
+   "domein": "ekathimerini.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Greek Reporter",
+   "domein": "greekreporter.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Civil Protection (Burgerbescherming)",
+   "domein": "civilprotection.gov.gr",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ],
+ "HR": [
+  {
+   "naam": "HINA",
+   "domein": "hina.hr",
+   "type": "Persbureau",
+   "staatsgebonden": "Ja"
+  },
+  {
+   "naam": "DHMZ",
+   "domein": "meteo.hr",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ],
+ "HT": [
+  {
+   "naam": "The Haitian Times",
+   "domein": "haitiantimes.com",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  }
+ ],
+ "ID": [
+  {
+   "naam": "Antara",
+   "domein": "antaranews.com",
+   "type": "Persbureau",
+   "staatsgebonden": "Ja"
+  },
+  {
+   "naam": "The Jakarta Post",
+   "domein": "thejakartapost.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Tempo English",
+   "domein": "en.tempo.co",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "BMKG",
+   "domein": "bmkg.go.id",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  },
+  {
+   "naam": "PVMBG / MAGMA Indonesia",
+   "domein": "magma.esdm.go.id",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ],
+ "IL": [
+  {
+   "naam": "The Times of Israel",
+   "domein": "timesofisrael.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Haaretz",
+   "domein": "haaretz.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Ynetnews",
+   "domein": "ynetnews.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Home Front Command",
+   "domein": "oref.org.il",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ],
+ "IT": [
+  {
+   "naam": "ANSA",
+   "domein": "ansa.it",
+   "type": "Persbureau",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "INGV",
+   "domein": "ingv.it",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ],
+ "JO": [
+  {
+   "naam": "Petra (Jordan News Agency)",
+   "domein": "petra.gov.jo",
+   "type": "Persbureau",
+   "staatsgebonden": "Ja"
+  },
+  {
+   "naam": "The Jordan Times",
+   "domein": "jordantimes.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "Roya News",
+   "domein": "en.royanews.tv",
+   "type": "Krant/online",
+   "staatsgebonden": "Deels"
+  }
+ ],
+ "JP": [
+  {
+   "naam": "Kyodo News",
+   "domein": "english.kyodonews.net",
+   "type": "Persbureau",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "NHK World",
+   "domein": "www3.nhk.or.jp",
+   "type": "Publieke omroep",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "The Japan Times",
+   "domein": "japantimes.co.jp",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Japan Meteorological Agency (JMA)",
+   "domein": "jma.go.jp",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  },
+  {
+   "naam": "The Asahi Shimbun",
+   "domein": "asahi.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  }
+ ],
+ "KE": [
+  {
+   "naam": "Daily Nation",
+   "domein": "nation.africa",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "The Standard",
+   "domein": "standardmedia.co.ke",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "The Star",
+   "domein": "the-star.co.ke",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Kenya News Agency",
+   "domein": "kenyanews.go.ke",
+   "type": "Persbureau",
+   "staatsgebonden": "Ja"
+  },
+  {
+   "naam": "Kenya Meteorological Department",
+   "domein": "meteo.go.ke",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ],
+ "LB": [
+  {
+   "naam": "L'Orient Today",
+   "domein": "today.lorientlejour.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Naharnet",
+   "domein": "naharnet.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "National News Agency (NNA)",
+   "domein": "nna-leb.gov.lb",
+   "type": "Persbureau",
+   "staatsgebonden": "Ja"
+  }
+ ],
+ "MA": [
+  {
+   "naam": "MAP (Maghreb Arabe Presse)",
+   "domein": "mapexpress.ma",
+   "type": "Persbureau",
+   "staatsgebonden": "Ja"
+  },
+  {
+   "naam": "Morocco World News",
+   "domein": "moroccoworldnews.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "Hespress English",
+   "domein": "en.hespress.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Deels"
+  }
+ ],
+ "MM": [
+  {
+   "naam": "The Irrawaddy",
+   "domein": "irrawaddy.com",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Myanmar Now",
+   "domein": "myanmar-now.org",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  }
+ ],
+ "MX": [
+  {
+   "naam": "Mexico News Daily",
+   "domein": "mexiconewsdaily.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  }
+ ],
+ "PT": [
+  {
+   "naam": "Lusa",
+   "domein": "lusa.pt",
+   "type": "Persbureau",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "Público",
+   "domein": "publico.pt",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "IPMA",
+   "domein": "ipma.pt",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ],
+ "RU": [
+  {
+   "naam": "Meduza",
+   "domein": "meduza.io",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "The Moscow Times",
+   "domein": "themoscowtimes.com",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "TASS",
+   "domein": "tass.com",
+   "type": "Persbureau",
+   "staatsgebonden": "Ja"
+  }
+ ],
+ "SD": [
+  {
+   "naam": "Sudan Tribune",
+   "domein": "sudantribune.com",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Radio Dabanga",
+   "domein": "dabangasudan.org",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  }
+ ],
+ "TH": [
+  {
+   "naam": "Bangkok Post",
+   "domein": "bangkokpost.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "The Nation Thailand",
+   "domein": "nationthailand.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Thai PBS World",
+   "domein": "world.thaipbs.or.th",
+   "type": "Publieke omroep",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Khaosod English",
+   "domein": "khaosodenglish.com",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Prachatai English",
+   "domein": "prachatai.com",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Thai Meteorological Department",
+   "domein": "tmd.go.th",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ],
+ "TR": [
+  {
+   "naam": "Anadolu Ajansı",
+   "domein": "aa.com.tr",
+   "type": "Persbureau",
+   "staatsgebonden": "Ja"
+  },
+  {
+   "naam": "Hürriyet Daily News",
+   "domein": "hurriyetdailynews.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "Daily Sabah",
+   "domein": "dailysabah.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "Bianet (BIA News Desk)",
+   "domein": "bianet.org",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Turkish Minute",
+   "domein": "turkishminute.com",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "AFAD",
+   "domein": "afad.gov.tr",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  },
+  {
+   "naam": "Kandilli Observatorium (KOERI)",
+   "domein": "koeri.boun.edu.tr",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ],
+ "TZ": [
+  {
+   "naam": "The Citizen",
+   "domein": "thecitizen.co.tz",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Daily News Tanzania",
+   "domein": "dailynews.co.tz",
+   "type": "Krant/online",
+   "staatsgebonden": "Ja"
+  }
+ ],
+ "UA": [
+  {
+   "naam": "Kyiv Independent",
+   "domein": "kyivindependent.com",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Ukrinform",
+   "domein": "ukrinform.net",
+   "type": "Persbureau",
+   "staatsgebonden": "Ja"
+  }
+ ],
+ "US": [
+  {
+   "naam": "Associated Press",
+   "domein": "apnews.com",
+   "type": "Persbureau",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "NPR",
+   "domein": "npr.org",
+   "type": "Publieke omroep",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "The New York Times",
+   "domein": "nytimes.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "The Washington Post",
+   "domein": "washingtonpost.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Miami Herald",
+   "domein": "miamiherald.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Los Angeles Times",
+   "domein": "latimes.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "National Weather Service (NWS)",
+   "domein": "weather.gov",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  },
+  {
+   "naam": "National Hurricane Center (NHC)",
+   "domein": "nhc.noaa.gov",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  },
+  {
+   "naam": "USGS Earthquake Hazards",
+   "domein": "earthquake.usgs.gov",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  },
+  {
+   "naam": "FEMA",
+   "domein": "fema.gov",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ],
+ "ZA": [
+  {
+   "naam": "SABC News",
+   "domein": "sabcnews.com",
+   "type": "Publieke omroep",
+   "staatsgebonden": "Deels"
+  },
+  {
+   "naam": "News24",
+   "domein": "news24.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Daily Maverick",
+   "domein": "dailymaverick.co.za",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Mail & Guardian",
+   "domein": "mg.co.za",
+   "type": "Onafhankelijk",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "South African Weather Service",
+   "domein": "weathersa.co.za",
+   "type": "Officiële dienst",
+   "staatsgebonden": "n.v.t."
+  }
+ ]
+}
