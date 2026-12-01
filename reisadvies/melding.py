@@ -57,7 +57,7 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
     titel = f"Signalen reisadviezen {lokaal:%d-%m-%Y}"
     regels: list[str] = [
         f"Nieuw sinds {sinds.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m-%Y %H:%M}. "
-        f"Koppen letterlijk uit de bron, met Nederlandse machinevertaling (DeepL, 🇳🇱); de tool beoordeelt niets. "
+        f"Koppen letterlijk uit de bron, met Nederlandse machinevertaling (🇳🇱); de tool beoordeelt niets. "
         f"Overzicht: {SITE}",
         "",
     ]
