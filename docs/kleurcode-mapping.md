@@ -70,6 +70,7 @@ Vorsicht` wel in adviesteksten, maar niet als officieel niveau — vandaar `afge
 | Verenigd Koninkrijk | Do not travel | Niet reizen | letterlijk |
 | Frankrijk | Formellement déconseillé | Niet reizen | letterlijk |
 | Duitsland | Reisewarnung | Reiswaarschuwing / niet reizen | letterlijk |
+| Duitsland | Von Reisen wird dringend abgeraten | Van reizen wordt dringend afgeraden | afgeleid (alle reizen, geen formele Reisewarnung; besluit eigenaar 01-12-2026) |
 | Zweden | Avrådan från alla resor | Alle reizen afgeraden | letterlijk |
 | Denemarken | Undgå alle rejser | Vermijd alle reizen | letterlijk |
 | Ierland | Do not travel | Niet reizen | letterlijk |

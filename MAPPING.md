@@ -41,7 +41,7 @@ Elke overheid heeft haar eigen niveaus. Deze tabel legt vast welke kleur van het
 |---|---|---|---|---|
 | Reisewarnung | Reiswaarschuwing | rood | letterlijk |  |
 | Teilreisewarnung | Reiswaarschuwing voor een deel van het land | rood | letterlijk |  |
-| Von Reisen ... wird dringend abgeraten | Van reizen wordt dringend afgeraden | oranje | afgeleid | Sterker dan 'abgeraten', zwakker dan een Reisewarnung. Het AA raadt álle reizen af, niet alleen niet-noodzakelijke; daarom oranje met de kanttekening dat het richting rood gaat. |
+| Von Reisen ... wird dringend abgeraten | Van reizen wordt dringend afgeraden | rood | afgeleid | Het AA raadt álle reizen dringend af, maar zonder formele Reisewarnung. Inhoudelijk ligt dat bij ons rood ('niet reizen'); daarom rood, als afgeleid gemarkeerd (besluit eigenaar 01-12-2026). |
 | Von Reisen ... wird abgeraten | Van reizen wordt afgeraden | oranje | afgeleid | Het AA raadt reizen af zonder formele waarschuwing. Ligt het dichtst bij oranje. |
 | Von nicht notwendigen Reisen ... wird abgeraten | Van niet-noodzakelijke reizen wordt afgeraden | oranje | letterlijk |  |
 | Geen waarschuwing of afraden voor het hele land vermeld |  | — | bestaat niet | Duitsland noemt alleen waar het waarschuwt of afraadt. Er staat geen niveau en geen kleur op de pagina; dat er niet wordt gewaarschuwd of afgeraden volgt alleen uit het ontbreken daarvan. Lees de bron via de link. |

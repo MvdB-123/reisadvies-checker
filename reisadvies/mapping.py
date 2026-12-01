@@ -85,10 +85,10 @@ MAPPING: dict[str, dict[str, Niveau]] = {
         "dringend_abraten": _n(
             "Von Reisen ... wird dringend abgeraten",
             "Van reizen wordt dringend afgeraden",
-            O,
+            R,
             A,
-            "Sterker dan 'abgeraten', zwakker dan een Reisewarnung. Het AA raadt álle reizen af, niet "
-            "alleen niet-noodzakelijke; daarom oranje met de kanttekening dat het richting rood gaat.",
+            "Het AA raadt álle reizen dringend af, maar zonder formele Reisewarnung. Inhoudelijk ligt dat bij "
+            "ons rood ('niet reizen'); daarom rood, als afgeleid gemarkeerd (besluit eigenaar 01-12-2026).",
         ),
         "abraten": _n(
             "Von Reisen ... wird abgeraten",
