@@ -71,6 +71,12 @@ def _kleur_van(t: str) -> str | None:
     return min(kandidaten)[1] if kandidaten else None
 
 
+def _is_dit_land(iso: str, naam: str) -> bool:
+    """'République des Palaos' / 'Tonga' / 'Russie': is dit het land zelf? Ook zonder 'République ...'."""
+    kaal = re.sub(r"^(?:R[ée]publique|Royaume|[ÉE]tat|Principaut[ée]|Sultanat|F[ée]d[ée]ration)\s+(?:des?|du|de la|d['’])?\s*", "", naam.strip())
+    return bool(koppel(iso, "fr", {naam.strip(): True}) or koppel(iso, "fr", {kaal: True}))
+
+
 def _kleur_heel_land(zin: str, iso: str | None = None) -> str | None:
     """Kleur voor het hele land uit één zin, of None.
 
@@ -79,9 +85,18 @@ def _kleur_heel_land(zin: str, iso: str | None = None) -> str | None:
     territoire est placé en vigilance renforcée'). Staat daarna geen kleur, dan de kleur ervóór
     ('il est formellement déconseillé de se rendre dans l'ensemble du territoire').
     """
-    m = _HEEL_LAND.search(zin.strip())
+    z = zin.strip()
+    m = _HEEL_LAND.search(z)
     if m:
-        z = zin.strip()
+        # 'l'ensemble du territoire de la Russie' (bij Georgië) gaat over een ánder land: niet meetellen.
+        ander = re.match(r"\s+(?:de la|de l['’]|du|des|de)\s*([A-ZÀ-Ý][\w’'-]*(?:\s+(?:(?:des|de|du|la|le|d['’])\s*)?[A-ZÀ-Ý][\w’'-]*)*)", z[m.end() :])
+        if ander and iso and not _is_dit_land(iso, ander.group(1)):
+            return None
+        # 'l'ensemble de la région Amhara' / 'de l'île de Mindanao': één gebied met een eigen naam, niet het land.
+        if re.search(r"(?:r[ée]gion|[îi]les?|archipel)\w*$", m.group(0), re.IGNORECASE):
+            naam_erna = re.match(r"\s+(?:de\s+|d['’]\s*|du\s+|des\s+)?([A-ZÀ-Ý][\w’'-]*(?:\s+(?:(?:des|de|du|la|le|d['’])\s*)?[A-ZÀ-Ý][\w’'-]*)*)", z[m.end() :])
+            if naam_erna and not (iso and _is_dit_land(iso, naam_erna.group(1))):
+                return None
         return _kleur_van(z[m.end() :]) or _kleur_van(z[: m.start()])
     if iso:
         for nm in _NAAR_LAND.finditer(zin):
