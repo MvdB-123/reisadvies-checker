@@ -331,10 +331,10 @@
 <section class="signalen" aria-label="Signalen">
 <h2>Signalen</h2>
 {% if not signalen['items'] and not signalen.nieuws and not signalen.nieuws_fout %}
-<p class="sig-leeg">Geen meldingen of nieuws in de laatste {{ signalen.dagen }} dagen in de bekeken bronnen. Dat betekent niet "geen risico".</p>
+<p class="sig-leeg">De afgelopen {{ signalen.dagen }} dagen geen rampenalarm, zware aardbeving, uitbraakmelding of veiligheidsnieuws gevonden voor dit land. De tool kijkt alleen in een vaste lijst bronnen (zie "Hoe te lezen"), dus het kan zijn dat iets ontbreekt.</p>
 {% endif %}
 {% if signalen['items'] %}
-<h3 class="sig-sub">Waarschuwingen (GDACS, USGS, WHO)</h3>
+<h3 class="sig-sub">Rampen, aardbevingen en uitbraken</h3>
 <ul class="sig-lijst">
   {% for s in signalen['items'] %}
   <li class="sig{{ ' sig-' ~ s.ernst if s.ernst in ('oranje', 'rood') else '' }}">
