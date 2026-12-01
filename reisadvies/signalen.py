@@ -23,8 +23,12 @@ from functools import lru_cache
 
 from bs4 import BeautifulSoup
 
+import threading
+import time
+from urllib.parse import quote
+
 from . import http
-from .countries import koppel
+from .countries import _sleutels, koppel, normaliseer
 
 DAGEN = 14
 MAX_PER_LAND = 5
@@ -43,6 +47,28 @@ BRONNEN = {
     "usgs": ("USGS", "https://earthquake.usgs.gov", "aardbevingen vanaf kracht 6"),
     "who": ("WHO", "https://www.who.int/emergencies/disease-outbreak-news", "uitbraken van ziekten"),
 }
+
+
+# --- Nieuws (versie 2a): persbureaus en internationale media via Google News --------------------
+# Afspraak met de eigenaar (01-12-2026): alleen deze bronnen; de kop moet de landnaam én een
+# veiligheidswoord bevatten. Selectie op trefwoorden, dus zonder oordeel en niet volledig.
+NIEUWS_SITES = {
+    "apnews.com": "AP", "reuters.com": "Reuters", "afp.com": "AFP", "france24.com": "France 24",
+    "bbc.com": "BBC", "aljazeera.com": "Al Jazeera", "dw.com": "DW",
+}
+NIEUWS_ZOEK = ('(curfew OR "state of emergency" OR coup OR airstrike OR attack OR evacuation OR airport '
+               'OR earthquake OR clashes OR protests OR killed OR explosion OR border)')
+NIEUWS_WOORDEN = re.compile(
+    r"curfew|state of emergency|emergency|coup|air ?strike|attack|bomb|explosion|blast|evacuat|airport|airspace|"
+    r"border|earthquake|quake|flood|cyclone|hurricane|typhoon|volcan|eruption|clash|protest|riot|unrest|killed|"
+    r"dead|deaths|gunmen|kidnap|hostage|terror|militant|rebel|fighting|\bwar\b|ceasefire|missile|drone|"
+    r"martial law|outbreak|cholera|ebola|shooting",
+    re.IGNORECASE,
+)
+MAX_NIEUWS = 5
+GOOGLE_NIEUWS = "https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
+_nieuws_slot = threading.Lock()
+_nieuws_laatste = 0.0
 
 
 @dataclass
@@ -147,7 +173,8 @@ def _kort(tekst: str, lengte: int = 320) -> str:
 def teksten(iso: str, nu: datetime | None = None) -> list[tuple[str, str]]:
     """(taal, tekst) om vooraf te vertalen: kop en intro van elk signaal."""
     uit = []
-    for s in voor_land(iso, nu)["items"]:
+    r = voor_land(iso, nu)
+    for s in [*r["items"], *r["nieuws"]]:
         uit.append(("en", s.kop))
         if s.tekst:
             uit.append(("en", s.tekst))
@@ -165,6 +192,64 @@ def alle() -> tuple[dict[str, list[Signaal]], dict[str, str]]:
             signalen[sleutel] = []
             fouten[sleutel] = f"{type(e).__name__}"
     return signalen, fouten
+
+
+def _landnamen(iso: str) -> list[str]:
+    """Genormaliseerde Engelse namen van het land (bv. 'turkey', 'turkiye'), langste eerst."""
+    return sorted({n for n in _sleutels(iso, "en") if len(n) > 3}, key=len, reverse=True)
+
+
+@lru_cache(maxsize=512)
+def nieuws(iso: str) -> tuple[list[Signaal], str]:
+    """(berichten, fout) voor één land: koppen van de vaste lijst media, laatste DAGEN dagen."""
+    global _nieuws_laatste
+    namen = _landnamen(iso)
+    if not namen:
+        return [], ""
+    zoek = " OR ".join(f'"{n}"' for n in namen[:3])
+    # Google News geeft maximaal 100 berichten per zoekopdracht; één grote bron verdringt dan de rest.
+    groepen = [["apnews.com"], ["reuters.com"], [d for d in NIEUWS_SITES if d not in ("apnews.com", "reuters.com")]]
+    items, fout = [], ""
+    for groep in groepen:
+        sites = " OR ".join(f"site:{d}" for d in groep)
+        q = f"({zoek}) {NIEUWS_ZOEK} ({sites}) when:{DAGEN}d"
+        for poging in range(2):
+            with _nieuws_slot:  # rustig aan: één verzoek per seconde
+                wacht = 1.0 - (time.monotonic() - _nieuws_laatste)
+                if wacht > 0:
+                    time.sleep(wacht)
+                _nieuws_laatste = time.monotonic()
+            try:
+                items += BeautifulSoup(http.text(GOOGLE_NIEUWS.format(q=quote(q))), "xml").find_all("item")
+                break
+            except Exception as e:  # noqa: BLE001
+                fout = type(e).__name__
+                time.sleep(5)
+        else:
+            return [], fout
+    grens = datetime.now(UTC) - timedelta(days=DAGEN)
+    uit = []
+    for it in items:
+        bron = it.find("source")
+        domein = (bron.get("url", "") if bron else "").split("//")[-1].removeprefix("www.").rstrip("/")
+        naam_bron = NIEUWS_SITES.get(domein)
+        titel = it.find("title").get_text(strip=True) if it.find("title") else ""
+        if bron is not None and titel.endswith(" - " + bron.get_text(strip=True)):
+            titel = titel[: -len(" - " + bron.get_text(strip=True))]
+        try:
+            datum = parsedate_to_datetime(it.find("pubDate").get_text(strip=True))
+        except Exception:  # noqa: BLE001
+            continue
+        kop_norm = f" {normaliseer(titel)} "
+        if (
+            naam_bron
+            and datum >= grens
+            and any(f" {n} " in kop_norm for n in namen)
+            and NIEUWS_WOORDEN.search(titel)
+        ):
+            uit.append(Signaal("nieuws", iso, datum, titel, it.find("link").get_text(strip=True), naam_bron))
+    uniek = {s.kop: s for s in uit}
+    return sorted(uniek.values(), key=lambda s: s.datum, reverse=True)[:MAX_NIEUWS], ""
 
 
 def voor_land(iso: str, nu: datetime | None = None) -> dict:
@@ -188,8 +273,12 @@ def voor_land(iso: str, nu: datetime | None = None) -> dict:
     ]
     uniek = {(s.bron, s.url): s for s in items}
     items = sorted(uniek.values(), key=lambda s: s.datum, reverse=True)[:MAX_PER_LAND]
+    nieuwsberichten, nieuws_fout = nieuws(iso)
     return {
         "items": items,
+        "nieuws": nieuwsberichten,
+        "nieuws_fout": nieuws_fout,
+        "nieuws_bronnen": sorted(set(NIEUWS_SITES.values())),
         "bronnen": [{"sleutel": k, "naam": n, "url": u, "wat": w} for k, (n, u, w) in BRONNEN.items()],
         "fouten": {BRONNEN[k][0]: v for k, v in fouten.items()},
         "dagen": DAGEN,

@@ -90,6 +90,7 @@
   .sig a { font-size: 14px; }
   .sig-tekst { font-size: 13px; color: var(--tekst); margin-top: 3px; }
   .sig-leeg { font-size: 14px; }
+  .sig-sub { font-size: 15px; margin: 18px 0 4px; }
   .sig-bronnen { font-size: 12px; }
   details.hoe-te-lezen { margin-top: 28px; }
   details.hoe-te-lezen > summary { cursor: pointer; font-weight: 600; color: var(--zacht); font-size: 14px; }
@@ -347,6 +348,24 @@
 {% else %}
 <p class="sig-leeg">Geen meldingen in de laatste {{ signalen.dagen }} dagen in de bekeken bronnen. Dat betekent niet "geen risico".</p>
 {% endif %}
+<h3 class="sig-sub">Nieuws van persbureaus en internationale media</h3>
+{% if signalen.nieuws %}
+<div data-vertaalblok data-taal="en">
+<ul class="sig-lijst">
+  {% for s in signalen.nieuws %}
+  <li class="sig sig-nieuws">
+    <div class="sig-meta">{{ amsterdam(s.datum) }} · {{ s.ernst }}</div>
+    <div class="vertaal-tekst sig-kop"><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.kop }}</a></div>{{ vooraf('en', s.kop) }}
+  </li>
+  {% endfor %}
+</ul>
+{{ vertaalbalk('en', deepl(signalen.nieuws|map(attribute='kop')|join('\n'), 'en')) }}
+</div>
+{% elif signalen.nieuws_fout %}
+<div class="let-op"><strong>Nieuws niet opgehaald.</strong> Dit is niet "geen nieuws".</div>
+{% else %}
+<p class="sig-leeg">Geen koppen gevonden die aan de criteria voldoen. Dat betekent niet "geen risico".</p>
+{% endif %}
 {% if signalen.fouten %}<div class="let-op"><strong>Niet opgehaald:</strong> {{ signalen.fouten.keys()|join(', ') }}. Controleer die bron handmatig.</div>{% endif %}
 </section>
 {% endif %}
@@ -355,7 +374,10 @@
 <dl class="legenda">
   {% if signalen is not none %}<dt>Signalen</dt><dd>Meldingen van de laatste {{ signalen.dagen }} dagen (maximaal 5, nieuwste eerst) uit officiële waarschuwingssystemen, letterlijk en met link.
     De tool beoordeelt niets: of het reisadvies moet veranderen, bepaalt de redactie. Bekeken:
-    {% for b in signalen.bronnen %}<a href="{{ b.url }}" target="_blank" rel="noopener">{{ b.naam }}</a> ({{ b.wat }}){{ ', ' if not loop.last else '.' }}{% endfor %}</dd>{% endif %}
+    {% for b in signalen.bronnen %}<a href="{{ b.url }}" target="_blank" rel="noopener">{{ b.naam }}</a> ({{ b.wat }}){{ ', ' if not loop.last else '.' }}{% endfor %}
+    Nieuws: koppen van de laatste {{ signalen.dagen }} dagen van {{ signalen.nieuws_bronnen|join(', ') }}, gevonden via Google News, met de landnaam én een
+    veiligheidswoord (zoals curfew, coup, attack, killed, earthquake, protest, airport, border) in de kop. Die selectie gebeurt automatisch
+    op trefwoorden: er komt ook nieuws door dat voor reizigers niet relevant is, en er kan iets ontbreken. Maximaal 5, nieuwste eerst.</dd>{% endif %}
   <dt>Kleur</dt><dd>De kleurcode van het Nederlandse reisadvies waaraan we het niveau van die overheid koppelen. Het niveau zelf staat er altijd letterlijk bij, met vertaling.</dd>
   <dt><span class="soort">letterlijk</span></dt><dd>De overheid kent een niveau met dezelfde betekenis als onze kleur.</dd>
   <dt><span class="soort soort-afgeleid">afgeleid</span></dt><dd>De overheid kent een niveau, maar de criteria wijken af. Onze vertaling; nalezen bij twijfel.</dd>
