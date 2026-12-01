@@ -52,6 +52,16 @@ def main(argv: list[str] | None = None) -> int:
             f"Site gebouwd: {bouw(uit, iso_lijst, vorige=Path(args.vorige) if args.vorige else None, vertalingen_pad=Path(args.vertalingen) if args.vertalingen else None, geschiedenis_pad=Path(args.geschiedenis) if args.geschiedenis else None)}"
         )
         return 0
+    if args.landen[0] == "ververs":
+        from .site import ververs
+
+        iso = zoek(args.landen[1]) if len(args.landen) > 1 else None
+        if not iso:
+            print("Land niet herkend.", file=sys.stderr)
+            return 1
+        uit = Path(args.uit if args.uit != "uitvoer" else "site")
+        ververs(uit, iso, vertalingen_pad=Path(args.vertalingen) if args.vertalingen else None)
+        return 0
     if args.landen == ["bronnen"]:
         for b in BRONNEN.values():
             print(

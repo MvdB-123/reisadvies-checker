@@ -12,6 +12,10 @@ on:
         description: "Dagelijkse melding als issue aanmaken (GitHub mailt die)"
         type: boolean
         default: false
+      land:
+        description: "Alleen dit land verversen (ISO-code, bv. LB); leeg = alle landen"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -60,14 +64,35 @@ jobs:
           restore-keys: vertalingen-
 
       - name: Alle landen ophalen en site bouwen
+        if: ${{ !inputs.land }}
         env:
           DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
         run: python -m reisadvies site --uit site --vorige vorige.json --vertalingen vertalingen.json --geschiedenis geschiedenis.json
 
       # Dagelijkse melding (om 8:00 gestart met melding=true): als issue, GitHub mailt dat. De vorige
       # melding wordt gesloten, zodat er steeds één open staat.
+      # Knop 'Ververs dit land': de huidige site ophalen en alleen die ene landpagina vervangen.
+      - name: Huidige site ophalen (alleen bij één land verversen)
+        if: ${{ inputs.land }}
+        run: |
+          mkdir -p site/landen
+          base="${{ steps.pages.outputs.base_url }}"
+          for f in index.html data.json geschiedenis.json melding.md melding-titel.txt; do
+            curl -fsSL "$base/$f" -o "site/$f" || echo "ontbreekt: $f"
+          done
+          for iso in $(python -c "import json; print(' '.join(r['iso'] for r in json.load(open('site/data.json'))))"); do
+            curl -fsSL "$base/landen/$iso.html" -o "site/landen/$iso.html" || echo "ontbreekt: $iso"
+          done
+
+      - name: Eén land verversen
+        if: ${{ inputs.land }}
+        env:
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+          LAND: ${{ inputs.land }}
+        run: python -m reisadvies ververs "$LAND" --uit site --vertalingen vertalingen.json
+
       - name: Melding als issue
-        if: ${{ inputs.melding }}
+        if: ${{ inputs.melding && !inputs.land }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
