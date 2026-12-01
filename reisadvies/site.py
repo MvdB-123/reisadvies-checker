@@ -125,6 +125,8 @@ def wijzigingen(vorige: list[dict], nieuwe: list[dict]) -> list[dict]:
 
 
 TRAGE_BRONNEN = ("ie", "au")
+# Cloudflare Worker achter de knop 'Ververs dit land' (code: worker/ververs.js).
+VERVERS_URL = "https://reisadvies-ververs.martijnvdboom.workers.dev/"
 
 
 def bouw(
@@ -173,7 +175,7 @@ def bouw(
         adviezen = alle[iso]
         (uit / "landen" / f"{iso}.html").write_text(
             render(iso, adviezen, nu=nu, terug="../index.html", fonts="../fonts/", vertalingen=vertalingen,
-                   signalen=voor_land(iso, nu)),
+                   signalen=voor_land(iso, nu), ververs_url=VERVERS_URL),
             encoding="utf-8",
         )
         rijen.append(samenvat_rij(iso, adviezen, nu))
@@ -223,3 +225,37 @@ def bouw(
     melding.schrijf(uit, geschiedenis, titel, md)
     log(f"Melding: {aantal} nieuwe regels in de laatste 24 uur.")
     return uit / "index.html"
+
+
+def ververs(uit: Path, iso: str, nu: datetime | None = None, log=print, vertalingen_pad: Path | None = None, deepl=None) -> Path:
+    """Eén land opnieuw ophalen en alleen die landpagina vervangen (knop 'Ververs dit land').
+
+    `uit` bevat de huidige site (in de workflow eerst gedownload). De startpagina blijft staan tot de
+    volgende volledige ronde; data.json krijgt wel de nieuwe rij van dit land."""
+    nu = nu or datetime.now(UTC)
+    (uit / "landen").mkdir(parents=True, exist_ok=True)
+    shutil.copytree(Path(__file__).parent / "static" / "fonts", uit / "fonts", dirs_exist_ok=True)
+    adviezen = verzamel(iso)
+    log(f"{iso} {naam(iso)}: " + ", ".join(f"{a.bron} {a.status.value}" for a in adviezen))
+    vertalingen = Vertalingen(vertalingen_pad)
+    vertaal_nieuwe(
+        deepl if deepl is not None else maak_deepl(), vertalingen,
+        [*teksten_om_te_vertalen(adviezen), *signaal_teksten(iso, nu)], log,
+    )
+    vertalingen.bewaar()
+    (uit / "landen" / f"{iso}.html").write_text(
+        render(iso, adviezen, nu=nu, terug="../index.html", fonts="../fonts/", vertalingen=vertalingen,
+               signalen=voor_land(iso, nu), ververs_url=VERVERS_URL),
+        encoding="utf-8",
+    )
+    data = uit / "data.json"
+    if data.exists():
+        try:
+            rijen = [r for r in json.loads(data.read_text(encoding="utf-8")) if r["iso"] != iso]
+            rijen.append(samenvat_rij(iso, adviezen, nu))
+            rijen.sort(key=lambda r: r["naam"])
+            data.write_text(json.dumps(rijen, ensure_ascii=False, indent=1), encoding="utf-8")
+        except (ValueError, KeyError):
+            log("data.json niet leesbaar; alleen de landpagina is ververst.")
+    log(f"Ververst: landen/{iso}.html")
+    return uit / "landen" / f"{iso}.html"

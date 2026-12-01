@@ -92,6 +92,10 @@
   .sig-leeg { font-size: 14px; }
   .sig-sub { font-size: 15px; margin: 18px 0 4px; }
   .sig-bronnen { font-size: 12px; }
+  .ververs { margin-top: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #ververs-knop { font: inherit; font-size: 14px; cursor: pointer; background: #fff; color: var(--link); border: 1px solid var(--link); border-radius: 4px; padding: 4px 12px; }
+  #ververs-knop:disabled { opacity: .6; cursor: progress; }
+  #ververs-status { font-size: 13px; }
   details.hoe-te-lezen { margin-top: 28px; }
   details.hoe-te-lezen > summary { cursor: pointer; font-weight: 600; color: var(--zacht); font-size: 14px; }
   .citaat-kop { font-size: 12px; font-weight: 600; color: var(--zacht); margin: 10px 0 2px; }
@@ -206,7 +210,9 @@
   <div class="tekst">
   {% if terug %}<nav class="kruimel"><a href="{{ terug }}">Reisadvies-checker</a> › <a href="{{ terug }}">Alle landen</a> › {{ land }}</nav>{% endif %}
   <h1>Reisadviezen gelijkgestemde landen: {{ land }}</h1>
-  <div class="meta">Opgehaald op {{ gegenereerd }} · {{ rijen|length }} overheden · ISO-code {{ iso }}</div></div>
+  <div class="meta">Opgehaald op <span id="opgehaald">{{ gegenereerd }}</span> · {{ rijen|length }} overheden · ISO-code {{ iso }}</div>
+  {% if ververs_url %}<div class="ververs"><button type="button" id="ververs-knop">Ververs dit land</button>
+    <span id="ververs-status" role="status"></span></div>{% endif %}</div>
 </div></header>
 <main class="pagina">
 
@@ -450,5 +456,33 @@
   }
 })();
 </script>
+{% if ververs_url %}
+<script>
+/* Knop 'Ververs dit land': vraagt via de Worker een nieuwe ophaalronde voor alleen dit land aan en kijkt
+   daarna elke halve minuut of de nieuwe pagina er al staat. */
+(function () {
+  var kn = document.getElementById('ververs-knop'), st = document.getElementById('ververs-status');
+  var nu = document.getElementById('opgehaald').textContent.trim();
+  kn.addEventListener('click', async function () {
+    kn.disabled = true; st.textContent = 'Aanvragen…';
+    try {
+      var r = await fetch('{{ ververs_url }}?land={{ iso }}', { method: 'POST' });
+      var d = await r.json().catch(function () { return {}; });
+      if (!r.ok) { st.textContent = d.bericht || ('Verversen lukte niet (' + r.status + ').'); kn.disabled = false; return; }
+      st.textContent = 'Verversen gestart. De nieuwe stand staat er meestal binnen 5 minuten; deze pagina kijkt zelf mee.';
+      var begin = Date.now();
+      var timer = setInterval(async function () {
+        try {
+          var t = await (await fetch(location.href.split('#')[0] + '?t=' + Date.now(), { cache: 'no-store' })).text();
+          var m = t.match(/id="opgehaald">([^<]+)</);
+          if (m && m[1].trim() !== nu) { clearInterval(timer); st.innerHTML = 'Nieuwe stand van ' + m[1].trim() + ' staat klaar. <a href="">Pagina herladen</a>'; }
+          else if (Date.now() - begin > 20 * 60 * 1000) { clearInterval(timer); st.textContent = 'Het duurt langer dan verwacht (mogelijk loopt er een volledige ronde). Herlaad de pagina later.'; }
+        } catch (e) {}
+      }, 30000);
+    } catch (e) { st.textContent = 'Verversen lukt nu niet (geen verbinding met de verversdienst).'; kn.disabled = false; }
+  });
+})();
+</script>
+{% endif %}
 </body>
 </html>

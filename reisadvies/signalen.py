@@ -82,53 +82,74 @@ def _kop_sleutel(t: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", normaliseer(t)).strip()
 
 
-FEED_TELLING: dict[str, int] = {}
+FEED_TELLING: dict[str, int] = {"lokale_bronnen": 0, "lokale_feeds": 0}
+
+
+def _snel(url: str) -> str | None:
+    """Eén poging, korte time-out: voor het zoeken naar feeds (geen herhaalpogingen nodig)."""
+    try:
+        r = http._sessie.get(url, timeout=10)
+    except Exception:  # noqa: BLE001
+        return None
+    return r.text if r.status_code == 200 else None
 
 
 def _feed_van_site(domein: str) -> str | None:
     """Zoek de nieuwsfeed van een site: eerst de vaste plekken (/feed, /rss), dan de link in de homepage."""
-    for pad in ("/feed/", "/rss", "/rss.xml", "/feed"):
-        url = f"https://{domein}{pad}"
-        try:
-            t = http.text(url)
-        except Exception:  # noqa: BLE001
-            continue
-        if "<rss" in t[:2000] or "<feed" in t[:2000] or "<rdf" in t[:2000].lower():
-            return url
-    try:
-        home = BeautifulSoup(http.text(f"https://{domein}/"), "lxml")
-        alt = home.find("link", rel="alternate", type=re.compile(r"rss|atom"))
+    for pad in ("/feed/", "/rss", "/rss.xml"):
+        t = _snel(f"https://{domein}{pad}")
+        if t and ("<rss" in t[:2000] or "<feed" in t[:2000] or "<rdf" in t[:2000].lower()):
+            return f"https://{domein}{pad}"
+    t = _snel(f"https://{domein}/")
+    if t:
+        alt = BeautifulSoup(t, "lxml").find("link", rel="alternate", type=re.compile(r"rss|atom"))
         if alt and alt.get("href"):
             from urllib.parse import urljoin
 
             return urljoin(f"https://{domein}/", alt["href"])
-    except Exception:  # noqa: BLE001
-        pass
     return None
 
 
-@lru_cache(maxsize=1)
-def directe_links() -> dict[str, str]:
-    """{genormaliseerde kop: directe artikellink} uit de eigen feeds van media en de lokale bronnen.
-    Een feed die faalt of niet bestaat, slaan we over (dan blijft de link via Google News)."""
-    from concurrent.futures import ThreadPoolExecutor
-
-    domeinen = sorted({b["domein"] for lijst in lokale_bronnen().values() for b in lijst})
-    with ThreadPoolExecutor(8) as pool:
-        lokaal = [u for u in pool.map(_feed_van_site, domeinen) if u]
-    FEED_TELLING.update(lokale_bronnen=len(domeinen), lokale_feeds=len(lokaal))
+def _links_uit_feed(url: str) -> dict[str, str]:
+    t = _snel(url)
+    if not t:
+        return {}
     uit: dict[str, str] = {}
-    for url in [*EIGEN_FEEDS, *lokaal]:
-        try:
-            soep = BeautifulSoup(http.text(url), "xml")
-        except Exception:  # noqa: BLE001
-            continue
-        for it in soep.find_all(["item", "entry"]):
-            titel = it.find("title").get_text(strip=True) if it.find("title") else ""
-            link = it.find("link")
-            href = (link.get_text(strip=True) or link.get("href", "")) if link else ""
-            if titel and href.startswith("http"):
-                uit.setdefault(_kop_sleutel(titel), href.split("?at_medium=")[0])
+    for it in BeautifulSoup(t, "xml").find_all(["item", "entry"]):
+        titel = it.find("title").get_text(strip=True) if it.find("title") else ""
+        link = it.find("link")
+        href = (link.get_text(strip=True) or link.get("href", "")) if link else ""
+        if titel and href.startswith("http"):
+            uit.setdefault(_kop_sleutel(titel), href.split("?at_medium=")[0])
+    return uit
+
+
+@lru_cache(maxsize=1)
+def _internationale_links() -> dict[str, str]:
+    uit: dict[str, str] = {}
+    for url in EIGEN_FEEDS:
+        for k, v in _links_uit_feed(url).items():
+            uit.setdefault(k, v)
+    return uit
+
+
+@lru_cache(maxsize=256)
+def _lokale_links(domein: str) -> dict[str, str]:
+    FEED_TELLING["lokale_bronnen"] += 1
+    feed = _feed_van_site(domein)
+    if not feed:
+        return {}
+    FEED_TELLING["lokale_feeds"] += 1
+    return _links_uit_feed(feed)
+
+
+def directe_links(iso: str) -> dict[str, str]:
+    """{genormaliseerde kop: directe artikellink} uit de eigen feeds van de internationale media en van de
+    lokale bronnen van dít land. Een feed die faalt of niet bestaat: dan blijft de link via Google News."""
+    uit = dict(_internationale_links())
+    for b in lokale_bronnen().get(iso, []):
+        for k, v in _lokale_links(b["domein"]).items():
+            uit.setdefault(k, v)
     return uit
 
 
@@ -142,6 +163,13 @@ def lokale_bronnen() -> dict[str, list[dict]]:
     return json.loads((Path(__file__).parent / "data_nieuwsbronnen.json").read_text(encoding="utf-8"))
 NIEUWS_ZOEK = ('(curfew OR "state of emergency" OR "state of disaster" OR disaster OR coup OR airstrike OR attack OR evacuation OR airport '
                'OR earthquake OR clashes OR protests OR killed OR explosion OR border)')
+# Koppen met deze woorden tellen niet mee: dieren, sport, showbizz en overlijdensberichten (geen veiligheid).
+NIET_RELEVANT = re.compile(
+    r"\b(?:bears?|cubs?|dogs?|cats?|animals?|wildlife|zoo|park director|football|soccer|cricket|rugby|"
+    r"basketball|tennis|match|league|fans|goal|olympic\w*|actor|actress|singer|celebrity|film|movie|music|"
+    r"concert|album|award|oscar|dies at|died aged|dead at \d+|obituary|recipe|fashion)\b",
+    re.IGNORECASE,
+)
 NIEUWS_WOORDEN = re.compile(
     r"\b(?:curfew|state of emergency|emergency|state of (?:national )?disaster|disaster|drought|wildfires?|coup|"
     r"air ?strikes?|attacks?|attacked|bomb\w*|explosions?|blasts?|evacuat\w*|airports?|airspace|borders?|"
@@ -352,8 +380,9 @@ def nieuws(iso: str) -> tuple[list[Signaal], str]:
             and datum >= grens
             and any(f" {n} " in kop_norm for n in namen)
             and NIEUWS_WOORDEN.search(titel)
+            and not NIET_RELEVANT.search(titel)
         ):
-            link = directe_links().get(_kop_sleutel(titel)) or it.find("link").get_text(strip=True)
+            link = directe_links(iso).get(_kop_sleutel(titel)) or it.find("link").get_text(strip=True)
             uit.append(Signaal("nieuws", iso, datum, titel, link, naam_bron))
     uniek = {s.kop: s for s in uit}
     return sorted(uniek.values(), key=lambda s: s.datum, reverse=True)[:MAX_NIEUWS], ""
