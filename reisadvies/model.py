@@ -72,3 +72,16 @@ class Advies:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Advies":
+        def nv(x):
+            if not x:
+                return None
+            return Niveau(x["bronlabel"], x["vertaling"], Kleur(x["kleur"]) if x.get("kleur") else None,
+                          Soort(x["soort"]), x.get("toelichting", ""))
+
+        a = cls(**{k: v for k, v in d.items() if k not in ("landelijk", "gebieden", "status")}, status=Status(d["status"]))
+        a.landelijk = nv(d.get("landelijk"))
+        a.gebieden = [Gebied(g["omschrijving"], nv(g["niveau"]), g.get("brontekst", "")) for g in d.get("gebieden", [])]
+        return a
