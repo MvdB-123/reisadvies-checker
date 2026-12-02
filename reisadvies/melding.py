@@ -130,6 +130,12 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
             uit += f"<br>_{v}_" if v else f"<br>_“{s.tekst}”_"
         return uit
 
+    vandaag = lokaal.date()
+
+    def wanneer(s) -> str:
+        d = s.datum.astimezone(ZoneInfo("Europe/Amsterdam"))
+        return f"**🆕 vandaag {d:%H:%M}**" if d.date() == vandaag else f"{d:%d-%m %H:%M}"
+
     def land_blok(iso: str) -> list[str]:
         sig = signalen_per_land.get(iso)
         if not sig:
@@ -137,12 +143,12 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
         uit = []
         for s in sig["items"]:
             if nieuw(s):
-                uit.append(f"    - {s.datum.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m %H:%M} · "
+                uit.append(f"    - {wanneer(s)} · "
                            f"{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO'}[s.bron] }"
                            f"{' · ' + s.ernst if s.ernst else ''}: [{s.kop}]({s.url})" + nl(s))
         for s in sig["nieuws"]:
             if nieuw(s):
-                uit.append(f"    - {s.datum.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m %H:%M} · {s.ernst}: [{s.kop}]({s.url})" + nl(s))
+                uit.append(f"    - {wanneer(s)} · {s.ernst}: [{s.kop}]({s.url})" + nl(s))
         if not uit:
             return []
         return [f"- **[{naam(iso, 'nl')}]({SITE}landen/{iso}.html)**", *uit]

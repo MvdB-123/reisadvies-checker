@@ -167,7 +167,8 @@ NIEUWS_ZOEK = ('(curfew OR "state of emergency" OR "state of disaster" OR disast
 NIET_RELEVANT = re.compile(
     r"\b(?:bears?|cubs?|dogs?|cats?|animals?|wildlife|zoo|park director|football|soccer|cricket|rugby|"
     r"basketball|tennis|match|league|fans|goal|olympic\w*|actor|actress|singer|celebrity|film|movie|music|"
-    r"concert|album|award|oscar|dies at|died aged|dead at \d+|obituary|recipe|fashion)\b",
+    r"concert|album|award|oscar|dies at|died aged|dead at \d+|obituary|recipe|fashion|"
+    r"opinion|editorial|coach|podcast|recap|years of)\b",
     re.IGNORECASE,
 )
 NIEUWS_WOORDEN = re.compile(
