@@ -163,22 +163,8 @@ def lokale_bronnen() -> dict[str, list[dict]]:
     return json.loads((Path(__file__).parent / "data_nieuwsbronnen.json").read_text(encoding="utf-8"))
 NIEUWS_ZOEK = ('(curfew OR "state of emergency" OR "state of disaster" OR disaster OR coup OR airstrike OR attack OR evacuation OR airport '
                'OR earthquake OR clashes OR protests OR killed OR explosion OR border)')
-# Koppen met deze woorden tellen niet mee: dieren, sport, showbizz en overlijdensberichten (geen veiligheid).
-NIET_RELEVANT = re.compile(
-    r"\b(?:bears?|cubs?|dogs?|cats?|animals?|wildlife|zoo|park director|football|soccer|cricket|rugby|"
-    r"basketball|tennis|match|league|fans|goal|olympic\w*|actor|actress|singer|celebrity|film|movie|music|"
-    r"concert|album|award|oscar|dies at|died aged|dead at \d+|obituary|recipe|fashion|"
-    r"opinion|editorial|coach|podcast|recap|years of)\b",
-    re.IGNORECASE,
-)
-NIEUWS_WOORDEN = re.compile(
-    r"\b(?:curfew|state of emergency|emergency|state of (?:national )?disaster|disaster|drought|wildfires?|coup|"
-    r"air ?strikes?|strikes?|struck|intercept\w*|rockets?|shelling|attacks?|attacked|bomb\w*|explosions?|blasts?|evacuat\w*|airports?|airspace|borders?|"
-    r"earthquakes?|quakes?|floods?|flooding|cyclones?|hurricanes?|typhoons?|volcan\w*|eruptions?|clash\w*|"
-    r"protests?|riots?|unrest|killed|dead|deaths?|gunmen|kidnap\w*|hostages?|terror\w*|militants?|rebels?|"
-    r"fighting|war|ceasefire|missiles?|drones?|martial law|outbreak|cholera|ebola|shootings?)\b",
-    re.IGNORECASE,
-)
+from .trefwoorden import NIET_RELEVANT, TREFWOORDEN as NIEUWS_WOORDEN, extra_namen  # noqa: E402
+
 MAX_NIEUWS = 5
 GOOGLE_NIEUWS = "https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
 _nieuws_slot = threading.Lock()
@@ -308,37 +294,12 @@ def alle() -> tuple[dict[str, list[Signaal]], dict[str, str]]:
     return signalen, fouten
 
 
-# Extra namen waarmee koppen een land aanduiden: afkortingen, bijvoeglijke vormen, hoofdsteden en
-# bekende steden/groepen (Midden-Oosten en Prio-landen). Anders mist het nieuws bv. 'UAE', 'Iraqi' of 'Houthis'.
-ALIASSEN = {
-    "AE": "uae emirati emirates dubai abu dhabi", "QA": "qatari doha", "IQ": "iraqi baghdad erbil basra",
-    "SY": "syrian damascus aleppo", "SA": "saudi riyadh jeddah", "KW": "kuwaiti", "BH": "bahraini manama",
-    "OM": "omani muscat", "YE": "yemeni houthi houthis sanaa aden", "IL": "israeli tel aviv jerusalem",
-    "PS": "palestinian gaza west bank", "LB": "lebanese beirut hezbollah", "IR": "iranian tehran",
-    "JO": "jordanian amman", "TR": "turkish istanbul ankara", "EG": "egyptian cairo sinai",
-    "MA": "moroccan marrakech rabat casablanca", "TN": "tunisian tunis", "TH": "thai bangkok phuket",
-    "ID": "indonesian jakarta bali papua", "MX": "mexican cancun", "KE": "kenyan nairobi mombasa",
-    "TZ": "tanzanian zanzibar", "ZA": "south african johannesburg cape town", "UA": "ukrainian kyiv kiev",
-    "RU": "russian moscow", "LY": "libyan tripoli benghazi", "SD": "sudanese khartoum darfur",
-    "PK": "pakistani islamabad karachi lahore", "AF": "afghan kabul", "IN": "indian delhi mumbai",
-    "DO": "dominican punta cana", "CU": "cuban havana", "VE": "venezuelan caracas", "CO": "colombian bogota",
-    "PH": "philippine filipino manila", "LK": "sri lankan colombo", "NP": "nepalese kathmandu",
-    "ET": "ethiopian addis ababa", "NG": "nigerian lagos abuja", "CD": "congolese kinshasa goma",
-}
-_ALIAS_LOS = {"tel aviv", "abu dhabi", "west bank", "cape town", "south african", "addis ababa", "punta cana",
-              "sri lankan"}
-
-
 def _landnamen(iso: str) -> list[str]:
-    """Genormaliseerde Engelse namen van het land (bv. 'turkey', 'turkiye', 'turkish'), langste eerst."""
-    namen = {n for n in _sleutels(iso, "en") if len(n) > 3}
-    extra = ALIASSEN.get(iso, "")
-    for los in _ALIAS_LOS:  # namen van twee woorden heel houden
-        if los in extra:
-            namen.add(los)
-            extra = extra.replace(los, "")
-    namen |= set(extra.split())
-    return sorted(namen, key=len, reverse=True)
+    """Genormaliseerde namen van het land: eerst de officiële (Babel), dan de extra namen uit trefwoorden.py
+    (andere schrijfwijzen, bijvoeglijke vorm, hoofdstad, steden, gebieden), in die volgorde."""
+    officieel = sorted({n for n in _sleutels(iso, "en") if len(n) > 3}, key=len, reverse=True)
+    extra = [normaliseer(n) for n in extra_namen(iso)]
+    return list(dict.fromkeys([*officieel, *[n for n in extra if n]]))
 
 
 @lru_cache(maxsize=512)
@@ -348,7 +309,10 @@ def nieuws(iso: str) -> tuple[list[Signaal], str]:
     namen = _landnamen(iso)
     if not namen:
         return [], ""
-    zoek = " OR ".join(f'"{n}"' for n in namen[:8])
+    # In de zoekopdracht: de twee kortste officiële namen (meestal de gangbare) en de eerste zes extra namen.
+    officieel = sorted((n for n in namen if n in _sleutels(iso, "en")), key=len)[:2]
+    extra = [n for n in namen if n not in _sleutels(iso, "en")][:6]
+    zoek = " OR ".join(f'"{n}"' for n in dict.fromkeys([*officieel, *extra]))
     # Google News geeft maximaal 100 berichten per zoekopdracht; één grote bron verdringt dan de rest.
     lokaal = {b["domein"]: b for b in lokale_bronnen().get(iso, [])}
     groepen = [
