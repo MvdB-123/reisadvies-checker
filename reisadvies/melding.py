@@ -181,6 +181,9 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
         regels.append("## Controle van de tool")
         regels += [f"- {c}" for c in controle_regels] or ["- Geen bijzonderheden."]
         regels.append("")
+    regels.append("_Waarop de selectie is gebaseerd (bronnen, trefwoorden en landnamen): "
+                  "https://github.com/MvdB-123/reisadvies-checker/blob/main/docs/trefwoorden.md_")
+    regels.append("")
     regels.append("_Selectie automatisch op bron en trefwoord: er kan ruis in staan en iets ontbreken. "
                   "Geen melding betekent niet \"geen risico\"._")
     return titel, "\n".join(regels), aantal
