@@ -188,7 +188,7 @@
   {% endif %}
 {%- endmacro %}
 {% macro vooraf(taal, tekst) -%}
-  {% set nl = vertaal(taal, tekst) %}{% if nl %}<div class="nl-vertaling" data-vooraf hidden><span class="nl-label">Nederlands (machinevertaling door DeepL)</span>{{ nl }}</div>{% endif %}
+  {% set nl = vertaal(taal, tekst) %}{% if nl %}<div class="nl-vertaling" data-vooraf hidden><span class="nl-label">Nederlands (machinevertaling)</span>{{ nl }}</div>{% endif %}
 {%- endmacro %}
 {% macro vertaalbalk(taal, deepl_url) -%}
   <div class="vertaalbalk">
@@ -451,7 +451,7 @@
         for (var i = 0; i < ontbreekt.length; i++) {
           var nl = await vertaler.translate(schoon(ontbreekt[i].textContent));
           var d = document.createElement('div'); d.className = 'nl-vertaling';
-          var l = document.createElement('span'); l.className = 'nl-label'; l.textContent = 'Nederlands (machinevertaling door je browser)';
+          var l = document.createElement('span'); l.className = 'nl-label'; l.textContent = 'Nederlands (machinevertaling)';
           d.appendChild(l); d.appendChild(document.createTextNode(nl));
           ontbreekt[i].insertAdjacentElement('afterend', d);
         }
