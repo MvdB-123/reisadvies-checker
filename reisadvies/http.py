@@ -63,10 +63,10 @@ _lezer_slot = __import__("threading").Lock()
 _lezer_laatste = 0.0
 
 
-def via_lezer(url: str) -> str:
+def via_lezer(url: str, formaat: str = "html") -> str:
     """Haalt `url` live op via de leesdienst en geeft de HTML terug."""
     global _lezer_laatste
-    kop = {"X-Return-Format": "html", "X-No-Cache": "true", "X-Timeout": "60"}
+    kop = {"X-Return-Format": formaat, "X-No-Cache": "true", "X-Timeout": "60"}
     for poging in range(3):
         with _lezer_slot:
             wacht = LEZER_TUSSENPOOS - (time.monotonic() - _lezer_laatste)

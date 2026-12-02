@@ -78,6 +78,57 @@ LIVE_DATUM: dict[str, str] = {}  # url -> 'Updated'-datum uit de live landenlijs
 VORIGE: dict[str, dict] = {}  # url -> advies van de vorige ronde (au-cache.json), zie laad_vorige()
 
 
+EXPORT = BASIS + "/destinations-export"  # officiële export van Smartraveller: alle landen in één JSON
+_LABELS = r"(?:Do not travel|Reconsider your need to travel|Exercise a high degree of caution|Exercise normal safety precautions)"
+
+
+@lru_cache(maxsize=1)
+def _export() -> dict[str, dict]:
+    """{landpagina-url: record} uit de export. Eén verzoek voor alle landen; {} als het niet lukt."""
+    # Rechtstreeks weigert Smartraveller datacenters (en dat duurt minuten); daarom meteen via de leesdienst.
+    for haal in (lambda: http.via_lezer(EXPORT, "text"), lambda: http.via_lezer(EXPORT, "text")):
+        try:
+            data = json.loads(haal())
+            return {r["field_url"].rstrip("/"): r for r in data if r.get("field_url")}
+        except Exception:  # noqa: BLE001 - dan de landpagina's zelf
+            continue
+    print("[Australië] export niet opgehaald; landpagina's afzonderlijk", flush=True)
+    return {}
+
+
+def parse_export(r: dict, iso: str, url: str, bijgewerkt: str | None) -> Advies:
+    """Advies uit één record van de export: letterlijk het algemene niveau en per gebied de zin.
+
+    'field_advice_levels' is platte tekst: '<niveau> <zin>, <niveau> <zin>, ...'. De datum is de officiële
+    'Updated' uit de live landenlijst ('changed' in de export is een technische datum)."""
+    import html as htmllib
+
+    def schoon(t: str) -> str:
+        return " ".join(htmllib.unescape(t or "").split())
+
+    adv = Advies("au", iso, Status.OK, url=url)
+    adv.gewijzigd_op = bijgewerkt
+    adv.gewijzigd_label = "Updated (Smartraveller)"
+    overall = _niveau_uit_tekst(schoon(r.get("field_overall_advice_level", "")))
+    for deel in re.split(rf",\s+(?={_LABELS}\b)", schoon(r.get("field_advice_levels", ""))):
+        m = re.match(rf"({_LABELS})\s+(.*)", deel)
+        if not m:
+            continue
+        n, zin = _niveau_uit_tekst(m.group(1)), m.group(2).strip()
+        if not n or not zin:
+            continue
+        if adv.landelijk is None and n == overall:
+            adv.landelijk = niveau("au", n)
+            adv.brontekst = zin
+        else:
+            adv.gebieden.append(Gebied(zin, niveau("au", n), brontekst=zin))
+    if adv.landelijk is None and overall:
+        adv.landelijk = niveau("au", overall)
+    if adv.landelijk is None:
+        adv.melding = "Landelijk niveau niet herkend; zie bron."
+    return adv
+
+
 def laad_vorige(pad) -> None:
     """Adviezen van de vorige ronde, om alleen gewijzigde landpagina's opnieuw op te halen."""
     try:
@@ -160,6 +211,10 @@ def ophalen(iso: str) -> Advies:
     # landpagina dezelfde als bij de vorige ronde en hoeven we hem niet opnieuw op te halen. Is de datum
     # veranderd, onbekend, of kwam de live lijst niet binnen, dan altijd live ophalen (en lukt dat niet:
     # 'niet opgehaald', nooit het oude advies).
+    # 1. De officiële export (één verzoek voor alle landen) + de live datum uit de landenlijst.
+    if LIVE_DATUM.get(url) and (rec := _export().get(url.rstrip("/"))):
+        return parse_export(rec, iso, url, LIVE_DATUM[url])
+    # 2. Anders per landpagina (met hergebruik als de live datum niet veranderde).
     vorige = VORIGE.get(url)
     if vorige and LIVE_DATUM.get(url) and vorige.get("gewijzigd_op") == LIVE_DATUM[url] and vorige.get("status") == "ok":
         adv = Advies.from_dict(vorige)

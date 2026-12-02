@@ -139,3 +139,13 @@ cloud tonen ze "handmatig nalopen" met link; na de eerste weigering wacht de too
 - Nog niet getest: de landenlijsten (`index()`) van beide sites. Daarvoor zijn
   `https://www.ireland.ie/en/dfa/overseas-travel/advice/` en
   `https://www.smartraveller.gov.au/destinations` nodig, opgeslagen vanaf het kantoornetwerk.
+
+## Ierland en Australië — nieuwe route (02-12-2026, tips eigenaar)
+
+- **Ierland**: dezelfde pagina's staan op `api.ireland.ie`; die weigert datacenters niet. De tool haalt
+  daar rechtstreeks op (eerlijke User-Agent, geen leesdienst). Links op de site blijven `www.ireland.ie`.
+- **Australië**: de officiële export `smartraveller.gov.au/destinations-export` (JSON, alle landen) bevat
+  per land het algemene niveau en alle niveaus per gebied met de zin. Eén verzoek via de leesdienst.
+  De datum is de officiële "Updated" uit de live landenlijst (`/destinations`), niet `changed` uit de
+  export (technisch). Lukt de export niet: landpagina's afzonderlijk; een land waarvan de live datum
+  veranderde en dat niet op te halen is, staat als "niet opgehaald" (nooit het oude advies).
