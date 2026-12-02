@@ -87,6 +87,7 @@
   .sig { border-left: 4px solid var(--lijn); padding: 6px 12px; margin: 0 0 8px; background: var(--vlak); }
   .sig-oranje { border-left-color: var(--oranje); } .sig-rood { border-left-color: var(--rood); }
   .sig-meta { font-size: 12px; color: var(--zacht); }
+  .sig-vandaag { display: inline-block; background: var(--accent); color: #fff; font-weight: 600; font-size: 11px; padding: 0 6px; border-radius: 8px; }
   .sig a { font-size: 14px; }
   .sig-tekst { font-size: 13px; color: var(--tekst); margin-top: 3px; }
   .sig-leeg { font-size: 14px; }
@@ -344,7 +345,7 @@
 <ul class="sig-lijst">
   {% for s in signalen['items'] %}
   <li class="sig{{ ' sig-' ~ s.ernst if s.ernst in ('oranje', 'rood') else '' }}">
-    <div class="sig-meta">{{ amsterdam(s.datum) }} · {{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO'}[s.bron] }}{% if s.ernst %} · {% if s.ernst in ('oranje', 'rood') %}alarm {{ s.ernst }}{% else %}{{ s.ernst }}{% endif %}{% endif %}</div>
+    <div class="sig-meta">{% if amsterdam(s.datum)[:10] == vandaag %}<span class="sig-vandaag">vandaag</span> {% endif %}{{ amsterdam(s.datum) }} · {{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO'}[s.bron] }}{% if s.ernst %} · {% if s.ernst in ('oranje', 'rood') %}alarm {{ s.ernst }}{% else %}{{ s.ernst }}{% endif %}{% endif %}</div>
     <div class="sig-kop"><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.kop }}</a></div>
     {% if s.tekst %}
     <details class="citaten" data-vertaalblok data-taal="en"><summary>Meer uit de bron</summary>
@@ -364,7 +365,7 @@
 <ul class="sig-lijst">
   {% for s in signalen.nieuws %}
   <li class="sig sig-nieuws">
-    <div class="sig-meta">{{ amsterdam(s.datum) }} · {{ s.ernst }}</div>
+    <div class="sig-meta">{% if amsterdam(s.datum)[:10] == vandaag %}<span class="sig-vandaag">vandaag</span> {% endif %}{{ amsterdam(s.datum) }} · {{ s.ernst }}</div>
     <div class="vertaal-tekst sig-kop"><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.kop }}</a></div>{{ vooraf('en', s.kop) }}
   </li>
   {% endfor %}

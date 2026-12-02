@@ -236,6 +236,7 @@ def render(
             vertaal=(vertalingen.zoek if vertalingen is not None else (lambda taal, tekst: None)),
             signalen=signalen,
             ververs_url=ververs_url,
+            vandaag=nu.astimezone(ZoneInfo("Europe/Amsterdam")).strftime("%d-%m-%Y"),
             amsterdam=lambda d: d.astimezone(ZoneInfo("Europe/Amsterdam")).strftime("%d-%m-%Y %H:%M"),
         )
     )
