@@ -99,5 +99,5 @@ def test_pagina_toont_vooraf_vertaling_verborgen_naast_het_origineel():
     opgeslagen.data[v.sleutel("fr", inkorten(a.gebieden[0].brontekst))] = "Het wordt formeel afgeraden om er heen te gaan."
     html = render("AM", [a], vertalingen=opgeslagen)
     assert 'data-vooraf hidden' in html and "Het wordt formeel afgeraden" in html
-    assert "Nederlands (machinevertaling door DeepL)" in html
+    assert "Nederlands (machinevertaling)" in html
     assert "data-vooraf hidden" not in render("AM", [a])  # zonder opgeslagen vertalingen: geen
