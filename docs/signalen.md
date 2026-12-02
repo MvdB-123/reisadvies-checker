@@ -41,6 +41,20 @@ en niet alles is relevant voor reizigers; dat staat erbij. Google News is geen o
 veranderen. Persbureaus geciteerd door andere media en de lokale bronnen uit de lijst van de eigenaar
 volgen later.
 
+## Zelfde bericht bij meerdere media (02-12-2026)
+
+Schrijven meerdere media over hetzelfde voorval (bv. de aanval op het busstation in Charkiv bij AP,
+Reuters, Al Jazeera en Kyiv Independent), dan staat de nieuwste kop er één keer, met daaronder
+"Ook bij: Reuters, Al Jazeera, …" (links naar die artikelen). De maximaal 5 per land tellen dan per voorval.
+Hoe: twee koppen gaan over hetzelfde als ze binnen 36 uur vallen en een groot deel van hun woorden delen
+(`ZELFDE_DREMPEL` in `reisadvies/signalen.py`). Woorden die in bijna alle koppen van dat land staan (de
+landnaam, "attack", "war") tellen weinig; zeldzame woorden (een stad, een aantal doden) tellen zwaar. Het
+is een benadering: soms blijven twee versies los staan, een enkele keer belandt een verwant bericht in
+dezelfde groep. In de dagelijkse melding staat een samengevoegd bericht alleen als nieuw als geen van de
+versies eerder gezien was.
+
+Op de pagina "Signalen van vandaag" (melding.html) kun je filteren op land en regio, net als op de startpagina.
+
 ## Versie 2b: RNZ, ABC en lokale bronnen (01-12-2026)
 
 - RNZ en ABC (Australië) toegevoegd aan de internationale lijst (Fiji: 'state of disaster' werd gemist).

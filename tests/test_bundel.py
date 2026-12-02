@@ -1,0 +1,47 @@
+from datetime import UTC, datetime, timedelta
+
+from reisadvies.melding import _met_filtergegevens
+from reisadvies.signalen import Signaal, bundel
+
+T = datetime(2026, 12, 2, 12, tzinfo=UTC)
+
+
+def _s(kop, bron, uur=0):
+    return Signaal("nieuws", "UA", T - timedelta(hours=uur), kop, f"https://x/{bron}/{uur}", bron)
+
+
+KOPPEN = [
+    _s("A Russian attack on a bus station in Kharkiv kills 6 people, Ukrainian officials say", "AP", 0),
+    _s("Russian strike kills six at Kharkiv bus station, Zelenskiy demands sanctions", "Reuters", 1),
+    _s("Rubio warns against widening the Ukraine war as Poland seeks missile shootdowns at NATO", "AP", 2),
+    _s("At least six killed in Russian strike on Ukraine's Kharkiv", "Al Jazeera", 2),
+    _s("Rubio warns of Russia-Ukraine war spillover with 'unimaginable' dangers", "Reuters", 3),
+    _s("Russian attack on Kyiv kills four, injures 32", "Ukrinform", 4),
+    _s("Ukraine says it shot down 57 of 77 drones launched by Russia overnight", "Ukrinform", 5),
+    _s("Ukraine strikes Russian plant producing Iskander missile parts, military says", "Kyiv Independent", 6),
+    _s("Witkoff and Kushner brief U.S. senators on Ukraine peace efforts", "Ukrinform", 7),
+    _s("Russian attack damages UK ambassador's residence in Kyiv, no injuries", "Reuters", 8),
+]
+
+
+def test_zelfde_voorval_samengevoegd():
+    uit = bundel(list(KOPPEN))
+    kharkiv = uit[0]
+    assert kharkiv.ernst == "AP"
+    assert [b for b, _, _ in kharkiv.ook_media()] == ["Reuters", "Al Jazeera"]
+    # Andere voorvallen blijven los
+    assert any(s.kop.startswith("Russian attack on Kyiv") and not s.ook for s in uit)
+    assert any(s.kop.startswith("Ukraine strikes Russian plant") for s in uit)
+
+
+def test_ver_uit_elkaar_in_tijd_niet_samen():
+    a = _s("Russian strike kills six at Kharkiv bus station", "Reuters", 0)
+    b = _s("Russian strike kills six at Kharkiv bus station", "AP", 48)
+    assert len(bundel([a, b])) == 2
+
+
+def test_filtergegevens_op_landblok():
+    html = '<ul>\n<li><strong><a href="https://x/landen/TH.html">Thailand</a></strong><ul><li>kop</li></ul></li>\n</ul>'
+    uit = _met_filtergegevens(html)
+    assert 'data-regio="zuidoost-azie"' in uit and "thailand" in uit
+    assert uit.count("data-regio") == 1
