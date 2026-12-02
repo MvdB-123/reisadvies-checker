@@ -158,7 +158,32 @@
   }
   try { const v = JSON.parse(sessionStorage.getItem('melding-filter') || '{}'); zoek.value = v.q || ''; regio.value = v.r || ''; } catch (e) {}
   [zoek, regio].forEach(e => e.addEventListener('input', filter));
+
+  // Lange (Engelse) koppen: na één regel (mobiel: twee) afbreken met '…'; de hele kop staat in de tooltip en
+  // achter de link. De Nederlandse vertaling eronder blijft helemaal staan.
+  const lang = [...document.querySelectorAll('.melding li li > a:first-of-type')];
+  lang.forEach(el => { el.dataset.vol = el.textContent; el.title = el.textContent; });
+  const regels = el => new Set([...el.getClientRects()].map(r => Math.round(r.top))).size;
+  function kort() {
+    const max = window.innerWidth > 600 ? 1 : 2;
+    lang.forEach(el => {
+      if (el.offsetParent === null) return;   // verborgen door het filter
+      el.textContent = el.dataset.vol;
+      if (regels(el) <= max) return;
+      const w = el.dataset.vol.split(' ');
+      let lo = 1, hi = w.length;   // grootste aantal woorden dat met '…' past
+      while (lo < hi) {
+        const m = Math.ceil((lo + hi) / 2);
+        el.textContent = w.slice(0, m).join(' ') + ' …';
+        if (regels(el) <= max) lo = m; else hi = m - 1;
+      }
+      el.textContent = w.slice(0, lo).join(' ') + ' …';
+    });
+  }
+  let wacht; window.addEventListener('resize', () => { clearTimeout(wacht); wacht = setTimeout(kort, 150); });
+  [zoek, regio].forEach(e => e.addEventListener('input', kort));
   filter();
+  kort();
 })();
 </script>
 {% if archief_link %}<p class="archief"><a href="{{ archief_link }}">Archief (14 dagen)</a></p>{% endif %}
