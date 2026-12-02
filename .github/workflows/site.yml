@@ -25,6 +25,9 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  PYTHONUNBUFFERED: "1"  # logboek direct per regel, met tijden
+
 jobs:
   bouwen:
     runs-on: ubuntu-latest

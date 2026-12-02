@@ -149,6 +149,15 @@ def bouw(
     traag = [b for b in TRAGE_BRONNEN if b in BRONNEN]
     snel = [b for b in BRONNEN if b not in traag]
     alle: dict[str, list] = {}
+    # Nieuws (Google News, één verzoek per seconde) en de feeds van lokale bronnen lopen tegelijk met het
+    # ophalen van de reisadviezen; anders kwamen ze er na afloop nog eens 30+ minuten bij.
+    from .signalen import lokale_bronnen, nieuws as _nieuws, _lokale_links
+
+    domeinen = sorted({b["domein"] for iso in landen for b in lokale_bronnen().get(iso, [])})
+    bijzaak = ThreadPoolExecutor(max_workers=16)
+    feeds_klaar = [bijzaak.submit(_lokale_links, d) for d in domeinen]
+    nieuws_klaar = [bijzaak.submit(_nieuws, iso) for iso in landen]
+    t0 = time.monotonic()
     with ThreadPoolExecutor(max_workers=4) as pool:
         later = {(iso, b): pool.submit(BRONNEN[b].haal, iso) for iso in landen for b in traag}
         for i, iso in enumerate(landen, 1):
@@ -160,6 +169,11 @@ def bouw(
             per_bron.update({b: later[(iso, b)].result() for b in traag})
             alle[iso] = [per_bron[b] for b in BRONNEN]
         log(f"Ierland en Australië: {sum(a.status.value == 'ok' for iso in landen for a in alle[iso] if a.bron in traag)} van {len(landen) * len(traag)} opgehaald")
+    log(f"Reisadviezen opgehaald in {round((time.monotonic() - t0) / 60)} min")
+    for f in [*feeds_klaar, *nieuws_klaar]:
+        f.result()
+    bijzaak.shutdown()
+    log(f"Nieuws en feeds klaar na {round((time.monotonic() - t0) / 60)} min")
     vertalingen = Vertalingen(vertalingen_pad)
     gevraagd = [
         x
