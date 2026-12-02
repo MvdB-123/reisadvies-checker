@@ -91,7 +91,7 @@ def test_render_toont_handmatig_nooit_leeg():
     adviezen[1].url = "https://www.ireland.ie/"
     html = render("TR", adviezen, nu=datetime(2026, 11, 19, 12, tzinfo=UTC))
     assert "Turkije" in html
-    assert "Niet automatisch opgehaald" in html and 'niet "geen risico"' in html
+    assert "Niet opgehaald" in html and 'niet "geen risico"' in html
     assert "https://www.ireland.ie/" in html
 
 
@@ -117,7 +117,7 @@ def test_geen_datum_geeft_onzeker_en_oud_geeft_waarschuwing():
     zonder = Advies("dk", "TR", Status.OK, landelijk=niveau("se", "geen"))
     oud = Advies("at", "TR", Status.OK, landelijk=niveau("se", "geen"), gewijzigd_op="2024-01-01")
     h = render("TR", [zonder, oud], nu)
-    assert "Onzeker – niet vast te stellen" in h
+    assert "Onzeker" in h and "Geen wijzigingsdatum gevonden" in h
     assert "niet gewijzigd" in h
 
 

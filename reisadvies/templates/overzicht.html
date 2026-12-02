@@ -68,7 +68,7 @@
   .gebieden li .blok { margin-top: 3px; }
   .datum { white-space: nowrap; width: 16%; font-size: 14px; }
   .datum .vertaling, .datum .oud { white-space: normal; font-size: 12px; }
-  .datum .oud { display: block; margin-top: 4px; max-width: 100%; box-sizing: border-box; }
+  .datum .oud { display: block; margin-top: 2px; max-width: 100%; }
   .recent { display: inline-block; font-size: 11px; background: var(--accent); color: #fff; padding: 1px 6px; border-radius: 8px; margin-top: 3px; }
   .let-op { border: 2px solid var(--rood); background: #fdecea; padding: 8px 10px; font-size: 13px; }
   .let-op strong { color: var(--rood); }
@@ -109,7 +109,7 @@
   .bd-naam2 { font-weight: 600; font-size: 14px; }
   .bd-voet { margin-top: 14px; font-size: 12px; color: var(--zacht); }
   .brontekst { font-size: 13px; color: var(--zacht); white-space: pre-wrap; margin: 6px 0 0; }
-  .oud { font-size: 12px; margin-top: 4px; background: #fff8e1; border: 1px solid #b98900; color: #7a5a00; padding: 2px 6px; display: inline-block; }
+  .oud { font-size: 12px; margin-top: 2px; color: #8a5a00; display: inline-block; }
   .overzicht td { padding: 14px 10px; }
   .pil { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 2px 10px;
          border-radius: 12px; border: 1px solid; white-space: nowrap; }
@@ -119,6 +119,7 @@
   .p-oranje { background: #fdecdf; border-color: var(--oranje); color: #9a4d00; } .p-oranje .stip { background: var(--oranje); }
   .p-rood { background: #fbe6e4; border-color: var(--rood); color: #a61409; } .p-rood .stip { background: var(--rood); }
   .p-geen { background: #f3f3f3; border-color: #bbb; color: var(--zacht); } .p-geen .stip { background: #fff; border: 1.5px solid #8a8a8a; box-sizing: border-box; }
+  .p-fout { color: var(--rood); border-color: var(--rood); background: #fdf3f2; } .p-fout .stip { background: #fff; border: 1.5px solid var(--rood); box-sizing: border-box; }
   .nrij { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 8px; }
   .nrij:last-of-type { margin-bottom: 0; }
   .npil { flex: none; width: 118px; }
@@ -268,18 +269,26 @@
       <td colspan="2"><span class="vertaling">n.v.t. – {{ a.melding }}</span></td>
       <td>–</td>
       {% elif a.status != Status.OK %}
-      <td colspan="2">
-        <div class="let-op{{ ' info' if a.status == Status.NIET_GEVONDEN else '' }}"><strong>{% if a.status == Status.NIET_GEVONDEN %}Geen reisadvies gevonden{% elif a.status == Status.FOUT %}Ophalen mislukt{% else %}Niet automatisch opgehaald{% endif %}.</strong>
-          {{ a.melding }} <strong>Dit is niet "geen risico".</strong>
-          <a href="{{ a.url or r.bron.startpagina }}" target="_blank" rel="noopener">Open de bron</a></div>
+      <td class="niveaus">
+        <div class="nrij">
+          <div class="npil">{% if a.status == Status.NIET_GEVONDEN %}<span class="pil p-geen"><span class="stip"></span>Geen advies</span>{% else %}<span class="pil p-fout"><span class="stip"></span>Niet opgehaald</span>{% endif %}</div>
+          <div class="ntekst">{% if a.status == Status.NIET_GEVONDEN %}<span class="orig">Geen reisadvies van {{ r.bron.naam }} voor dit land</span>
+            <span class="nl">{{ a.melding }}</span>
+            {% else %}<span class="orig">Deze ronde niet opgehaald</span>
+            <span class="nl">Controleer het advies via de bron. Dit is niet "geen risico".</span>{% endif %}</div>
+        </div>
       </td>
+      <td><span class="vertaling">–</span></td>
       <td>–</td>
       {% elif a.landelijk and r.geen_datum %}
-      <td colspan="2">
-        <div class="let-op"><strong>Onzeker – niet vast te stellen hoe actueel dit is.</strong>
-          Geen wijzigingsdatum gevonden, dus geen kleurcode. De bron noemt: <em>{{ a.landelijk.bronlabel }}</em>.
-          <a href="{{ a.url or r.bron.startpagina }}" target="_blank" rel="noopener">Open de bron</a>.</div>
+      <td class="niveaus">
+        <div class="nrij">
+          <div class="npil"><span class="pil p-geen"><span class="stip"></span>Onzeker</span></div>
+          <div class="ntekst"><span class="orig">{{ a.landelijk.bronlabel }}</span>
+            <span class="nl">Geen wijzigingsdatum gevonden, dus geen kleurcode. Controleer via de bron.</span></div>
+        </div>
       </td>
+      <td><span class="vertaling">–</span></td>
       <td>–</td>
       {% else %}
       <td class="niveaus">
@@ -324,7 +333,7 @@
       <td class="datum">
         {% if a.gewijzigd_op %}{{ a.gewijzigd_op[8:10] }}-{{ a.gewijzigd_op[5:7] }}-{{ a.gewijzigd_op[:4] }}
           {% if r.recent %}<br><span class="recent">≤ {{ recent_dagen }} dagen</span>{% endif %}
-          {% if r.oud %}<div class="oud">⚠ al {{ r.dagen }} dagen niet gewijzigd</div>{% endif %}
+          {% if r.oud %}<div class="oud">al {{ r.dagen }} dagen niet gewijzigd</div>{% endif %}
           <div class="vertaling" title="{{ a.gewijzigd_label }}">{{ a.gewijzigd_label|truncate(60) }}</div>
         {% else %}<span class="vertaling">{{ a.gewijzigd_label or 'onbekend' }}</span>{% endif %}
       </td>
