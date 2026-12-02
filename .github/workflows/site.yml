@@ -104,7 +104,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "Signalen reisadviezen in:title" --json number --jq '.[].number'); do
-            gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Vervangen door de melding van vandaag."
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY"
           done
           gh issue create --repo "$GITHUB_REPOSITORY" --title "$(cat site/melding-titel.txt)" --body-file site/melding.md
 
