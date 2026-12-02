@@ -97,6 +97,7 @@
   #ververs-knop { font: inherit; font-size: 14px; cursor: pointer; background: #fff; color: var(--link); border: 1px solid var(--link); border-radius: 4px; padding: 4px 12px; }
   #ververs-knop:disabled { opacity: .6; cursor: progress; }
   #ververs-status { font-size: 13px; }
+  .ververs-uitleg { font-size: 12px; opacity: .9; flex-basis: 100%; }
   details.hoe-te-lezen { margin-top: 28px; }
   details.hoe-te-lezen > summary { cursor: pointer; font-weight: 600; color: var(--zacht); font-size: 14px; }
   .gedeeld { font-size: 14px; color: #7a5a00; background: #fff8e1; border-left: 3px solid #b98900; padding: 6px 10px; margin: 0 0 10px; }
@@ -215,7 +216,8 @@
   <h1>Reisadviezen gelijkgestemde landen: {{ land }}</h1>
   <div class="meta">Opgehaald op <span id="opgehaald">{{ gegenereerd }}</span> · {{ rijen|length }} overheden · ISO-code {{ iso }}</div>
   {% if ververs_url %}<div class="ververs"><button type="button" id="ververs-knop">Ververs dit land</button>
-    <span id="ververs-status" role="status"></span></div>{% endif %}</div>
+    <span id="ververs-status" role="status"></span>
+    <span class="ververs-uitleg">Alleen als het nodig is, bijv. bij een snel veranderende situatie. Duurt 3 tot 5 minuten. Standaard ververst de tool elke ochtend rond 7:45.</span></div>{% endif %}</div>
 </div></header>
 <main class="pagina">
 
