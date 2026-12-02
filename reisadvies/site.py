@@ -252,11 +252,19 @@ def bouw(
     log(f"Australië: {sum(1 for u in au_cache if u in au_bron.LIVE_DATUM and au_bron.VORIGE.get(u, {}).get('gewijzigd_op') == au_bron.LIVE_DATUM[u])} "
         f"landen ongewijzigd volgens de live lijst (niet opnieuw opgehaald)")
     # Dagelijkse melding: wat er de afgelopen 24 uur nieuw is (geschiedenis gaat mee van ronde naar ronde).
-    traag_ok = sum(a.status.value == "ok" for iso in landen for a in alle[iso] if a.bron in traag)
-    extra = [
-        f"Ierland en Australië: {traag_ok} van {len(landen) * len(traag)} adviezen opgehaald (de rest staat als 'niet opgehaald').",
-        f"Nieuws: bij {sum(bool(x['nieuws_fout']) for x in sig)} landen niet opgehaald.",
-    ]
+    # Controle: alleen wat er mis ging (niet opgehaald, mislukt). Alles goed: dan staat het er niet.
+    extra = []
+    for b in BRONNEN.values():
+        mis = sorted(naam(iso) for iso in landen for a in alle[iso]
+                     if a.bron == b.sleutel and a.status in (Status.HANDMATIG, Status.FOUT))
+        if mis:
+            extra.append(f"{b.naam}: bij {len(mis)} {'land' if len(mis) == 1 else 'landen'} niet opgehaald"
+                         + (f" ({', '.join(mis)})" if len(mis) <= 10 else "")
+                         + ". Daar staat 'niet opgehaald'; controleer die handmatig via de bron.")
+    nieuws_fout = sorted(naam(iso) for iso, x in sig_per_land.items() if x["nieuws_fout"])
+    if nieuws_fout:
+        extra.append(f"Nieuws: bij {len(nieuws_fout)} {'land' if len(nieuws_fout) == 1 else 'landen'} niet opgehaald"
+                     + (f" ({', '.join(nieuws_fout)})" if len(nieuws_fout) <= 10 else "") + ".")
     titel, md, aantal = melding.tekst(
         geschiedenis, nu, sig_per_land, vertaal=vertalingen.zoek,
         controle_regels=melding.controle(vorige_rijen, rijen, extra),
