@@ -88,7 +88,7 @@ FEED_TELLING: dict[str, int] = {"lokale_bronnen": 0, "lokale_feeds": 0}
 def _snel(url: str) -> str | None:
     """Eén poging, korte time-out: voor het zoeken naar feeds (geen herhaalpogingen nodig)."""
     try:
-        r = http._sessie.get(url, timeout=10)
+        r = http._sessie.get(url, timeout=6)
     except Exception:  # noqa: BLE001
         return None
     return r.text if r.status_code == 200 else None
