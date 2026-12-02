@@ -39,6 +39,9 @@ REGIOS: dict[str, tuple[str, str]] = {
 }
 
 AFRIKA = [k for k in REGIOS if k.startswith("afrika-")]
+# Caribisch deel van het Koninkrijk (rijksoverheid.nl): de landen Aruba, Curaçao en Sint Maarten, en
+# Caribisch Nederland (Bonaire, Sint Eustatius, Saba). Extra filter onder 'Caribisch gebied'.
+KONINKRIJK = {"AW", "CW", "SX", "BQ", "BQ-BO", "BQ-SE", "BQ-SA"}
 _ISO_NAAR_REGIO = {iso: sleutel for sleutel, (_, codes) in REGIOS.items() for iso in codes.split()}
 
 
@@ -47,6 +50,8 @@ def regios_van(iso: str) -> list[str]:
     sleutel = _ISO_NAAR_REGIO.get(iso)
     if sleutel is None:
         return ["overig"]
+    if iso in KONINKRIJK:
+        return [sleutel, "koninkrijk"]
     return [sleutel, "afrika"] if sleutel in AFRIKA else [sleutel]
 
 
@@ -57,4 +62,6 @@ def opties() -> list[tuple[str, str, bool]]:
         if sleutel == "afrika-noord":
             uit.append(("afrika", "Afrika (alle)", False))
         uit.append((sleutel, naam, sleutel in AFRIKA))
+        if sleutel == "caribisch":
+            uit.append(("koninkrijk", "Caribisch deel Koninkrijk", True))
     return uit
