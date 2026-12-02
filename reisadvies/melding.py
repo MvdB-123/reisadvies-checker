@@ -17,7 +17,9 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .countries import naam
-from .regios import REGIOS, regios_van
+from html import escape
+
+from .regios import REGIOS, opties as regio_opties, regios_van
 
 # Laag 1: veel Nederlandse reizigers én risico (lijst eigenaar, 'Nieuwsbronnen veiligheidsmonitor', 01-12-2026).
 LAAG1 = ["TR", "EG", "MA", "MX", "TH", "ID", "US", "IL", "LB", "JO", "ZA", "KE", "TZ", "CW", "AW", "BQ", "SX", "DO", "AE"]
@@ -40,6 +42,8 @@ def werk_bij(vorige: dict, nu: datetime, signalen_per_land: dict[str, dict], gew
     for sig in signalen_per_land.values():
         for s in [*sig["items"], *sig["nieuws"]]:
             gezien.setdefault(_sleutel(s), eerst)
+            for _, url, _ in getattr(s, "ook", []):
+                gezien.setdefault(f"{s.bron}|{url}", eerst)
     wijz = [w for w in (vorige.get("wijzigingen") or []) if datetime.fromisoformat(w["tijd"]) >= grens]
     wijz += [{"tijd": nu.isoformat(), **w} for w in gewijzigd]
     return {"gezien": gezien, "wijzigingen": wijz}
@@ -93,8 +97,12 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
     def nieuw(s) -> bool:
         # Voor het eerst gezien in de laatste 24 uur én zelf niet ouder dan 2 dagen: een oud bericht dat
         # pas nu opduikt (bv. een nieuwe bron), hoort niet in de melding van vandaag.
-        t = gezien.get(_sleutel(s))
-        return t is not None and datetime.fromisoformat(t) >= sinds and s.datum >= nu - timedelta(days=2)
+        # Een samengevoegd bericht (zelfde voorval bij meerdere media) is alleen nieuw als geen van de
+        # versies al eerder gezien was; anders komt een oud verhaal terug zodra één medium er later over schrijft.
+        sleutels = [_sleutel(s), *(f"{s.bron}|{url}" for _, url, _ in getattr(s, "ook", []))]
+        tijden = [gezien.get(k) for k in sleutels]
+        return (all(t is not None and datetime.fromisoformat(t) >= sinds for t in tijden)
+                and s.datum >= nu - timedelta(days=2))
 
     lokaal = nu.astimezone(ZoneInfo("Europe/Amsterdam"))
     titel = f"Signalen reisadviezen {lokaal:%d-%m-%Y}"
@@ -148,7 +156,9 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
                            f"{' · ' + s.ernst if s.ernst else ''}: [{s.kop}]({s.url})" + nl(s))
         for s in sig["nieuws"]:
             if nieuw(s):
-                uit.append(f"    - {wanneer(s)} · {s.ernst}: [{s.kop}]({s.url})" + nl(s))
+                ook = ", ".join(f"[{b}]({u})" for b, u, _ in s.ook_media())
+                uit.append(f"    - {wanneer(s)} · {s.ernst}: [{s.kop}]({s.url})" + nl(s)
+                           + (f"<br>Ook bij: {ook}" if ook else ""))
         if not uit:
             return []
         return [f"- **[{naam(iso, 'nl')}]({SITE}landen/{iso}.html)**", *uit]
@@ -216,6 +226,7 @@ def paginas(uit: Path, geschiedenis: dict) -> None:
         t = "\n".join(r for r in m["md"].split("\n") if not r.startswith("**Bekijk het actuele overzicht op de site:**"))
         t = t.replace(f" Overzicht: {SITE}", "")  # op de site zelf overbodig (kruimelpad en wereldbol)
         html = markdown.markdown(t.replace("cc @" + EIGENAAR, ""))
+        html = _met_filtergegevens(html)
         # Windows toont de vlag-emoji als 'NL': op de site een klein vlaggetje van CSS, vertaling subtiel eronder.
         return html.replace("🇳🇱", '<span class="vlag-nl" title="Nederlandse machinevertaling"></span>')
 
@@ -223,7 +234,19 @@ def paginas(uit: Path, geschiedenis: dict) -> None:
     # 14 dagen blijven wel in geschiedenis.json, zodat het later zo terug kan.
     (uit / "melding.html").write_text(
         sjabloon.render(titel=lijst[0][1]["titel"], inhoud=html_van(lijst[0][1]), thuis="./", fonts="fonts/",
-                        archief_link=None), encoding="utf-8")
+                        archief_link=None, regio_opties=regio_opties()), encoding="utf-8")
+
+
+def _met_filtergegevens(html: str) -> str:
+    """Elk landblok (<li> met een link naar de landpagina) krijgt regio en zoeknamen, voor het filter."""
+    import re
+
+    def vervang(m: re.Match) -> str:
+        iso = m.group(1)
+        zoek = " ".join(dict.fromkeys([naam(iso, "nl"), naam(iso, "en"), iso])).lower()
+        return f'<li data-regio="{" ".join(regios_van(iso))}" data-zoek="{escape(zoek)}">'
+
+    return re.sub(r'<li>(?=\s*<strong><a href="[^"]*landen/([A-Z-]+)\.html")', vervang, html)
 
 
 def voor_mail(md: str) -> str:

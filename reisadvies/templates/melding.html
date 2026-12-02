@@ -99,6 +99,11 @@
   .melding em { color: var(--zacht); }
   .vlag-nl { display: inline-block; width: 14px; height: 10px; vertical-align: -1px; margin-right: 3px; border: 1px solid #ddd;
              background: linear-gradient(#ae1c28 0 33.3%, #fff 33.3% 66.6%, #21468b 66.6%); }
+  .filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 4px 0 6px; }
+  #zoek { font-size: 15px; padding: 8px 12px; width: 300px; border: 2px solid var(--accent); border-radius: 4px; }
+  label.regio select { font-size: 15px; padding: 7px 8px; border: 2px solid var(--accent); border-radius: 4px; background: #fff; margin-left: 4px; }
+  .leeg-filter { color: var(--zacht); font-style: italic; margin: 4px 0; }
+  @media (max-width: 600px) { #zoek { width: 100%; } }
   .archief { margin-top: 30px; font-size: 14px; }
 </style>
 </head>
@@ -111,9 +116,51 @@
   <div class="meta">{{ titel }}</div></div>
 </div></header>
 <main class="pagina">
+<div class="filters">
+  <input id="zoek" type="search" placeholder="Zoek land" autocomplete="off" aria-label="Zoek land">
+  <label class="regio">Regio <select id="f-regio"><option value="">Alle regio's</option>
+    {% for sleutel, naam, in_ in regio_opties or [] %}<option value="{{ sleutel }}">{{ '  ' if in_ }}{{ naam }}</option>{% endfor %}
+  </select></label>
+</div>
 <article class="melding">
 {{ inhoud|safe }}
 </article>
+<script>
+(function () {
+  const zoek = document.getElementById('zoek'), regio = document.getElementById('f-regio');
+  const norm = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const blokken = [...document.querySelectorAll('.melding li[data-regio]')];
+  blokken.forEach(li => li.dataset.zoek = norm(li.dataset.zoek));
+  const lijsten = [...new Set(blokken.map(li => li.parentElement))];
+  const secties = [...document.querySelectorAll('.melding h2')].map(kop => {
+    const bl = []; let e = kop.nextElementSibling;
+    while (e && e.tagName !== 'H2') { if (e.matches('li[data-regio]')) bl.push(e); bl.push(...e.querySelectorAll('li[data-regio]')); e = e.nextElementSibling; }
+    const melding = document.createElement('p'); melding.className = 'leeg-filter';
+    melding.textContent = 'Niets bij dit filter in dit onderdeel.'; melding.hidden = true; kop.after(melding);
+    return {kop, blokken: bl, melding};
+  });
+  function filter() {
+    const q = norm(zoek.value.trim()), r = regio.value;
+    blokken.forEach(li => {
+      li.hidden = !((!q || li.dataset.zoek.includes(q)) && (!r || li.dataset.regio.split(' ').includes(r)));
+    });
+    lijsten.forEach(ul => {
+      const leeg = [...ul.children].every(li => li.hidden || !li.dataset.regio);
+      ul.hidden = leeg;
+      const kop = ul.previousElementSibling;
+      if (kop && kop.tagName === 'H3') kop.hidden = leeg;   // regiokopje mee verbergen
+    });
+    // Per hoofdstuk: alles weggefilterd? Dan dat zeggen, zodat een leeg hoofdstuk niet "geen nieuws" lijkt.
+    secties.forEach(({kop, blokken: bl, melding}) => {
+      melding.hidden = !bl.length || bl.some(li => !li.hidden);
+    });
+    sessionStorage.setItem('melding-filter', JSON.stringify({q: zoek.value, r}));
+  }
+  try { const v = JSON.parse(sessionStorage.getItem('melding-filter') || '{}'); zoek.value = v.q || ''; regio.value = v.r || ''; } catch (e) {}
+  [zoek, regio].forEach(e => e.addEventListener('input', filter));
+  filter();
+})();
+</script>
 {% if archief_link %}<p class="archief"><a href="{{ archief_link }}">Archief (14 dagen)</a></p>{% endif %}
 <p class="disclaimer">Interne vergelijkingstool, geen officiële publicatie van Nederland Wereldwijd of de rijksoverheid.</p>
 </main>

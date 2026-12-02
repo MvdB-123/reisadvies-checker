@@ -93,6 +93,8 @@
   .sig-leeg { font-size: 14px; }
   .sig-sub { font-size: 15px; margin: 18px 0 4px; }
   .sig-bronnen { font-size: 12px; }
+  .sig-ook { font-size: 13px; color: var(--zacht); margin-top: 2px; }
+  .sig-ook a { font-size: 13px; }
   .ververs { margin-top: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   #ververs-knop { font: inherit; font-size: 14px; cursor: pointer; background: #fff; color: var(--link); border: 1px solid var(--link); border-radius: 4px; padding: 4px 12px; }
   #ververs-knop:disabled { opacity: .6; cursor: progress; }
@@ -380,6 +382,7 @@
   <li class="sig sig-nieuws">
     <div class="sig-meta">{% if amsterdam(s.datum)[:10] == vandaag %}<span class="sig-vandaag">vandaag</span> {% endif %}{{ amsterdam(s.datum) }} · {{ s.ernst }}</div>
     <div class="vertaal-tekst sig-kop"><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.kop }}</a></div>{{ vooraf('en', s.kop) }}
+    {% if s.ook_media() %}<div class="sig-ook">Ook bij: {% for b, u, k in s.ook_media() %}<a href="{{ u }}" target="_blank" rel="noopener" title="{{ k }}">{{ b }}</a>{{ ", " if not loop.last }}{% endfor %}</div>{% endif %}
   </li>
   {% endfor %}
 </ul>

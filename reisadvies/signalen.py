@@ -16,7 +16,8 @@ Alles wordt één keer per ronde opgehaald (drie verzoeken in totaal) en daarna 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+import math
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from functools import lru_cache
@@ -180,6 +181,16 @@ class Signaal:
     url: str
     ernst: str = ""  # bv. 'oranje', 'rood', 'M 6.4'
     tekst: str = ""  # korte letterlijke tekst uit de bron (intro), Engels
+    ook: list = field(default_factory=list)  # zelfde bericht bij andere media: [(bron, url, kop), ...]
+
+    def ook_media(self) -> list[tuple[str, str, str]]:
+        """'Ook bij': elk ander medium één keer (niet het medium van de getoonde kop zelf)."""
+        gezien, uit = {self.ernst}, []
+        for b, u, k in self.ook:
+            if b not in gezien:
+                gezien.add(b)
+                uit.append((b, u, k))
+        return uit
 
 
 def _gdacs() -> list[Signaal]:
@@ -378,7 +389,75 @@ def nieuws(iso: str) -> tuple[list[Signaal], str]:
             link = directe_links(iso).get(_kop_sleutel(titel)) or it.find("link").get_text(strip=True)
             uit.append(Signaal("nieuws", iso, datum, titel, link, naam_bron))
     uniek = {s.kop: s for s in uit}
-    return sorted(uniek.values(), key=lambda s: s.datum, reverse=True)[:MAX_NIEUWS], ""
+    return bundel(sorted(uniek.values(), key=lambda s: s.datum, reverse=True))[:MAX_NIEUWS], ""
+
+
+# --- Hetzelfde bericht bij meerdere media samenvoegen ----------------------------------------------------
+_STOP = set("a an the of in on at to for and or as by with from after over into is are was were be has have had "
+            "its it this that says say said amid near new more than up down out about against".split())
+_GETAL = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8",
+          "nine": "9", "ten": "10"}
+ZELFDE_DREMPEL = 0.45  # aandeel (gewogen) gedeelde woorden; getest op koppen uit UA, IL, LB, PS en IR
+ZELFDE_UREN = 36
+
+
+def _stam(w: str) -> str:
+    w = _GETAL.get(w, w)
+    if w.isdigit():
+        return w
+    for achter in ("ing", "ed"):
+        if w.endswith(achter) and len(w) > len(achter) + 2:
+            return w[: -len(achter)]
+    if w.endswith("s") and len(w) > 3:
+        w = w[:-1]
+    if w.endswith("e") and len(w) > 3:
+        w = w[:-1]
+    return w
+
+
+def _woorden(kop: str) -> set[str]:
+    kop = kop.lower().replace("\u2019", "'").replace("'s", "")
+    return {_stam(w) for w in re.findall(r"[a-z0-9]+", kop) if w not in _STOP and (len(w) > 1 or w.isdigit())}
+
+
+def bundel(berichten: list[Signaal]) -> list[Signaal]:
+    """Koppen over hetzelfde voorval samenvoegen (nieuwste vooraan, de rest in .ook).
+
+    Twee koppen gaan over hetzelfde als ze binnen ZELFDE_UREN vallen en een groot deel van hun woorden delen.
+    Woorden die in bijna alle koppen van dit land staan (de landnaam, 'attack', 'war') tellen weinig mee;
+    zeldzame woorden (een stad, een aantal doden, 'bus station') tellen zwaar.
+    """
+    w = [_woorden(s.kop) for s in berichten]
+    df: dict[str, int] = {}
+    for t in w:
+        for x in t:
+            df[x] = df.get(x, 0) + 1
+    idf = {x: math.log((len(w) + 1) / d) for x, d in df.items()}
+
+    def gewicht(t: set[str]) -> float:
+        return sum(idf[x] for x in t)
+
+    groepen: list[list[int]] = []
+    for i, s in enumerate(berichten):
+        def lijkt(j: int) -> float:
+            if abs((berichten[j].datum - s.datum).total_seconds()) > ZELFDE_UREN * 3600:
+                return 0.0
+            noemer = min(gewicht(w[i]), gewicht(w[j]))
+            return gewicht(w[i] & w[j]) / noemer if noemer else 0.0
+
+        # De groep waar de kop gemiddeld het meest op lijkt (gemiddeld over álle koppen in de groep, zodat een
+        # groep niet via één tussenkop uitdijt naar een ander voorval).
+        score, beste = max(((sum(lijkt(j) for j in g) / len(g), n) for n, g in enumerate(groepen)), default=(0.0, -1))
+        if score >= ZELFDE_DREMPEL:
+            groepen[beste].append(i)
+        else:
+            groepen.append([i])
+    uit = []
+    for g in groepen:
+        hoofd = berichten[g[0]]
+        hoofd.ook = [(berichten[i].ernst, berichten[i].url, berichten[i].kop) for i in g[1:]]
+        uit.append(hoofd)
+    return uit
 
 
 def voor_land(iso: str, nu: datetime | None = None) -> dict:
