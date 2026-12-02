@@ -74,12 +74,29 @@ def parse(html: str, iso: str, url: str) -> Advies:
     return adv
 
 
+LIVE_DATUM: dict[str, str] = {}  # url -> 'Updated'-datum uit de live landenlijst (alleen deze ronde)
+VORIGE: dict[str, dict] = {}  # url -> advies van de vorige ronde (au-cache.json), zie laad_vorige()
+
+
+def laad_vorige(pad) -> None:
+    """Adviezen van de vorige ronde, om alleen gewijzigde landpagina's opnieuw op te halen."""
+    try:
+        VORIGE.update(json.loads(Path(pad).read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        pass
+
+
 def _index_eenmaal() -> dict[str, str]:
     s = soep(_route.html(WEB))
     out: dict[str, str] = {}
     for a in s.find_all("a", href=True):
         if re.search(r"/destinations/[a-z-]+/[a-z0-9-]+/?$", a["href"]) and tekst(a):
             out.setdefault(tekst(a), urljoin(BASIS, a["href"]))
+    # De tabel 'Destination | Region | Overall Advice Level | Updated': per land de wijzigingsdatum.
+    for tr in s.select("table tr"):
+        tds, a = tr.find_all("td"), tr.find("a", href=True)
+        if a and len(tds) >= 4 and (d := datum(tekst(tds[3]))):
+            LIVE_DATUM[urljoin(BASIS, a["href"])] = d
     return out
 
 
@@ -139,6 +156,15 @@ def ophalen(iso: str) -> Advies:
         return _niet_opgehaald(iso, WEB, "landenlijst niet (volledig) binnengekomen")
     if not url:
         return niet_gevonden("au", iso, WEB)
+    # Ongewijzigd volgens de LIVE landenlijst ('Updated' gelijk aan die van het opgeslagen advies): dan is de
+    # landpagina dezelfde als bij de vorige ronde en hoeven we hem niet opnieuw op te halen. Is de datum
+    # veranderd, onbekend, of kwam de live lijst niet binnen, dan altijd live ophalen (en lukt dat niet:
+    # 'niet opgehaald', nooit het oude advies).
+    vorige = VORIGE.get(url)
+    if vorige and LIVE_DATUM.get(url) and vorige.get("gewijzigd_op") == LIVE_DATUM[url] and vorige.get("status") == "ok":
+        adv = Advies.from_dict(vorige)
+        adv.land = iso
+        return adv
     try:
         adv = parse(_route.html(url), iso, url)
     except http.OphaalFout:

@@ -815,3 +815,28 @@ def test_fr_ensemble_van_ander_land_of_regio_is_niet_het_land():
     assert fr._kleur_heel_land("L’ensemble de la région Amhara est formellement déconseillé.", "ET") is None
     assert fr._kleur_heel_land("L’ensemble du territoire de la République des Palaos est en vigilance renforcée.", "PW") == "jaune"
     assert fr._kleur_heel_land("L’ensemble de l’archipel des Tonga est en zone de vigilance renforcée.", "TO") == "jaune"
+
+
+def test_au_alleen_opnieuw_ophalen_als_de_live_datum_veranderde(monkeypatch):
+    """Ongewijzigd volgens de live landenlijst: vorige advies; gewijzigd en ophalen mislukt: niet opgehaald."""
+    from reisadvies import http
+    from reisadvies.model import Advies
+
+    url = "https://x/europe/ukraine"
+    vorig = au.parse(lees("au_UA.html"), "UA", url)
+    vorig.gewijzigd_op = "2026-11-01"
+    monkeypatch.setattr(au, "index", lambda: {"Ukraine": url})
+    monkeypatch.setattr(au, "VORIGE", {url: vorig.to_dict()})
+
+    def weiger(u):
+        raise http.OphaalFout("HTTP 401", 401)
+
+    monkeypatch.setattr(au._route, "html", weiger)
+    monkeypatch.setattr(au, "LIVE_DATUM", {url: "2026-11-01"})
+    a = au.ophalen("UA")
+    assert a.status == Status.OK and a.landelijk.kleur == Kleur.ROOD  # zelfde datum: vorige, zonder ophalen
+    monkeypatch.setattr(au, "LIVE_DATUM", {url: "2026-12-02"})
+    assert au.ophalen("UA").status == Status.HANDMATIG  # gewijzigd en niet op te halen: nooit het oude
+    monkeypatch.setattr(au, "LIVE_DATUM", {})
+    assert au.ophalen("UA").status == Status.HANDMATIG  # live lijst niet binnen: ook niet het oude
+    assert Advies.from_dict(vorig.to_dict()).to_dict() == vorig.to_dict()

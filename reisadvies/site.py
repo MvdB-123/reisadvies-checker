@@ -142,6 +142,13 @@ def bouw(
     nu = nu or datetime.now(UTC)
     landen = landen or alle_nl_landen()
     (uit / "landen").mkdir(parents=True, exist_ok=True)
+    # Australië: adviezen van de vorige ronde (alleen hergebruikt als de LIVE landenlijst dezelfde datum toont).
+    import os
+
+    from .sources import au as au_bron
+
+    if os.environ.get("AU_CACHE"):
+        au_bron.laad_vorige(os.environ["AU_CACHE"])
     shutil.copytree(Path(__file__).parent / "static" / "fonts", uit / "fonts", dirs_exist_ok=True)
     # Fase 1: alles ophalen. Fase 2: vooraf vertalen, belangrijkste landen eerst. Fase 3: de pagina's schrijven.
     # Ierland en Australië lopen (in de cloud) via de leesdienst: trager en met een tempolimiet.
@@ -215,6 +222,13 @@ def bouw(
         except ValueError:
             log(f"Vorige ronde ({vorige}) niet leesbaar; geen wijzigingen getoond.")
     gewijzigd = wijzigingen(vorige_rijen, rijen)
+    # Op de startpagina: alle wijzigingen van de afgelopen 24 uur (niet alleen sinds de vorige ronde; bij
+    # meerdere rondes per dag viel een wijziging anders al na één ronde weg).
+    geschiedenis = melding.werk_bij(melding.lees(geschiedenis_pad), nu, sig_per_land, gewijzigd)
+    van_24u = {}
+    for w in geschiedenis["wijzigingen"]:
+        if datetime.fromisoformat(w["tijd"]) >= nu - melding.VENSTER:
+            van_24u.setdefault(w["iso"], {"iso": w["iso"], "naam": w["naam"], "regels": []})["regels"] += w["regels"]
     bronnen = [{"sleutel": b.sleutel, "naam": b.naam, "vlag": b.vlag} for b in BRONNEN.values()]
     html = (
         _env()
@@ -225,7 +239,7 @@ def bouw(
             bronnen=bronnen,
             gegenereerd=nu.astimezone(ZoneInfo("Europe/Amsterdam")).strftime("%d-%m-%Y %H:%M"),
             recent_dagen=RECENT_DAGEN,
-            gewijzigd=gewijzigd,
+            gewijzigd=sorted(van_24u.values(), key=lambda w: w['naam']),
             regio_opties=regio_opties(),
             fonts="fonts/",
             vergeleken=bool(vorige_rijen),
@@ -233,8 +247,11 @@ def bouw(
     )
     (uit / "index.html").write_text(html, encoding="utf-8")
     (uit / "data.json").write_text(json.dumps(rijen, ensure_ascii=False, indent=1), encoding="utf-8")
+    au_cache = {a.url: a.to_dict() for iso in landen for a in alle[iso] if a.bron == "au" and a.status == Status.OK and a.url}
+    (uit / "au-cache.json").write_text(json.dumps(au_cache, ensure_ascii=False), encoding="utf-8")
+    log(f"Australië: {sum(1 for u in au_cache if u in au_bron.LIVE_DATUM and au_bron.VORIGE.get(u, {}).get('gewijzigd_op') == au_bron.LIVE_DATUM[u])} "
+        f"landen ongewijzigd volgens de live lijst (niet opnieuw opgehaald)")
     # Dagelijkse melding: wat er de afgelopen 24 uur nieuw is (geschiedenis gaat mee van ronde naar ronde).
-    geschiedenis = melding.werk_bij(melding.lees(geschiedenis_pad), nu, sig_per_land, gewijzigd)
     traag_ok = sum(a.status.value == "ok" for iso in landen for a in alle[iso] if a.bron in traag)
     extra = [
         f"Ierland en Australië: {traag_ok} van {len(landen) * len(traag)} adviezen opgehaald (de rest staat als 'niet opgehaald').",
