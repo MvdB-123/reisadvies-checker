@@ -99,6 +99,7 @@
   #ververs-status { font-size: 13px; }
   details.hoe-te-lezen { margin-top: 28px; }
   details.hoe-te-lezen > summary { cursor: pointer; font-weight: 600; color: var(--zacht); font-size: 14px; }
+  .gedeeld { font-size: 14px; color: #7a5a00; background: #fff8e1; border-left: 3px solid #b98900; padding: 6px 10px; margin: 0 0 10px; }
   .citaat-kop { font-size: 12px; font-weight: 600; color: var(--zacht); margin: 10px 0 2px; }
   .bd-meta { font-size: 13px; color: var(--zacht); white-space: nowrap; }
   .bd-inhoud, .bd-blok { overflow-wrap: anywhere; }
@@ -251,6 +252,7 @@
 </section>
 
 <h2>Adviezen per overheid</h2>
+{% if gedeeld %}<p class="gedeeld">Let op: {{ gedeeld|join(', ') }} {{ 'geeft' if gedeeld|length == 1 else 'geven' }} één advies voor Israël en de Palestijnse Gebieden samen. De kleuren en gebieden hieronder kunnen dan over beide gaan; lees de brontekst.</p>{% endif %}
 <div class="tabelwrap"><table class="overzicht">
   <thead>
     <tr><th style="width:14%">Overheid</th><th style="width:38%">Niveau en officiële classificatie</th><th>Deelgebieden</th><th style="width:12%">Laatst gewijzigd</th></tr>

@@ -173,7 +173,7 @@ NIET_RELEVANT = re.compile(
 )
 NIEUWS_WOORDEN = re.compile(
     r"\b(?:curfew|state of emergency|emergency|state of (?:national )?disaster|disaster|drought|wildfires?|coup|"
-    r"air ?strikes?|attacks?|attacked|bomb\w*|explosions?|blasts?|evacuat\w*|airports?|airspace|borders?|"
+    r"air ?strikes?|strikes?|struck|intercept\w*|rockets?|shelling|attacks?|attacked|bomb\w*|explosions?|blasts?|evacuat\w*|airports?|airspace|borders?|"
     r"earthquakes?|quakes?|floods?|flooding|cyclones?|hurricanes?|typhoons?|volcan\w*|eruptions?|clash\w*|"
     r"protests?|riots?|unrest|killed|dead|deaths?|gunmen|kidnap\w*|hostages?|terror\w*|militants?|rebels?|"
     r"fighting|war|ceasefire|missiles?|drones?|martial law|outbreak|cholera|ebola|shootings?)\b",
@@ -308,9 +308,37 @@ def alle() -> tuple[dict[str, list[Signaal]], dict[str, str]]:
     return signalen, fouten
 
 
+# Extra namen waarmee koppen een land aanduiden: afkortingen, bijvoeglijke vormen, hoofdsteden en
+# bekende steden/groepen (Midden-Oosten en Prio-landen). Anders mist het nieuws bv. 'UAE', 'Iraqi' of 'Houthis'.
+ALIASSEN = {
+    "AE": "uae emirati emirates dubai abu dhabi", "QA": "qatari doha", "IQ": "iraqi baghdad erbil basra",
+    "SY": "syrian damascus aleppo", "SA": "saudi riyadh jeddah", "KW": "kuwaiti", "BH": "bahraini manama",
+    "OM": "omani muscat", "YE": "yemeni houthi houthis sanaa aden", "IL": "israeli tel aviv jerusalem",
+    "PS": "palestinian gaza west bank", "LB": "lebanese beirut hezbollah", "IR": "iranian tehran",
+    "JO": "jordanian amman", "TR": "turkish istanbul ankara", "EG": "egyptian cairo sinai",
+    "MA": "moroccan marrakech rabat casablanca", "TN": "tunisian tunis", "TH": "thai bangkok phuket",
+    "ID": "indonesian jakarta bali papua", "MX": "mexican cancun", "KE": "kenyan nairobi mombasa",
+    "TZ": "tanzanian zanzibar", "ZA": "south african johannesburg cape town", "UA": "ukrainian kyiv kiev",
+    "RU": "russian moscow", "LY": "libyan tripoli benghazi", "SD": "sudanese khartoum darfur",
+    "PK": "pakistani islamabad karachi lahore", "AF": "afghan kabul", "IN": "indian delhi mumbai",
+    "DO": "dominican punta cana", "CU": "cuban havana", "VE": "venezuelan caracas", "CO": "colombian bogota",
+    "PH": "philippine filipino manila", "LK": "sri lankan colombo", "NP": "nepalese kathmandu",
+    "ET": "ethiopian addis ababa", "NG": "nigerian lagos abuja", "CD": "congolese kinshasa goma",
+}
+_ALIAS_LOS = {"tel aviv", "abu dhabi", "west bank", "cape town", "south african", "addis ababa", "punta cana",
+              "sri lankan"}
+
+
 def _landnamen(iso: str) -> list[str]:
-    """Genormaliseerde Engelse namen van het land (bv. 'turkey', 'turkiye'), langste eerst."""
-    return sorted({n for n in _sleutels(iso, "en") if len(n) > 3}, key=len, reverse=True)
+    """Genormaliseerde Engelse namen van het land (bv. 'turkey', 'turkiye', 'turkish'), langste eerst."""
+    namen = {n for n in _sleutels(iso, "en") if len(n) > 3}
+    extra = ALIASSEN.get(iso, "")
+    for los in _ALIAS_LOS:  # namen van twee woorden heel houden
+        if los in extra:
+            namen.add(los)
+            extra = extra.replace(los, "")
+    namen |= set(extra.split())
+    return sorted(namen, key=len, reverse=True)
 
 
 @lru_cache(maxsize=512)
@@ -320,7 +348,7 @@ def nieuws(iso: str) -> tuple[list[Signaal], str]:
     namen = _landnamen(iso)
     if not namen:
         return [], ""
-    zoek = " OR ".join(f'"{n}"' for n in namen[:3])
+    zoek = " OR ".join(f'"{n}"' for n in namen[:8])
     # Google News geeft maximaal 100 berichten per zoekopdracht; één grote bron verdringt dan de rest.
     lokaal = {b["domein"]: b for b in lokale_bronnen().get(iso, [])}
     groepen = [
@@ -334,7 +362,7 @@ def nieuws(iso: str) -> tuple[list[Signaal], str]:
     items, fout = [], ""
     for groep, met_naam in groepen:
         sites = " OR ".join(f"site:{d}" for d in groep)
-        q = f"({zoek}) {NIEUWS_ZOEK} ({sites}) when:{DAGEN}d" if met_naam else f"({zoek}) ({sites}) when:{DAGEN}d"
+        q = f"({zoek}) ({sites}) when:{DAGEN}d"  # trefwoorden filteren we achteraf (lange zoekopdracht = Google negeert delen)
         for poging in range(2):
             with _nieuws_slot:  # rustig aan: één verzoek per seconde
                 wacht = 1.0 - (time.monotonic() - _nieuws_laatste)

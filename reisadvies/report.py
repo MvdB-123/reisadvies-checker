@@ -149,6 +149,15 @@ def _env() -> Environment:
     return env
 
 
+def _gedeeld_advies(iso: str, adviezen: list[Advies]) -> list[str]:
+    """Israël/Palestijnse Gebieden: welke overheden geven één advies voor beide (zelfde pagina)?"""
+    if iso not in ("IL", "PS"):
+        return []
+    ander = "palestin" if iso == "IL" else "israel"
+    return [BRONNEN[a.bron].naam for a in adviezen
+            if a.bron != "nl" and a.status == Status.OK and a.url and ander in a.url.lower()]
+
+
 def render(
     iso: str,
     adviezen: list[Advies],
@@ -236,6 +245,7 @@ def render(
             vertaal=(vertalingen.zoek if vertalingen is not None else (lambda taal, tekst: None)),
             signalen=signalen,
             ververs_url=ververs_url,
+            gedeeld=_gedeeld_advies(iso, adviezen),
             vandaag=nu.astimezone(ZoneInfo("Europe/Amsterdam")).strftime("%d-%m-%Y"),
             amsterdam=lambda d: d.astimezone(ZoneInfo("Europe/Amsterdam")).strftime("%d-%m-%Y %H:%M"),
         )
