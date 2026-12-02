@@ -13,11 +13,13 @@ vanuit de cloud tonen we 'handmatig nalopen' met link in plaats van een fout.
 
 from __future__ import annotations
 
+import json
 import re
 import threading
 import time
 from dataclasses import replace
 from functools import lru_cache
+from pathlib import Path
 from urllib.parse import urljoin
 
 from .. import http
@@ -165,6 +167,12 @@ def _index() -> dict[str, str]:
         if len(out) >= MIN_LANDEN:
             return out
         reden = f"maar {len(out)} landen in de lijst"
+    # Reservekopie van de landenlijst (alleen de adressen van de landpagina's; die veranderen zelden).
+    # De landpagina's zelf worden daarna gewoon live opgehaald, dus het advies blijft actueel.
+    reserve = Path(__file__).resolve().parent.parent / f"data_index_{BRON.sleutel}.json"
+    if reserve.exists():
+        print(f"[{BRON.naam}] landenlijst live niet opgehaald ({reden}); reservekopie van de adressen gebruikt", flush=True)
+        return json.loads(reserve.read_text(encoding="utf-8"))
     _index_mislukt = True
     print(f"[{BRON.naam}] landenlijst niet opgehaald: {reden}", flush=True)
     raise http.OphaalFout("landenlijst onvolledig")

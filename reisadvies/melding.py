@@ -211,7 +211,10 @@ def paginas(uit: Path, geschiedenis: dict) -> None:
 
     def html_van(m: dict) -> str:
         t = "\n".join(r for r in m["md"].split("\n") if not r.startswith("**Bekijk het actuele overzicht op de site:**"))
-        return markdown.markdown(t.replace("cc @" + EIGENAAR, ""))
+        t = t.replace(f" Overzicht: {SITE}", "")  # op de site zelf overbodig (kruimelpad en wereldbol)
+        html = markdown.markdown(t.replace("cc @" + EIGENAAR, ""))
+        # Windows toont de vlag-emoji als 'NL': op de site een klein vlaggetje van CSS.
+        return html.replace("🇳🇱", '<span class="vlag-nl" title="Nederlandse machinevertaling"></span>')
 
     # Archief (meldingen/<datum>.html) staat uit op verzoek van de eigenaar (01-12-2026); de meldingen van
     # 14 dagen blijven wel in geschiedenis.json, zodat het later zo terug kan.
