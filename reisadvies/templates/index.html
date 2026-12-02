@@ -167,7 +167,7 @@
         {% elif x.stand == 'geen kleur' %}<span class="s geenkleur" title="{{ titel }} (onderscheid bestaat niet)">{% if x.strengste_gebied >= 3 %}<i class="stip {{ 'rood' if x.strengste_gebied == 4 else 'oranje' }}"></i>{% endif %}</span>
         {% elif x.stand == 'niet herkend' %}<span class="s onbekend" title="{{ titel }}">?</span>
         {% elif x.stand == 'fout' %}<span class="s fout" title="{{ b.naam }}: ophalen mislukt, handmatig nalopen">!</span>
-        {% elif x.stand == 'handmatig' %}<span class="s handmatig" title="{{ b.naam }}: niet automatisch op te halen, handmatig nalopen">H</span>
+        {% elif x.stand == 'handmatig' %}<span class="s handmatig" title="{{ b.naam }}: niet opgehaald deze ronde, handmatig nalopen">H</span>
         {% else %}<span class="s leeg" title="{{ titel }}">–</span>{% endif %}
       </td>
       {% endfor %}
@@ -183,16 +183,16 @@
 <div class="legenda">
   <span><span class="s groen"></span>groen</span><span><span class="s geel"></span>geel</span>
   <span><span class="s oranje"></span>oranje</span><span><span class="s rood"></span>rood</span>
-  <span><span class="s geel">≈</span>afgeleid (nalezen)</span>
-  <span><span class="s geenkleur"></span>onderscheid groen/geel bestaat niet</span>
-  <span><span class="s geel"><i class="stip rood"></i></span>strengere gebieden</span>
+  <span><span class="s geel">≈</span>afgeleid: niet letterlijk in de tekst, maar van de kaart of uit de formulering (nalezen)</span>
+  <span><span class="s geenkleur"></span>geen kleur: de overheid raadt niet af, maar maakt geen onderscheid groen/geel</span>
+  <span><span class="s geel"><i class="stip rood"></i></span>stipje: deelgebieden strenger dan het land</span>
   <span><span class="s onbekend">?</span>niet herkend (zie brontekst)</span>
-  <span><span class="s handmatig">H</span>altijd handmatig nalopen (bron niet automatisch op te halen)</span>
+  <span><span class="s handmatig">H</span>niet opgehaald deze ronde: handmatig nalopen</span>
   <span><span class="s fout">!</span>ophalen mislukt: handmatig nalopen</span>
   <span><span class="s leeg">–</span>geen advies / eigen land</span>
 </div>
 <p class="legenda">Kleur = landelijk niveau van die overheid, vertaald naar de Nederlandse kleurcodes via de mappingtabel.
-  Een lege of ontbrekende kleur betekent nooit "geen risico". Brontekst en citaten per gebied, met DeepL-link, op de landpagina.</p>
+  Een lege of ontbrekende kleur betekent nooit "geen risico". Brontekst en citaten per gebied, met vertaling, op de landpagina.</p>
 
 <script>
 (function () {
