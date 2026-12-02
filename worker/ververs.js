@@ -21,7 +21,25 @@ function antwoord(status, data) {
   });
 }
 
+async function startRonde(env, inputs) {
+  return fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "User-Agent": "reisadvies-ververs",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ ref: "main", inputs }),
+  });
+}
+
 export default {
+  // Elke ochtend (Cron Trigger in Cloudflare, bv. "23 6 * * *" = 7:23 in de winter): volledige ronde met melding.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(startRonde(env, { melding: true }));
+  },
+
   async fetch(request, env) {
     if (request.method === "OPTIONS") return antwoord(204, {});
     if (request.method !== "POST") return antwoord(405, { bericht: "Alleen POST." });
@@ -38,16 +56,7 @@ export default {
       return antwoord(429, { bericht: "Dit land is net al ververst of wordt nu ververst. Probeer het over 10 minuten opnieuw." });
     }
 
-    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.GITHUB_TOKEN}`,
-        Accept: "application/vnd.github+json",
-        "User-Agent": "reisadvies-ververs",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ ref: "main", inputs: { land, melding: false } }),
-    });
+    const r = await startRonde(env, { land, melding: false });
     if (r.status !== 204) {
       return antwoord(502, { bericht: `GitHub weigerde het verzoek (${r.status}).` });
     }

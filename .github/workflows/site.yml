@@ -1,7 +1,7 @@
 name: Reisadviezen ophalen en publiceren
 
-# Gestart door: de geplande taak van Claude (elke dag 7:23 Amsterdamse tijd, met melding=true), de knop
-# "Ververs dit land" op de site (via de Cloudflare Worker, met land=XX) of met de hand ("Run workflow").
+# Gestart door: de Cloudflare Worker (Cron Trigger elke ochtend, met melding=true; en de knop
+# "Ververs dit land" op de site, met land=XX) of met de hand ("Run workflow").
 # Het eigen schema van GitHub is weggehaald (besluit eigenaar 01-12-2026): dat startte uren te laat.
 on:
   workflow_dispatch:
