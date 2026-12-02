@@ -400,7 +400,7 @@
     Nieuws: koppen van de laatste {{ signalen.dagen }} dagen van {{ signalen.nieuws_bronnen|join(', ') }}{% if signalen.nieuws_lokaal %}, en voor dit land {{ signalen.nieuws_lokaal|join(', ') }}{% endif %}, gevonden via Google News, met de landnaam én een
     veiligheidswoord (zoals curfew, coup, attack, killed, earthquake, protest, airport, border) in de kop. Die selectie gebeurt automatisch
     op trefwoorden: er komt ook nieuws door dat voor reizigers niet relevant is, en er kan iets ontbreken. Maximaal 5, nieuwste eerst.
-    Een blok verschijnt alleen als er iets in staat; ontbreekt het, dan is er niets gevonden, en dat betekent niet "geen risico".</dd>{% endif %}
+    Een blok verschijnt alleen als er iets in staat; ontbreekt het, dan is er niets gevonden, en dat betekent niet "geen risico". De volledige lijst met trefwoorden en landnamen: <a href="https://github.com/MvdB-123/reisadvies-checker/blob/main/docs/trefwoorden.md" target="_blank" rel="noopener">trefwoorden.md</a>.</dd>{% endif %}
   <dt>Kleur</dt><dd>De kleurcode van het Nederlandse reisadvies waaraan we het niveau van die overheid koppelen. Het niveau zelf staat er altijd letterlijk bij, met vertaling.</dd>
   <dt><span class="soort">letterlijk</span></dt><dd>De overheid kent een niveau met dezelfde betekenis als onze kleur.</dd>
   <dt><span class="soort soort-afgeleid">afgeleid</span></dt><dd>De overheid kent een niveau, maar de criteria wijken af. Onze vertaling; nalezen bij twijfel.</dd>
