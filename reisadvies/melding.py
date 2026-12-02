@@ -226,9 +226,20 @@ def paginas(uit: Path, geschiedenis: dict) -> None:
                         archief_link=None), encoding="utf-8")
 
 
+def voor_mail(md: str) -> str:
+    """Versie voor de GitHub-issue (max. ~65.000 tekens). Te lang? Dan wijzen de (lange) Google-links naar de
+    pagina 'Signalen van vandaag', waar de directe link staat; alle koppen en vertalingen blijven staan."""
+    if len(md) <= MAX_TEKENS:
+        return md
+    import re
+
+    md = re.sub(r"\(https://news\.google\.com/[^)\s]+\)", f"({SITE}melding.html)", md)
+    if len(md) > MAX_TEKENS:  # uiterste noodgreep: dan alsnog inkorten, met verwijzing
+        md = md[:MAX_TEKENS].rsplit("\n", 1)[0] + f"\n\n_… de rest staat op {SITE}melding.html_"
+    return md
+
+
 def schrijf(uit: Path, geschiedenis: dict, titel: str, md: str, nu: datetime | None = None) -> None:
-    if len(md) > MAX_TEKENS:
-        md = md[:MAX_TEKENS].rsplit("\n", 1)[0] + f"\n\n_… ingekort; zie de landpagina's op {SITE}_"
     nu = nu or datetime.now(UTC)
     dag = nu.astimezone(ZoneInfo("Europe/Amsterdam")).date()
     grens = (dag - timedelta(days=BEWAAR_DAGEN)).isoformat()
@@ -237,7 +248,7 @@ def schrijf(uit: Path, geschiedenis: dict, titel: str, md: str, nu: datetime | N
     geschiedenis["meldingen"] = meldingen
     paginas(uit, geschiedenis)
     (uit / "geschiedenis.json").write_text(json.dumps(geschiedenis, ensure_ascii=False), encoding="utf-8")
-    (uit / "melding.md").write_text(md, encoding="utf-8")
+    (uit / "melding.md").write_text(voor_mail(md), encoding="utf-8")
     (uit / "melding-titel.txt").write_text(titel, encoding="utf-8")
 
 

@@ -252,3 +252,12 @@ def test_controle_van_de_tool():
     assert any("Frankrijk" in x and "6 landen herkend" in x for x in c)
     assert any("Land0, Frankrijk: kleur geel → rood" in x for x in c)
     assert any("Twee of meer kleuren" not in x for x in c)
+
+
+def test_melding_voor_mail_volledig_met_kortere_links():
+    from reisadvies import melding
+
+    regel = "    - 01-12 · Reuters: [Een kop](https://news.google.com/rss/articles/" + "x" * 600 + ")<br>🇳🇱 _vertaling_\n"
+    md = regel * 200
+    uit = melding.voor_mail(md)
+    assert len(uit) <= melding.MAX_TEKENS and uit.count("Een kop") == 200 and "news.google.com" not in uit
