@@ -30,6 +30,17 @@ from .base import Bron, LeesRoute, datum, niet_gevonden, soep, tekst
 
 BASIS = "https://www.ireland.ie"
 WEB = BASIS + "/en/dfa/overseas-travel/advice/"
+# Dezelfde pagina's staan ook op api.ireland.ie (tip eigenaar, 02-12-2026). Die weigert verzoeken uit
+# datacenters niet, dus daar halen we rechtstreeks op, zonder leesdienst. De links op de site blijven www.
+API = "https://api.ireland.ie"
+
+
+def _html(url: str) -> str:
+    """Eerst rechtstreeks via api.ireland.ie; lukt dat niet, dan zoals voorheen (www, zo nodig leesdienst)."""
+    try:
+        return http.text(url.replace(BASIS, API, 1))
+    except http.OphaalFout:
+        return _route.html(url)
 
 _KLASSEN = {
     "do-not-travel": "all",
@@ -127,7 +138,7 @@ def parse(html: str, iso: str, url: str) -> Advies:
 
 
 def _index_eenmaal() -> dict[str, str]:
-    s = soep(_route.html(WEB))
+    s = soep(_html(WEB))
     out: dict[str, str] = {}
     for a in s.find_all("a", href=True):
         m = re.search(r"/en/dfa/overseas-travel/advice/([a-z0-9-]+)/?$", a["href"])
@@ -195,7 +206,7 @@ def ophalen(iso: str) -> Advies:
     if not url:
         return niet_gevonden("ie", iso, WEB)
     try:
-        adv = parse(_route.html(url), iso, url)
+        adv = parse(_html(url), iso, url)
     except http.OphaalFout:
         return _niet_opgehaald(iso, url)
     # Een pagina zonder niveau én zonder datum is geen advies (foutpagina, wachtkamer): niet tonen.

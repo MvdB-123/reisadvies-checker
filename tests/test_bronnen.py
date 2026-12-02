@@ -840,3 +840,14 @@ def test_au_alleen_opnieuw_ophalen_als_de_live_datum_veranderde(monkeypatch):
     monkeypatch.setattr(au, "LIVE_DATUM", {})
     assert au.ophalen("UA").status == Status.HANDMATIG  # live lijst niet binnen: ook niet het oude
     assert Advies.from_dict(vorig.to_dict()).to_dict() == vorig.to_dict()
+
+
+def test_au_export_niveaus_per_gebied():
+    r = {"field_overall_advice_level": "Exercise a high degree of caution",
+         "field_advice_levels": "Exercise a high degree of caution Exercise a high degree of caution in Thailand overall due to risks., "
+                                "Do not travel Do not travel to areas within 10 kilometres of the border&nbsp;with Cambodia.",
+         "field_url": "https://x/asia/thailand"}
+    a = au.parse_export(r, "TH", r["field_url"], "2026-10-26")
+    assert a.landelijk.kleur == Kleur.GEEL and a.gewijzigd_op == "2026-10-26"
+    assert [(g.niveau.kleur, g.omschrijving) for g in a.gebieden] == [
+        (Kleur.ROOD, "Do not travel to areas within 10 kilometres of the border with Cambodia.")]
