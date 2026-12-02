@@ -89,6 +89,15 @@ jobs:
           LAND: ${{ inputs.land }}
         run: python -m reisadvies ververs "$LAND" --uit site --vertalingen vertalingen.json
 
+      # Dagelijkse melding per mail (via Gmail, adressen en app-wachtwoord als geheim in GitHub).
+      - name: Melding mailen
+        if: ${{ inputs.melding && !inputs.land }}
+        env:
+          MELDING_VAN: ${{ secrets.MELDING_VAN }}
+          MELDING_AAN: ${{ secrets.MELDING_AAN }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python -m reisadvies.mail site
+
       - name: Melding als issue
         if: ${{ inputs.melding && !inputs.land }}
         env:

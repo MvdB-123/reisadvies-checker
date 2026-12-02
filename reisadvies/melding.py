@@ -177,9 +177,6 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
         regels.append("")
     regels.append("_Selectie automatisch op bron en trefwoord: er kan ruis in staan en iets ontbreken. "
                   "Geen melding betekent niet \"geen risico\"._")
-    # De eigenaar noemen, zodat GitHub de melding altijd mailt (ongeacht de volginstelling van de repo).
-    regels.append("")
-    regels.append(f"cc @{EIGENAAR}")
     return titel, "\n".join(regels), aantal
 
 
