@@ -35,8 +35,19 @@ WEB = BASIS + "/en/dfa/overseas-travel/advice/"
 API = "https://api.ireland.ie"
 
 
+_api_slot = threading.Lock()
+_api_laatste = 0.0
+
+
 def _html(url: str) -> str:
-    """Eerst rechtstreeks via api.ireland.ie; lukt dat niet, dan zoals voorheen (www, zo nodig leesdienst)."""
+    """Eerst rechtstreeks via api.ireland.ie (rustig: hooguit 2 verzoeken per seconde); lukt dat niet, dan zoals
+    voorheen (www, zo nodig leesdienst)."""
+    global _api_laatste
+    with _api_slot:
+        wacht = 0.5 - (time.monotonic() - _api_laatste)
+        if wacht > 0:
+            time.sleep(wacht)
+        _api_laatste = time.monotonic()
     try:
         return http.text(url.replace(BASIS, API, 1))
     except http.OphaalFout:
