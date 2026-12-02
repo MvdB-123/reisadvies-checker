@@ -147,7 +147,8 @@ def test_regios_dekken_alle_nederlandse_adviezen_en_afrika_is_het_geheel():
     assert regios_van("KE") == ["afrika-oost", "afrika"]
     assert regios_van("EG") == ["afrika-noord", "afrika"]
     assert regios_van("TR") == ["midden-oosten"] and regios_van("TH") == ["zuidoost-azie"]
-    assert regios_van("BQ-BO") == ["caribisch"] and regios_van("QQ") == ["overig"]
+    assert regios_van("BQ-BO") == ["caribisch", "koninkrijk"] and regios_van("JM") == ["caribisch"]
+    assert regios_van("QQ") == ["overig"]
     codes = [c for _, (_, codes) in REGIOS.items() for c in codes.split()]
     assert len(codes) == len(set(codes))  # een land hoort bij precies één regio
 
