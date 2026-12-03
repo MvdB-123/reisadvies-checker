@@ -161,3 +161,13 @@ def test_gebeurtenis_bij_zes_landen_een_keer_volledig_en_overal_een_verwijzing()
         blok = _blok(md, iso)
         assert blok.count("-> Zie [Oekraïne]") == 1, iso  # bij elk van de 7 landen één verwijzing
         assert f"{kop} -> Zie [Oekraïne]" in blok
+
+
+@pytest.mark.parametrize("kop,telt", [
+    ("Morning Bid: Is this a dead turkey bounce?", False),
+    ("Vance serves up turkey and 'unfiltered' conversation to Air Force troops at an Ohio base", False),
+    ("Magnitude 5.5 earthquake strikes central Turkey, AFAD says", True),
+    ("Turkey closes border with Syria", True),
+])
+def test_turkey_als_vogel_telt_niet_voor_turkije(kop, telt):
+    assert signalen.noemt_land("TR", kop) is telt

@@ -339,6 +339,9 @@ NIET_VOOR_LAND: dict[str, str] = {
     "IN": r"\bindian ocean\b",
     "CG": r"\bdemocratic republic of (the )?congo\b",
     "MX": r"\bnew mexico\b",
+    # 'turkey' als vogel (Thanksgiving, beurstaal 'dead turkey bounce'), niet het land.
+    "TR": r"\b(dead turkey|turkey (bounce|dinner|dinners|day|trot|pardon|pardons|pardoned|sandwich)|"
+          r"(serves?|served|serving|carves?|carved|roast|roasted|thanksgiving|wild|frozen) (up )?turkey|turkeys)\b",
     # St Lucia in KwaZulu-Natal (Zuid-Afrika), niet het land Saint Lucia: alleen als Zuid-Afrika in de kop staat.
     "LC": r"\b(st|saint) lucia\b(?=.*\b(south africa|south african|kwazulu|zululand|isimangaliso)\b)"
           r"|(?<=south africa).*\b(st|saint) lucia\b",
