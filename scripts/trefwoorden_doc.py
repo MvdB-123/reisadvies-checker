@@ -31,20 +31,43 @@ def maak() -> str:
     ]
     for cat, woorden in t.CATEGORIEEN.items():
         r += [f"**{cat}:** {', '.join(woorden)}", ""]
-    r += ["## Uitgesloten (ruis)", "", "Woorden: " + ", ".join(t.NIET_RELEVANT_WOORDEN), "", "Zinsdelen:", ""]
-    r += [f"- `{p}`: {u}" for p, u in t.NIET_RELEVANT_ZINNEN.items()]
+    r += [
+        "## Uitgesloten (ruis), in lagen",
+        "",
+        "Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die past beslist.",
+        "",
+        "1. **Terugblik op een eerder jaar** valt altijd weg: een jaartal van vóór het huidige jaar in de kop",
+        "   (niet na 'since' of 'than'). Ook met een hard woord ('the 2024 Vanuatu earthquake').",
+        "2. **Altijd weg**, ook met een hard woord:",
+        "",
+    ]
+    r += [f"   - `{p}`: {u}" for p, u in t.ALTIJD_WEG.items()]
     r += [
         "",
-        "Terugblikken: een jaartal van vóór het huidige jaar in de kop (niet na 'since' of 'than'), of de woorden",
-        "anniversary, years after, years on, years since, years ago.",
+        "3. **Harde kernwoorden** (zie onder) of een aantal doden ('at least 100 dead', 'kill 14'): de kop blijft.",
+        "4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: " + ", ".join(t.STERK_WEG_WOORDEN),
+        "   - Ook weg: 'one of the country's worst' (terugblik).",
+        "   - Bewust níet: 'training' (training camp), 'captain' (scheepskapitein), 'ashes' (reduced to ashes).",
+        "5. **Overige harde woorden** (zie onder): de kop blijft.",
+        "6. **Uitgesloten woorden:** " + ", ".join(t.NIET_RELEVANT_WOORDEN),
+        "7. **Uitgesloten zinsdelen:**",
+        "",
+    ]
+    r += [f"   - `{p}`: {u}" for p, u in t.NIET_RELEVANT_ZINNEN.items()]
+    r += [
+        "",
+        "8. **Staking buiten het vervoer:** `" + t.STAKING.pattern + "`, tenzij de kop ook iets over vervoer",
+        "   zegt (`" + t.VERVOER.pattern + "`).",
+        "9. **Parlementsnieuws:** `" + t.PARLEMENT.pattern + "`, tenzij er een woord uit 'Onrust en politiek'",
+        "   in staat.",
+        "10. **Terugblik:** anniversary, years after, years on, years since, years ago.",
         "",
         "## Harde veiligheidswoorden",
         "",
-        "Een kop met een van deze woorden blijft staan, ook met een uitgesloten woord of zinsdeel erin. Ook",
-        "'killed' of 'dead' met een aantal ('at least 100 dead', 'kill 14'). Uitzondering: een terugblik op een",
-        "eerder jaar ('the 2024 Vanuatu earthquake') valt altijd weg.",
+        "Kernwoorden (laag 3, de lijst van de eigenaar): " + ", ".join(t.HARD_KERN_WOORDEN),
         "",
-        ", ".join(dict.fromkeys(t.HARDE_WOORDEN)),
+        "Overige harde woorden (laag 5: 'Rampen en weer', 'Gezondheid', scheepsrampen, consulair): "
+        + ", ".join(w for w in dict.fromkeys(t.HARD_EXTRA_WOORDEN) if w not in t.HARD_KERN_WOORDEN),
         "",
         "## Namen die voor een land iets anders betekenen",
         "",
@@ -62,6 +85,20 @@ def maak() -> str:
         "|---|---|",
     ]
     rijen = sorted((naam(iso, "nl"), w) for iso, w in t.ALIASSEN.items())
+    r += [f"| {n} | {w} |" for n, w in rijen]
+    r += [
+        "",
+        "## Steden en gebieden voor het gebeurtenisland",
+        "",
+        "Staat een bericht bij meer landen, dan komt het volledig bij het land waar het gebeurt. Een stad of",
+        "gebied telt als dat land. Weging: 'in/near/across/off <naam>' (4) > naam na een aanvalswoord ('strike",
+        "on Kyiv', 3) > naam (2) > bijvoeglijke vorm ('Russian', 1). Een naam vlak voor embassy, ambassador,",
+        "envoy of nationals telt niet. Bij gelijke weging wint het eerste land in de kop.",
+        "",
+        "| Land | Steden en gebieden |",
+        "|---|---|",
+    ]
+    rijen = sorted((naam(iso, "nl"), w) for iso, w in t.GEBEURTENIS_PLAATSEN.items())
     r += [f"| {n} | {w} |" for n, w in rijen]
     return "\n".join(r) + "\n"
 
