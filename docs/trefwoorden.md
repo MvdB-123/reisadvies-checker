@@ -41,6 +41,7 @@ Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die pas
    - `\bwhere to watch\b`: uitgaanstip ('where to watch')
    - `\bdrone shows?\b`: lichtshow met drones
    - `\b(military|army|forces|ministry|navy|defen[cs]e)\b.{0,20}\breleases? (footage|video)\b`: beelden van het leger ('military releases footage')
+   - `^(?!.*\b(attack|attacks|attacked|killed|kills|dead|explosions?|blast)\b).*\bdefen[cs]e (industry|firms?|companies)\b`: bedrijfsnieuws over defensie ('defence industry')
 
 3. **Harde kernwoorden** (zie onder) of een aantal doden ('at least 100 dead', 'kill 14'): de kop blijft.
 4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, olympic, olympics, world cup, fifa, round of 16, u-17, tournament, century, consolation, wicket, stokes
@@ -61,6 +62,11 @@ Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die pas
    - `\bretains?\b.{0,40}\btitle\b`: record ('retains … title')
    - `\(\d+\)|\bpart \d+\b|\bseries\b`: serie of feuilleton ('(3)', 'part 2')
    - `\b(strip|strips|stripped|rename|renames|renamed|renaming)\b.{0,40}\bname\b`: naamswijziging
+   - `\bname (is |was )?(stripped|removed|dropped)\b|\brenam(e|es|ed|ing)\b.{0,40}\bairports?\b`: naamswijziging
+   - `\b(ambassador|ambassadors|envoy|envoys)\b.{0,40}\b(responds|respond|reacts|says|said|condemns)\b`: reactie van een diplomaat ('ambassador … responds')
+   - `\bOSCE meets\b`: vergadering ('OSCE meets')
+   - `\b(documented|captured|seen) in (AP |AFP |Reuters )?photos\b`: fotoserie ('documented in AP photos')
+   - `\bregional ECO group\b`: economisch overleg ('regional ECO group')
    - Nieuwsbriefkop: 3 of meer korte, door komma's gescheiden onderwerpen, waarvan het eerste geen
      trefwoord of hard woord heeft ('Nvidia contradiction, Epstein vote, gun rights and Hezbollah protests').
 
@@ -184,7 +190,9 @@ on Kyiv', 3) > naam (2) > bijvoeglijke vorm ('Russian', 1). Bij gelijke weging w
 kop. Een naam telt niet: vlak vóór embassy, ambassador, envoy of nationals ('German embassy'); na
 'ambassador to' of 'envoy to'; na 'from' ('gunfire from Myanmar'); vlak vóór 'border' ('Cambodia border
 fence'), behalve 'border city/town/region' ('Mexico border city'). 'US' en 'UK' in hoofdletters zijn de
-landen.
+landen. Een groep (Houthi, Hezbollah, Hamas, Taliban) en een bezitsvorm ('Syria's') wegen als een
+bijvoeglijke vorm (1); een bijvoeglijke vorm vóór 'military exercise', 'airspace', 'territory' e.d. weegt 3
+('in Saudi military exercise').
 
 | Land | Steden en gebieden |
 |---|---|

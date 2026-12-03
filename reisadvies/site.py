@@ -180,6 +180,9 @@ def bouw(
     for f in [*feeds_klaar, *nieuws_klaar]:
         f.result()
     bijzaak.shutdown()
+    from .signalen import herkans_nieuws
+
+    herkans_nieuws(landen, log)  # ronde 4: mislukt nieuws één keer opnieuw, vóór de melding wordt gemaakt
     log(f"Nieuws en feeds klaar na {round((time.monotonic() - t0) / 60)} min")
     vertalingen = Vertalingen(vertalingen_pad)
     gevraagd = [

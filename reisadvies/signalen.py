@@ -330,6 +330,11 @@ AANVALSWOORDEN = {"strike", "strikes", "struck", "attack", "attacks", "attacked"
 # Een land vóór deze woorden bepaalt het gebeurtenisland niet ('German embassy in Kyiv', '15 French nationals').
 DIPLOMATIEK = {"embassy", "embassies", "ambassador", "ambassadors", "envoy", "envoys", "consulate", "diplomat",
                "diplomats", "nationals", "citizens"}
+# Ronde 4: groepen zijn geen plaats ('killed in Houthi attack in Saudi Arabia' gebeurt in Saoedi-Arabië).
+ACTOREN = {"houthi", "houthis", "hezbollah", "hamas", "taliban"}
+# Een bijvoeglijke naam vóór deze woorden is wel een plek: 'in Saudi military exercise', 'Russian airspace'.
+LEGERPLEK = {"military exercise", "military exercises", "military drills", "military base", "exercise",
+             "exercises", "drills", "airspace", "territory", "territorial", "waters", "soil"}
 # Ronde 3: 'gunfire from Myanmar', 'Cambodia border fence': daar gebeurt het niet.
 NIET_HIER = {"from"}
 GRENS = {"border", "borders"}
@@ -362,8 +367,10 @@ def _vermelding(iso: str, kop: str) -> tuple[int, int]:
             if voor and (voor[-1] in NIET_HIER or voor[-2:] in (["ambassador", "to"], ["envoy", "to"],
                                                                 ["ambassadors", "to"], ["envoys", "to"])):
                 continue
-            if n in BIJVOEGLIJK:
-                gewicht = 1
+            if n in BIJVOEGLIJK or n in ACTOREN or (na and na[0] == "s"):
+                # Bijvoeglijk, een groep (Houthi) of een bezitsvorm (Syria's): geen plaats. Wel zwaarder als er
+                # een plek van het leger op volgt ('in Saudi military exercise').
+                gewicht = 3 if " ".join(na) in LEGERPLEK or (na and na[0] in LEGERPLEK) else 1
             elif voor and voor[-1] in VOORZETSELS:
                 gewicht = 4
             elif any(w in AANVALSWOORDEN for w in voor):
@@ -399,9 +406,46 @@ def noemt_land(iso: str, kop: str) -> bool:
     return any(f" {n} " in norm for n in _landnamen(iso))
 
 
-@lru_cache(maxsize=512)
+# Ronde 4: nieuws dat niet is opgehaald, wordt na de hele ronde één keer opnieuw geprobeerd (herkans_nieuws).
+_herkansing: dict[str, tuple[list, str]] = {}
+NIEUWS_FOUTMELDING: dict[str, str] = {}  # land -> foutmelding (voor het log)
+
+
 def nieuws(iso: str) -> tuple[list[Signaal], str]:
     """(berichten, fout) voor één land: koppen van de vaste lijst media, laatste DAGEN dagen."""
+    return _herkansing.get(iso) or _nieuws_eenmaal(iso)
+
+
+def _nieuws_cache_clear() -> None:
+    _nieuws_eenmaal.cache_clear()
+    _herkansing.clear()
+
+
+nieuws.cache_clear = _nieuws_cache_clear  # type: ignore[attr-defined]
+
+
+def herkans_nieuws(landen, log=print, pauze: float = 30.0) -> list[str]:
+    """Landen waarvan het nieuws niet is opgehaald: na een korte pauze één keer opnieuw, langs dezelfde weg
+    (geen andere route, geen andere User-Agent; docs/bronnen.md). Geeft de landen die daarna nog mislukken."""
+    mis = [iso for iso in landen if nieuws(iso)[1]]
+    if not mis:
+        return []
+    for iso in mis:
+        log(f"Nieuws {iso} niet opgehaald: {NIEUWS_FOUTMELDING.get(iso, nieuws(iso)[1])}")
+    log(f"Nieuws: {len(mis)} landen over {round(pauze)} s opnieuw proberen")
+    time.sleep(pauze)
+    nog = []
+    for iso in mis:
+        _herkansing[iso] = _nieuws_eenmaal.__wrapped__(iso)
+        if _herkansing[iso][1]:
+            nog.append(iso)
+            log(f"Nieuws {iso} ook bij de tweede poging niet opgehaald: {NIEUWS_FOUTMELDING.get(iso, '')}")
+    log(f"Nieuws: {len(mis) - len(nog)} van {len(mis)} alsnog opgehaald")
+    return nog
+
+
+@lru_cache(maxsize=512)
+def _nieuws_eenmaal(iso: str) -> tuple[list[Signaal], str]:
     global _nieuws_laatste
     namen = _landnamen(iso)
     if not namen:
@@ -435,6 +479,7 @@ def nieuws(iso: str) -> tuple[list[Signaal], str]:
                 break
             except Exception as e:  # noqa: BLE001
                 fout = type(e).__name__
+                NIEUWS_FOUTMELDING[iso] = str(e)[:300]
                 time.sleep(5)
         else:
             return [], fout

@@ -92,6 +92,8 @@ def controle(vorige_rijen: list[dict], rijen: list[dict], extra: list[str] | Non
 def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], vertaal=None,
           controle_regels: list[str] | None = None) -> tuple[str, str, int]:
     """(titel, markdown, aantal) van de melding over de laatste 24 uur."""
+    from .signalen import _vermelding, noemt_land
+
     sinds = nu - VENSTER
     gezien = geschiedenis["gezien"]
 
@@ -171,6 +173,8 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
                 # Eén verwijzing per voorval (de nieuwste eigen kop): tijd, medium en kop van dit land, met
                 # "-> Zie <land>" naar waar het voorval volledig staat (verzoek eigenaar 03-12-2026).
                 ander, kop = zie[(iso, s.url)]
+                if not (noemt_land(iso, s.kop) or _vermelding(iso, s.kop)[0]):
+                    continue  # ronde 4: alleen een verwijzing als de eigen kop dit land noemt
                 regel = (f"    - {wanneer(s)} · {s.ernst}: {s.kop} -> Zie "
                          f"[{naam(ander, 'nl')}]({SITE}landen/{ander}.html)")
                 if (ander, kop) not in verwijzing or s.datum > verwijzing[(ander, kop)][0]:

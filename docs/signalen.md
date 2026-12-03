@@ -116,6 +116,21 @@ Getest door de melding van 03-12-2026 13:13 ('Nieuw sinds 02-12-2026 13:13') opn
 - **Bewust niet**: geen labels als 'incident/ontwikkeling' of 'onbevestigd' en geen prioriteitsniveaus (besluit
   eigenaar: niets inklappen, geen labels). De melding 'Australië niet opgehaald' blijft (besluit 03-12-2026).
 
+### Ronde 4 (03-12-2026)
+
+Getest door de melding van issue 118 ('Nieuw sinds 02-12-2026 13:51') opnieuw te maken: 99 regels + 27
+verwijzingen werden 85 regels + 23 verwijzingen.
+
+- **Nieuws niet opgehaald**: na de hele ronde wordt elk land waarvan het nieuws niet is opgehaald, na 30
+  seconden één keer opnieuw geprobeerd, langs dezelfde weg (geen andere route of User-Agent). De foutmelding
+  per land staat in het log. Lukt het weer niet, dan blijft de regel 'Nieuws: bij … niet opgehaald' onderaan.
+- **Gebeurtenisland**: een groep (Houthi, Hezbollah, Hamas, Taliban) en een bezitsvorm ('Syria's') wegen als
+  een bijvoeglijke vorm, dus 'in Saudi Arabia' wint ('killed in Houthi attack in Saudi Arabia' →
+  Saoedi-Arabië). 'Saudi military exercise' telt als plaats.
+- **Verwijzing** alleen als de eigen kop van dat land het land noemt.
+- **Ruis**: 'ambassador … responds/says/condemns', 'defence industry' (alleen een aanval of doden houdt hem),
+  'OSCE meets', 'documented in AP photos', 'name stripped' / 'renamed … airport', 'regional ECO group'.
+
 ## Zelfde bericht bij meerdere media (02-12-2026)
 
 Schrijven meerdere media over hetzelfde voorval (bv. de aanval op het busstation in Charkiv bij AP,
