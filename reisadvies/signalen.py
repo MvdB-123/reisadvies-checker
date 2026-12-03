@@ -164,7 +164,7 @@ def lokale_bronnen() -> dict[str, list[dict]]:
     return json.loads((Path(__file__).parent / "data_nieuwsbronnen.json").read_text(encoding="utf-8"))
 NIEUWS_ZOEK = ('(curfew OR "state of emergency" OR "state of disaster" OR disaster OR coup OR airstrike OR attack OR evacuation OR airport '
                'OR earthquake OR clashes OR protests OR killed OR explosion OR border)')
-from .trefwoorden import NIET_RELEVANT, TREFWOORDEN as NIEUWS_WOORDEN, extra_namen  # noqa: E402
+from .trefwoorden import NIET_RELEVANT, TREFWOORDEN as NIEUWS_WOORDEN, extra_namen, TE_BREED, UITSLUITEN  # noqa: E402
 
 MAX_NIEUWS = 5
 GOOGLE_NIEUWS = "https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
@@ -310,7 +310,7 @@ def _landnamen(iso: str) -> list[str]:
     (andere schrijfwijzen, bijvoeglijke vorm, hoofdstad, steden, gebieden), in die volgorde."""
     officieel = sorted({n for n in _sleutels(iso, "en") if len(n) > 3}, key=len, reverse=True)
     extra = [normaliseer(n) for n in extra_namen(iso)]
-    return list(dict.fromkeys([*officieel, *[n for n in extra if n]]))
+    return [n for n in dict.fromkeys([*officieel, *[n for n in extra if n]]) if n not in TE_BREED.get(iso, ())]
 
 
 @lru_cache(maxsize=512)
@@ -385,6 +385,7 @@ def nieuws(iso: str) -> tuple[list[Signaal], str]:
             and any(f" {n} " in kop_norm for n in namen)
             and NIEUWS_WOORDEN.search(titel)
             and not NIET_RELEVANT.search(titel)
+            and not (iso in UITSLUITEN and UITSLUITEN[iso].search(titel))
         ):
             link = directe_links(iso).get(_kop_sleutel(titel)) or it.find("link").get_text(strip=True)
             uit.append(Signaal("nieuws", iso, datum, titel, link, naam_bron))

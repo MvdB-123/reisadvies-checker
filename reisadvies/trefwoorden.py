@@ -62,6 +62,7 @@ NIET_RELEVANT_WOORDEN = [
     "singer", "celebrity", "film", "movie", "music", "concert", "album", "award", "oscar", "dies at",
     "died aged", "obituary", "recipe", "fashion", "opinion", "editorial", "coach", "podcast", "recap",
     "years of", "stock", "stocks", "shares", "earnings", "profit", "road deaths",
+    "career-high", "ncaa", "nba", "nfl", "mlb", "nhl", "tops", "wins title", "world cup", "u-17", "u-19", "u-21",
 ]
 
 
@@ -101,6 +102,7 @@ ALIASSEN: dict[str, str] = {
     "SD": "Sudanese, Khartoum, Darfur, Port Sudan, El Fasher, Kordofan",
     "TN": "Tunisian, Tunis, Djerba, Sousse",
     # Afrika bezuiden de Sahara
+    "CG": "Brazzaville, Pointe-Noire",
     "CD": "Congolese, DRC, DR Congo, Kinshasa, Goma, North Kivu, South Kivu, Ituri",
     "ET": "Ethiopian, Addis Ababa, Tigray, Amhara, Oromia",
     "KE": "Kenyan, Nairobi, Mombasa",
@@ -169,3 +171,16 @@ ALIASSEN: dict[str, str] = {
 def extra_namen(iso: str) -> list[str]:
     """In de volgorde van de lijst (de eerste komen in de zoekopdracht)."""
     return [n.strip().lower() for n in ALIASSEN.get(iso, "").split(",") if n.strip()]
+
+
+# --- Namen die voor een land te dubbelzinnig zijn ---------------------------------------------------------
+# 'Congo' in een kop gaat vrijwel altijd over DR Congo (CD): Congo-Brazzaville (CG) telt alleen mee bij een
+# eigen naam. Georgia is ook een Amerikaanse staat: koppen over Georgia Tech, Atlanta e.d. tellen niet voor GE.
+TE_BREED: dict[str, set[str]] = {"CG": {"congo"}}
+UITSLUITEN: dict[str, re.Pattern] = {
+    "GE": re.compile(
+        r"\bgeorgia\s+(tech|state|southern|bulldogs|yellow\s+jackets|senate|republican|democrat\w*|gov\w*)\b"
+        r"|\batlanta\b|\bsavannah\b|\bu\.?s\.?\s+state\s+of\s+georgia\b|\bgeorgia,\s+u\.?s",
+        re.IGNORECASE,
+    ),
+}
