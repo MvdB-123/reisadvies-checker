@@ -49,7 +49,10 @@ Reuters, Al Jazeera en Kyiv Independent), dan staat de nieuwste kop er één kee
 Hoe: twee koppen gaan over hetzelfde als ze binnen 36 uur vallen en een groot deel van hun woorden delen
 (`ZELFDE_DREMPEL` in `reisadvies/signalen.py`). Woorden die in bijna alle koppen van dat land staan (de
 landnaam, "attack", "war") tellen weinig; zeldzame woorden (een stad, een aantal doden) tellen zwaar. Het
-is een benadering: soms blijven twee versies los staan, een enkele keer belandt een verwant bericht in
+is een benadering. Voor rampen geldt daarnaast: dezelfde soort ramp (storm/overstroming, aardbeving, vulkaan,
+bosbrand, hitte, of dezelfde ziekte) op dezelfde plek (een stad of streek uit de lijst extra namen) binnen
+72 uur is één voorval, ook als de woorden verschillen (de storm in Zuid-Californië: zeventien koppen werden
+één bericht). Ook dit is een benadering: soms blijven twee versies los staan, een enkele keer belandt een verwant bericht in
 dezelfde groep. In de dagelijkse melding staat een samengevoegd bericht alleen als nieuw als geen van de
 versies eerder gezien was.
 

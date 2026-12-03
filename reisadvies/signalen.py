@@ -420,14 +420,41 @@ def _woorden(kop: str) -> set[str]:
     return {_stam(w) for w in re.findall(r"[a-z0-9]+", kop) if w not in _STOP and (len(w) > 1 or w.isdigit())}
 
 
+# Rampen: koppen over dezelfde soort ramp op dezelfde plek (een stad of streek uit de lijst extra namen) binnen
+# RAMP_UREN gaan over hetzelfde voorval, ook als de woorden verder verschillen ('Storm pummels Southern
+# California' en 'Rain totals set records in California'). Ziektes: alleen dezelfde ziekte.
+RAMP_UREN = 72
+RAMP_SOORTEN = {
+    "weer": ["storm", "storms", "tropical storm", "cyclone", "hurricane", "typhoon", "flood", "floods", "flooding",
+             "flash flood", "flash floods", "landslide", "landslides", "mudslide", "mudslides", "rain", "rains",
+             "rainfall", "snowstorm", "blizzard"],
+    "beving": ["earthquake", "quake", "aftershock", "aftershocks", "tsunami"],
+    "vulkaan": ["volcano", "volcanic", "eruption", "erupts", "erupted", "ash cloud"],
+    "brand": ["wildfire", "wildfires", "bushfire", "bushfires", "forest fire", "forest fires"],
+    "hitte": ["heatwave", "heat wave", "drought"],
+    **{z: [z] for z in ["cholera", "ebola", "mpox", "dengue", "malaria", "measles", "marburg", "bird flu",
+                        "avian influenza", "plague", "yellow fever", "zika"]},
+}
+_RAMP_PATROON = {k: re.compile(r"\b(?:" + "|".join(re.escape(w) for w in v) + r")\b", re.I) for k, v in RAMP_SOORTEN.items()}
+
+
+def _ramp(kop: str, plekken: list[str]) -> tuple[set[str], set[str]]:
+    """(soorten ramp, plekken) in een kop."""
+    norm = f" {normaliseer(kop)} "
+    return ({k for k, p in _RAMP_PATROON.items() if p.search(kop)}, {p for p in plekken if f" {p} " in norm})
+
+
 def bundel(berichten: list[Signaal]) -> list[Signaal]:
     """Koppen over hetzelfde voorval samenvoegen (nieuwste vooraan, de rest in .ook).
 
     Twee koppen gaan over hetzelfde als ze binnen ZELFDE_UREN vallen en een groot deel van hun woorden delen.
     Woorden die in bijna alle koppen van dit land staan (de landnaam, 'attack', 'war') tellen weinig mee;
-    zeldzame woorden (een stad, een aantal doden, 'bus station') tellen zwaar.
+    zeldzame woorden (een stad, een aantal doden, 'bus station') tellen zwaar. Daarnaast voor rampen: zelfde
+    soort ramp en zelfde plek binnen RAMP_UREN (zie RAMP_SOORTEN).
     """
     w = [_woorden(s.kop) for s in berichten]
+    plekken = [p for p in dict.fromkeys(normaliseer(n) for s in berichten[:1] for n in extra_namen(s.land)) if p]
+    rampen = [_ramp(s.kop, plekken) for s in berichten]
     df: dict[str, int] = {}
     for t in w:
         for x in t:
@@ -440,7 +467,11 @@ def bundel(berichten: list[Signaal]) -> list[Signaal]:
     groepen: list[list[int]] = []
     for i, s in enumerate(berichten):
         def lijkt(j: int) -> float:
-            if abs((berichten[j].datum - s.datum).total_seconds()) > ZELFDE_UREN * 3600:
+            uren = abs((berichten[j].datum - s.datum).total_seconds()) / 3600
+            (soort_i, plek_i), (soort_j, plek_j) = rampen[i], rampen[j]
+            if uren <= RAMP_UREN and soort_i & soort_j and plek_i & plek_j:
+                return 1.0
+            if uren > ZELFDE_UREN:
                 return 0.0
             noemer = min(gewicht(w[i]), gewicht(w[j]))
             return gewicht(w[i] & w[j]) / noemer if noemer else 0.0
