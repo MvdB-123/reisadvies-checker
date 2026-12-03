@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -29,15 +29,22 @@ REGEL = re.compile(r"    - (?:\*\*)?(🆕 vandaag (\d\d:\d\d)|(\d\d)-(\d\d) (\d\
 
 
 def lees(md: str, nu: datetime) -> tuple[dict[str, list[Signaal]], int, int]:
-    """({land: [Signaal]}, aantal nieuwsregels, aantal 'zie'-regels) uit een melding."""
+    """({land: [Signaal]}, aantal nieuwsregels, aantal 'zie'-regels) uit een melding.
+
+    Een "zie"-regel betekent: dit land had het bericht ook. Staat die kop ergens volledig, dan krijgt dit land
+    hetzelfde bericht (zelfde link); zo niet (de oude melding toonde dan een andere kop van hetzelfde voorval),
+    dan een bericht met alleen de kop (medium 'onbekend', tijd 12 uur voor de melding)."""
     per_land: dict[str, list[Signaal]] = {}
     land, regels, zie = None, 0, 0
+    zie_regels: list[tuple[str, str]] = []
     for r in md.split("\n"):
         if m := LAND.match(r):
             land = m.group(1)
             continue
         if r.startswith("    - zie "):
             zie += 1
+            if land:
+                zie_regels.append((land, r.split("): ", 1)[1]))
             continue
         m = REGEL.match(r)
         if not (m and land):
@@ -54,16 +61,31 @@ def lees(md: str, nu: datetime) -> tuple[dict[str, list[Signaal]], int, int]:
         bron = m.group(6).replace("**", "").strip()
         s = Signaal("nieuws", land, datum, m.group(7), m.group(8), bron, ook=[(b, u, "") for b, u in ook])
         per_land.setdefault(land, []).append(s)
+    volledig = {s.kop: s for lijst in per_land.values() for s in lijst}
+    for iso, kop in zie_regels:
+        if (s := volledig.get(kop)):
+            kopie = Signaal("nieuws", iso, s.datum, s.kop, s.url, s.ernst, ook=list(s.ook))
+        else:
+            kopie = Signaal("nieuws", iso, nu - timedelta(hours=12), kop, f"zie:{iso}:{abs(hash(kop))}", "onbekend")
+        if all(x.url != kopie.url for x in per_land.get(iso, [])):
+            per_land.setdefault(iso, []).append(kopie)
     return per_land, regels, zie
 
 
 def herspeel(md: str, nu: datetime) -> dict:
     per_land, voor, voor_zie = lees(md, nu)
     weg, sig = [], {}
+    # Een bericht dat bij meer landen stond (zelfde link), is al eens bij het gebeurtenisland gezet en hoeft
+    # daar het land niet te noemen ('Kenyan man found dead in Alabama' bij de VS).
+    landen_per_url: dict[str, set[str]] = {}
+    for iso, lijst in per_land.items():
+        for s in lijst:
+            landen_per_url.setdefault(s.url, set()).add(iso)
     for iso, lijst in per_land.items():
         houd = []
         for s in lijst:
-            reden = "" if noemt_land(iso, s.kop) else "naam betekent hier iets anders"
+            gedeeld = len(landen_per_url[s.url]) > 1
+            reden = "" if gedeeld or noemt_land(iso, s.kop) else "naam betekent hier iets anders"
             reden = reden or reden_uitgesloten(s.kop, s.datum.year)
             (weg if reden else houd).append((iso, reden, s) if reden else s)
         oud_ook = {id(s): list(s.ook) for s in houd}

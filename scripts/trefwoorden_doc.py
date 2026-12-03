@@ -55,6 +55,8 @@ def maak() -> str:
     ]
     r += [f"   - `{p}`: {u}" for p, u in t.NIET_RELEVANT_ZINNEN.items()]
     r += [
+        "   - Nieuwsbriefkop: 3 of meer korte, door komma's gescheiden onderwerpen, waarvan het eerste geen",
+        "     trefwoord of hard woord heeft ('Nvidia contradiction, Epstein vote, gun rights and Hezbollah protests').",
         "",
         "8. **Staking buiten het vervoer:** `" + t.STAKING.pattern + "`, tenzij de kop ook iets over vervoer",
         "   zegt (`" + t.VERVOER.pattern + "`).",
@@ -92,8 +94,11 @@ def maak() -> str:
         "",
         "Staat een bericht bij meer landen, dan komt het volledig bij het land waar het gebeurt. Een stad of",
         "gebied telt als dat land. Weging: 'in/near/across/off <naam>' (4) > naam na een aanvalswoord ('strike",
-        "on Kyiv', 3) > naam (2) > bijvoeglijke vorm ('Russian', 1). Een naam vlak voor embassy, ambassador,",
-        "envoy of nationals telt niet. Bij gelijke weging wint het eerste land in de kop.",
+        "on Kyiv', 3) > naam (2) > bijvoeglijke vorm ('Russian', 1). Bij gelijke weging wint het eerste land in de",
+        "kop. Een naam telt niet: vlak vóór embassy, ambassador, envoy of nationals ('German embassy'); na",
+        "'ambassador to' of 'envoy to'; na 'from' ('gunfire from Myanmar'); vlak vóór 'border' ('Cambodia border",
+        "fence'), behalve 'border city/town/region' ('Mexico border city'). 'US' en 'UK' in hoofdletters zijn de",
+        "landen.",
         "",
         "| Land | Steden en gebieden |",
         "|---|---|",

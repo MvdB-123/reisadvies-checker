@@ -92,6 +92,28 @@ Getest door de melding van 02-12-2026 11:48 opnieuw te maken met de nieuwe regel
   verliescijfers ('loses 2,367 troops'), 'envoy … discusses', 'one of the country's worst'. Zie
   [trefwoorden.md](trefwoorden.md).
 
+### Ronde 3 (03-12-2026)
+
+Getest door de melding van 03-12-2026 13:13 ('Nieuw sinds 02-12-2026 13:13') opnieuw te maken:
+116 regels + 31 'zie' werden 100 regels + 30 'zie'.
+
+- **Getoonde kop**: bij een samengevoegd bericht staat de ernstigste kop vooraan (slachtoffers, gestolen,
+  explosie, evacuatie of sluiting > ander hard woord; daarbinnen het hoogste aantal: '17 killed' vóór
+  'death toll rises to 10'), anders de nieuwste. Nooit een staatsgebonden bron vooraan als er een andere bij zit.
+  Dit kiest alleen welke letterlijke kop vooraan staat; er wordt niets beoordeeld of samengevat.
+- **Gebeurtenisland**: 'from <land>', '<land> border', 'ambassador to <land>' en een land vóór 'embassy'
+  tellen niet ('Thai troops … gunfire from Myanmar' → Thailand). Een storm, overstroming, aardbeving, vulkaan
+  of bosbrand die meerdere landen raakt, staat volledig bij elk land dat als plaats in een kop staat (Mexico
+  en de VS); "zie" alleen als het in één land gebeurt.
+- **"Zie"**: de regel toont de kop die bij het andere land volledig staat (één regel per voorval). De kop
+  van dit land zelf staat daar onder "Ook bij", met het medium.
+- **Ruis**: 'where to watch', drone shows, 'military releases footage' (altijd weg); turf war … Senate,
+  lecturer … drug lab, busiest airport, 'retains … title', '(3)'/'part 2'/series, naamswijzigingen,
+  nieuwsbriefkoppen, fireworks, parades, defence industry. Steden erbij: Novoshakhtinsk, Belgorod, Kursk
+  (Rusland); Donetsk, Dnipro, Cherson/Kherson, Zaporizja (Oekraïne).
+- **Bewust niet**: geen labels als 'incident/ontwikkeling' of 'onbevestigd' en geen prioriteitsniveaus (besluit
+  eigenaar: niets inklappen, geen labels). De melding 'Australië niet opgehaald' blijft (besluit 03-12-2026).
+
 ## Zelfde bericht bij meerdere media (02-12-2026)
 
 Schrijven meerdere media over hetzelfde voorval (bv. de aanval op het busstation in Charkiv bij AP,

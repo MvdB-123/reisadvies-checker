@@ -92,7 +92,7 @@ P2 = [
 def test_zelfde_gebeurtenis_een_voorval(iso, koppen):
     b = bundel([sig(iso, k, uren=i * 3) for i, k in enumerate(koppen)])
     assert len(b) == 1
-    assert b[0].kop == koppen[0]  # de nieuwste kop vooraan, de rest onder "Ook bij"
+    assert {b[0].kop, *(k for _, _, k in b[0].ook)} == set(koppen)  # één kop vooraan, de rest onder "Ook bij"
 
 
 def test_verschillende_voorvallen_blijven_los():
@@ -130,7 +130,9 @@ def test_vae_soedan_een_keer_volledig_zie_bij_soedan():
               bron="Al Jazeera")]
     md = _melding({"AE": ae, "SD": sd})
     assert md.count("[United Arab Emirates quits US-led Sudan peace group") == 1
-    assert f"zie [Verenigde Arabische Emiraten]({melding.SITE}landen/AE.html): US urges Sudan ceasefire" in md
+    # Eén "zie"-regel, met de kop die bij de VAE getoond wordt; de Al Jazeera-kop staat daar onder "Ook bij".
+    assert md.count(f"zie [Verenigde Arabische Emiraten]({melding.SITE}landen/AE.html): ") == 1
+    assert "[Al Jazeera](https://SD/" in md
 
 
 def test_migrantenboot_mauritanie_en_senegal():
@@ -138,7 +140,7 @@ def test_migrantenboot_mauritanie_en_senegal():
     sn = [sig("SN", "At least 100 dead as migrant boat attempts crossing to Europe from Senegal", uren=6,
               bron="France 24")]
     md = _melding({"MR": mr, "SN": sn})
-    assert f"zie [Mauritanië]({melding.SITE}landen/MR.html): At least 100 dead" in md
+    assert f"zie [Mauritanië]({melding.SITE}landen/MR.html): Eye on Africa - Over 100 feared dead" in md
 
 
 def test_ander_land_zelfde_onderwerp_niet_samen():

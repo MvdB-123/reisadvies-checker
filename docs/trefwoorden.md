@@ -38,13 +38,16 @@ Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die pas
    - `\bmoderni[sz](e|es|ed|ing)\b`: modernisering
    - `\brunway upgrade\b`: verbouwing van een start- of landingsbaan
    - `\blaunch(es|ed)?\b.{0,50}\bprogra(m|mme)\b`: nieuw programma ('launches … programme')
+   - `\bwhere to watch\b`: uitgaanstip ('where to watch')
+   - `\bdrone shows?\b`: lichtshow met drones
+   - `\b(military|army|forces|ministry|navy|defen[cs]e)\b.{0,20}\breleases? (footage|video)\b`: beelden van het leger ('military releases footage')
 
 3. **Harde kernwoorden** (zie onder) of een aantal doden ('at least 100 dead', 'kill 14'): de kop blijft.
 4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, olympic, olympics, world cup, fifa, round of 16, u-17, tournament, century, consolation, wicket, stokes
    - Ook weg: 'one of the country's worst' (terugblik).
    - Bewust níet: 'training' (training camp), 'captain' (scheepskapitein), 'ashes' (reduced to ashes).
 5. **Overige harde woorden** (zie onder): de kop blijft.
-6. **Uitgesloten woorden:** bear, bears, cub, cubs, dog, dogs, cat, cats, animal, animals, wildlife, zoo, park director, fans, goal, actor, actress, singer, celebrity, film, movie, music, concert, album, award, oscar, dies at, died aged, obituary, recipe, fashion, opinion, editorial, coach, podcast, recap, years of, stock, stocks, shares, earnings, profit, road deaths, nickel, stake, markets, levy, pact, carbon, tailings, crypto, sentenced, jailed, extradited, extradites, extradition, scandal, fugitives, mourn, decades, who is, songs of, toxic waste, art, unesco recognition, heritage list, heritage status
+6. **Uitgesloten woorden:** bear, bears, cub, cubs, dog, dogs, cat, cats, animal, animals, wildlife, zoo, park director, fans, goal, actor, actress, singer, celebrity, film, movie, music, concert, album, award, oscar, dies at, died aged, obituary, recipe, fashion, opinion, editorial, coach, podcast, recap, years of, stock, stocks, shares, earnings, profit, road deaths, fireworks, parades, defence industry, defense industry, nickel, stake, markets, levy, pact, carbon, tailings, crypto, sentenced, jailed, extradited, extradites, extradition, scandal, fugitives, mourn, decades, who is, songs of, toxic waste, art, unesco recognition, heritage list, heritage status
 7. **Uitgesloten zinsdelen:**
 
    - `\bstrike[sd]?\b.{0,40}\b(deal|pact|agreement)\b`: zakelijke deal ('strike … deal')
@@ -52,6 +55,14 @@ Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die pas
    - `\b(envoy|envoys|ambassador|ambassadors)\b.{0,40}\b(discuss|discusses|discussed|meet|meets|met)\b`: gesprek van een diplomaat ('envoy … discusses')
    - `\btrade war\b`: handelsoorlog
    - `\bloses \d[\d,.]* (troops|soldiers|personnel)\b`: dagelijkse verliescijfers ('loses 2,367 troops')
+   - `\bturf war\b.{0,60}\b(senate|leadership|primary|party)\b|\b(senate|leadership)\b.{0,60}\bturf war\b`: politieke machtsstrijd ('turf war … Senate leadership')
+   - `\b(lecturer|professor|teacher)\b.{0,60}\bdrug lab\b`: drugszaak ('lecturer … drug lab')
+   - `\bbusiest\b.{0,30}\bairports?\b`: record ('busiest airport')
+   - `\bretains?\b.{0,40}\btitle\b`: record ('retains … title')
+   - `\(\d+\)|\bpart \d+\b|\bseries\b`: serie of feuilleton ('(3)', 'part 2')
+   - `\b(strip|strips|stripped|rename|renames|renamed|renaming)\b.{0,40}\bname\b`: naamswijziging
+   - Nieuwsbriefkop: 3 of meer korte, door komma's gescheiden onderwerpen, waarvan het eerste geen
+     trefwoord of hard woord heeft ('Nvidia contradiction, Epstein vote, gun rights and Hezbollah protests').
 
 8. **Staking buiten het vervoer:** `\b(staff|nurses|doctors|workers|teachers|employees|unions?|junior doctors)\b.{0,40}\bstrike\b`, tenzij de kop ook iets over vervoer
    zegt (`\b(airports?|rail|railways?|trains?|flights?|ferry|ferries|airlines?|metro|bus|buses)\b`).
@@ -169,8 +180,11 @@ Naast de officiële naam: andere schrijfwijzen, bijvoeglijke vorm, hoofdstad, st
 
 Staat een bericht bij meer landen, dan komt het volledig bij het land waar het gebeurt. Een stad of
 gebied telt als dat land. Weging: 'in/near/across/off <naam>' (4) > naam na een aanvalswoord ('strike
-on Kyiv', 3) > naam (2) > bijvoeglijke vorm ('Russian', 1). Een naam vlak voor embassy, ambassador,
-envoy of nationals telt niet. Bij gelijke weging wint het eerste land in de kop.
+on Kyiv', 3) > naam (2) > bijvoeglijke vorm ('Russian', 1). Bij gelijke weging wint het eerste land in de
+kop. Een naam telt niet: vlak vóór embassy, ambassador, envoy of nationals ('German embassy'); na
+'ambassador to' of 'envoy to'; na 'from' ('gunfire from Myanmar'); vlak vóór 'border' ('Cambodia border
+fence'), behalve 'border city/town/region' ('Mexico border city'). 'US' en 'UK' in hoofdletters zijn de
+landen.
 
 | Land | Steden en gebieden |
 |---|---|
@@ -182,9 +196,9 @@ envoy of nationals telt niet. Bij gelijke weging wint het eerste land in de kop.
 | Japan | Hokkaido, Okinawa, Fukuoka, Hiroshima |
 | Mauritanië | Nouakchott, Nouadhibou |
 | Mexico | Tijuana, Zacatecas, Monterrey, Guadalajara, Baja California, Sonora, Chihuahua, Michoacan, Oaxaca |
-| Oekraïne | Kherson, Mykolaiv, Sumy, Chernihiv, Poltava, Luhansk, Zaporizhzhia |
+| Oekraïne | Kherson, Cherson, Mykolaiv, Sumy, Chernihiv, Poltava, Luhansk, Zaporizhzhia, Zaporizhia, Zaporizja, Donetsk, Dnipro |
 | Pakistan | Quetta, Rawalpindi |
-| Rusland | Kaliningrad, Rostov, Bryansk, Krasnodar, Chechnya, Dagestan, Siberia |
+| Rusland | Kaliningrad, Rostov, Bryansk, Krasnodar, Chechnya, Dagestan, Siberia, Novoshakhtinsk, Belgorod, Kursk |
 | Senegal | Bargny, Saint-Louis, Ziguinchor |
 | Soedan | Blue Nile, Gedaref, Omdurman, Kassala |
 | Verenigd Koninkrijk | UK, England, Scotland, Wales, Manchester, Birmingham, Liverpool, Glasgow, Edinburgh |

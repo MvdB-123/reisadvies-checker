@@ -12,6 +12,7 @@ Wat al gezien is, staat in geschiedenis.json op de site (meegenomen van ronde na
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -148,7 +149,7 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
     # (ook als dat land het bericht zelf niet had, bv. 'detained in Congo'); bij de andere landen één korte regel
     # "zie <land>" die niet meetelt. Zelfde bericht = zelfde URL (ook in "Ook bij") of dezelfde onderscheidende
     # woorden (zie signalen.bundel).
-    zie, verhuisd = verdeel({iso: [s for s in sig["nieuws"] if nieuw(s)] for iso, sig in signalen_per_land.items()})
+    zie, verhuisd, extra_ook = verdeel({iso: [s for s in sig["nieuws"] if nieuw(s)] for iso, sig in signalen_per_land.items()})
 
     def nieuws_regel(s) -> str:
         ook = ", ".join(f"[{b}]({u})" for b, u, _ in s.ook_media())
@@ -167,9 +168,14 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
         volledig, verwijzing = [], []
         for s in sig["nieuws"]:
             if (iso, s.url) in zie:
-                ander = zie[(iso, s.url)]
-                verwijzing.append((s.datum, f"    - zie [{naam(ander, 'nl')}]({SITE}landen/{ander}.html): {s.kop}"))
+                # Eén "zie"-regel per voorval, met de kop die bij het andere land getoond wordt.
+                ander, kop = zie[(iso, s.url)]
+                regel = f"    - zie [{naam(ander, 'nl')}]({SITE}landen/{ander}.html): {kop}"
+                if all(r != regel for _, r in verwijzing):
+                    verwijzing.append((s.datum, regel))
             elif nieuw(s):
+                if (iso, s.url) in extra_ook:
+                    s = replace(s, ook=[*s.ook, *extra_ook[(iso, s.url)]])
                 volledig.append((s.datum, nieuws_regel(s)))
         # De eigen berichten zijn al maximaal 5 voorvallen (signalen.MAX_NIEUWS). Berichten die hierheen verplaatst
         # zijn (gebeurtenisland), komen erbij: anders zou een verplaatst bericht nergens meer volledig staan.
@@ -220,15 +226,19 @@ def _telt(regel: str) -> bool:
     return regel.startswith("    - ") and not regel.startswith("    - zie ")
 
 
-def verdeel(nieuw_per_land: dict[str, list]) -> tuple[dict[tuple[str, str], str], dict[str, list]]:
+# Ronde 3: soorten ramp (signalen.RAMP_SOORTEN) die fysiek meerdere landen raken.
+_FYSIEK = ("weer", "beving", "vulkaan", "brand")
+
+
+def verdeel(nieuw_per_land: dict[str, list]) -> tuple[dict, dict[str, list], dict]:
     """Berichten die over hetzelfde gaan maar bij meerdere landen staan (zelfde URL, ook in "Ook bij", of de
     woordregel uit signalen.bundel), en berichten die bij een ander land horen dan waar ze staan.
 
-    Geeft ({(land, url): gebeurtenisland} voor de "zie"-regels, {gebeurtenisland: [berichten]} voor berichten
-    die volledig getoond worden bij een land dat ze zelf niet had)."""
+    Geeft ({(land, url): (gebeurtenisland, getoonde kop)} voor de "zie"-regels, {gebeurtenisland: [berichten]}
+    voor berichten die volledig getoond worden bij een land dat ze zelf niet had, en {(land, url): [(medium,
+    url, kop)]}: koppen van andere landen die onder "Ook bij" van de getoonde kop komen)."""
     from .signalen import (MIN_ONDERSCHEIDEND_LANDEN, _vermelding, _voeg_samen_op_woorden, alle_landwoorden,
-                           trefwoord_stammen,
-                           gebeurtenisland, onderscheidend)
+                           _RAMP_PATROON, gebeurtenisland, kies_hoofd, onderscheidend, trefwoord_stammen)
 
     leden = [(iso, s) for iso, lijst in nieuw_per_land.items() for s in lijst]
     # Groepen: eerst op URL, daarna op onderscheidende woorden (zonder land- en bijvoeglijke namen, minstens 3).
@@ -256,21 +266,34 @@ def verdeel(nieuw_per_land: dict[str, list]) -> tuple[dict[tuple[str, str], str]
     kern = [[onderscheidend(k, landwoorden) for k in [s.kop, *(x[2] for x in s.ook)] if k] for _, s in leden]
     groepen = _voeg_samen_op_woorden(list(per_wortel.values()), [s for _, s in leden], kern, MIN_ONDERSCHEIDEND_LANDEN)
 
-    zie: dict[tuple[str, str], str] = {}
+    zie: dict[tuple[str, str], tuple[str, str]] = {}
     verhuisd: dict[str, list] = {}
+    extra_ook: dict[tuple[str, str], list] = {}
     alle_landen = list(nieuw_per_land)
     for g in groepen:
         houders = list(dict.fromkeys(leden[n][0] for n in g))
         koppen = list(dict.fromkeys(k for n in g for k in [leden[n][1].kop, *(x[2] for x in leden[n][1].ook)]))
         genoemd = [i for i in alle_landen if i not in houders and any(_vermelding(i, k)[0] for k in koppen)]
         hoofd = gebeurtenisland(koppen, houders, genoemd)
+        # Ronde 3: een storm, overstroming, aardbeving e.d. die in meer landen huishoudt, staat volledig bij elk
+        # land dat als plaats in een kop staat (niet alleen als 'from <land>' of bijvoeglijk).
+        fysiek = any(_RAMP_PATROON[k].search(kop) for kop in koppen for k in _FYSIEK)
+        ook_volledig = {i for i in houders if fysiek and max(_vermelding(i, k)[0] for k in koppen) >= 2}
+        bij_hoofd = [leden[n][1] for n in g if leden[n][0] == hoofd]
+        getoond = kies_hoofd(bij_hoofd or [leden[n][1] for n in g])
+        # De koppen van de andere landen komen onder "Ook bij" van de getoonde kop (met hun medium), zodat
+        # een "zie"-regel altijd naar iets zichtbaars wijst.
+        erbij = [(s.ernst, s.url, s.kop) for n in g for s in [leden[n][1]]
+                 if s is not getoond and leden[n][0] != hoofd and leden[n][0] not in ook_volledig]
         if hoofd not in houders:
-            verhuisd.setdefault(hoofd, []).append(max((leden[n][1] for n in g), key=lambda s: s.datum))
+            verhuisd.setdefault(hoofd, []).append(replace(getoond, ook=[*getoond.ook, *erbij]))
+        elif erbij:
+            extra_ook[(hoofd, getoond.url)] = erbij
         for n in g:
             iso, s = leden[n]
-            if iso != hoofd:
-                zie[(iso, s.url)] = hoofd
-    return zie, verhuisd
+            if iso != hoofd and iso not in ook_volledig:
+                zie[(iso, s.url)] = (hoofd, getoond.kop)
+    return zie, verhuisd, extra_ook
 
 
 def lees(pad: Path | None) -> dict:

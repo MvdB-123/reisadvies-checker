@@ -70,6 +70,7 @@ NIET_RELEVANT_WOORDEN = [
     "died aged", "obituary", "recipe", "fashion", "opinion", "editorial", "coach", "podcast", "recap",
     "years of", "stock", "stocks", "shares", "earnings", "profit", "road deaths",
     # 03-12-2026 (opdracht eigenaar): sport, economie, rechtszaken en achtergrond
+    "fireworks", "parades", "defence industry", "defense industry",
     "nickel", "stake", "markets", "levy", "pact", "carbon", "tailings", "crypto",
     "sentenced", "jailed", "extradited", "extradites", "extradition", "scandal", "fugitives",
     "mourn", "decades", "who is", "songs of", "toxic waste",
@@ -199,6 +200,13 @@ NIET_RELEVANT_ZINNEN: dict[str, str] = {
         "gesprek van een diplomaat ('envoy … discusses')",
     r"\btrade war\b": "handelsoorlog",
     r"\bloses \d[\d,.]* (troops|soldiers|personnel)\b": "dagelijkse verliescijfers ('loses 2,367 troops')",
+    r"\bturf war\b.{0,60}\b(senate|leadership|primary|party)\b|\b(senate|leadership)\b.{0,60}\bturf war\b":
+        "politieke machtsstrijd ('turf war … Senate leadership')",
+    r"\b(lecturer|professor|teacher)\b.{0,60}\bdrug lab\b": "drugszaak ('lecturer … drug lab')",
+    r"\bbusiest\b.{0,30}\bairports?\b": "record ('busiest airport')",
+    r"\bretains?\b.{0,40}\btitle\b": "record ('retains … title')",
+    r"\(\d+\)|\bpart \d+\b|\bseries\b": "serie of feuilleton ('(3)', 'part 2')",
+    r"\b(strip|strips|stripped|rename|renames|renamed|renaming)\b.{0,40}\bname\b": "naamswijziging",
 }
 # Staking in de zorg, het onderwijs e.d.: weg, behalve als het over vervoer gaat.
 STAKING = re.compile(
@@ -212,6 +220,11 @@ ALTIJD_WEG: dict[str, str] = {
     r"\bmoderni[sz](e|es|ed|ing)\b": "modernisering",
     r"\brunway upgrade\b": "verbouwing van een start- of landingsbaan",
     r"\blaunch(es|ed)?\b.{0,50}\bprogra(m|mme)\b": "nieuw programma ('launches … programme')",
+    # Ronde 3: ook met 'drone' of 'strike' erin geen veiligheidsnieuws.
+    r"\bwhere to watch\b": "uitgaanstip ('where to watch')",
+    r"\bdrone shows?\b": "lichtshow met drones",
+    r"\b(military|army|forces|ministry|navy|defen[cs]e)\b.{0,20}\breleases? (footage|video)\b":
+        "beelden van het leger ('military releases footage')",
 }
 _ALTIJD = [(re.compile(p, re.IGNORECASE), uitleg) for p, uitleg in ALTIJD_WEG.items()]
 
@@ -259,6 +272,16 @@ def is_hard(kop: str) -> bool:
     return bool(HARD_KERN.search(kop) or _DODEN.search(kop) or HARD_EXTRA.search(kop))
 
 
+def _nieuwsbrief(kop: str) -> bool:
+    """Een kop met 3 of meer korte, door komma's gescheiden onderwerpen ('Nvidia contradiction, Epstein vote, gun
+    rights and Hezbollah protests'), waarvan het eerste geen trefwoord of hard woord heeft. Staat er ergens een
+    hard woord in, dan blijft hij al eerder staan (laag 3 en 5)."""
+    delen = [d.strip() for d in kop.split(",")]
+    if len(delen) < 3 or any(len(d.split()) > 4 for d in delen[:-1]):
+        return False
+    return not (TREFWOORDEN.search(delen[0]) or is_hard(delen[0]))
+
+
 def reden_uitgesloten(kop: str, jaar: int) -> str:
     """Waarom een kop niet meetelt ('' = hij telt mee). Zie de lagen hierboven. 'since 2014' en 'than 2014'
     (een vergelijking) tellen niet als terugblik."""
@@ -281,6 +304,8 @@ def reden_uitgesloten(kop: str, jaar: int) -> str:
     for p, uitleg in _ZINNEN:
         if m := p.search(kop):
             return f"uitgesloten zinsdeel '{m.group(0)}' ({uitleg})"
+    if _nieuwsbrief(kop):
+        return "nieuwsbriefkop (3 of meer onderwerpen, het eerste zonder trefwoord)"
     if (m := STAKING.search(kop)) and not VERVOER.search(kop):
         return f"staking buiten het vervoer ('{m.group(0)}')"
     if (m := PARLEMENT.search(kop)) and not ONRUST.search(kop):
@@ -343,8 +368,9 @@ GEBEURTENIS_PLAATSEN: dict[str, str] = {
     "GB": "UK, England, Scotland, Wales, Manchester, Birmingham, Liverpool, Glasgow, Edinburgh",
     "CA": "Ottawa, Toronto, Montreal, Vancouver, Ontario, Quebec, British Columbia, Alberta, Windsor",
     "MX": "Tijuana, Zacatecas, Monterrey, Guadalajara, Baja California, Sonora, Chihuahua, Michoacan, Oaxaca",
-    "UA": "Kherson, Mykolaiv, Sumy, Chernihiv, Poltava, Luhansk, Zaporizhzhia",
-    "RU": "Kaliningrad, Rostov, Bryansk, Krasnodar, Chechnya, Dagestan, Siberia",
+    "UA": "Kherson, Cherson, Mykolaiv, Sumy, Chernihiv, Poltava, Luhansk, Zaporizhzhia, Zaporizhia, Zaporizja, "
+          "Donetsk, Dnipro",
+    "RU": "Kaliningrad, Rostov, Bryansk, Krasnodar, Chechnya, Dagestan, Siberia, Novoshakhtinsk, Belgorod, Kursk",
     "SD": "Blue Nile, Gedaref, Omdurman, Kassala",
     "SN": "Bargny, Saint-Louis, Ziguinchor",
     "MR": "Nouakchott, Nouadhibou",
