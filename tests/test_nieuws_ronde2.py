@@ -43,7 +43,7 @@ def test_gelijke_weging_eerste_land_en_geen_verhuizing_bij_gelijkspel():
 
 
 def _melding(per_land):
-    alle = {iso: {"items": [], "nieuws": []} for iso in ["UA", "DE", "RU", "AE", "SD", "MR", "SN", "PS", "IL", "CD", "FR", "GR", "LY"]}
+    alle = {iso: {"items": [], "nieuws": []} for iso in ["UA", "DE", "RU", "AE", "SD", "MR", "SN", "PS", "IL", "CD", "FR", "GR", "LY", "MX"]}
     for iso, lijst in per_land.items():
         alle[iso]["nieuws"] = lijst
     gezien = {f"{s.bron}|{u}": NU.isoformat() for lijst in per_land.values() for s in lijst
@@ -147,6 +147,25 @@ def test_ander_land_zelfde_onderwerp_niet_samen():
         "GR": [sig("GR", "Sudanese child arrested for steering migrant boat from Libya to Crete", uren=2)],
     })
     assert "zie [Mauritanië]" not in md
+
+
+def test_storm_elders_niet_samen_met_gaza():
+    """Samen hebben de koppen van het Mexicaanse bericht genoeg woorden gemeen met Gaza, maar geen enkele kop
+    los: dan geen 'zie'. Trefwoorden (storm, floods) tellen over landen heen niet."""
+    mx = sig("MX", "Mud, debris on roads, cars scattered in Mexico border city by storm which also impacted California",
+             ook=[("Al Jazeera", "https://aj/mx", "Winter storm floods southern California and northern Mexico"),
+                  ("AP", "https://ap/mx", "Fears grow as rains lash Tijuana"),
+                  ("Reuters", "https://r/mx", "Storm leaves 20,000 without power in Tijuana")])
+    ps = sig("PS", "Gaza winter storm floods 20,000 tents, raises fears of meningitis outbreak", uren=3)
+    md = _melding({"MX": [mx], "PS": [ps]})
+    assert "zie [Mexico]" not in md
+
+
+def test_st_lucia_in_zuid_afrika():
+    from reisadvies.signalen import noemt_land
+    kop = "St Lucia hippo attack: Russian doctor killed in South African tourist town"
+    assert not noemt_land("LC", kop) and noemt_land("ZA", kop)
+    assert noemt_land("LC", "Saint Lucia braces for hurricane")
 
 
 # --- Prioriteit 3: ruis -------------------------------------------------------------------------------------

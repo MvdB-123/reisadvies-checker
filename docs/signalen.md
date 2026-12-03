@@ -73,7 +73,7 @@ De regels zijn getest op de koppen van één dag. Ze worden na een paar dagen bi
 ### Ronde 2 (03-12-2026)
 
 Getest door de melding van 02-12-2026 11:48 opnieuw te maken met de nieuwe regels
-(`scripts/herspeel_melding.py`): 138 regels + 17 'zie' werden 105 regels + 16 'zie'.
+(`scripts/herspeel_melding.py`): 138 regels + 17 'zie' werden 106 regels + 16 'zie'.
 
 - **Gebeurtenisland**: steden en gebieden tellen als het land (Kyiv → Oekraïne, Alabama → VS; lijst in
   [trefwoorden.md](trefwoorden.md)). Een naam na een aanvalswoord ('strike on Kyiv') weegt zwaarder dan een
@@ -83,8 +83,9 @@ Getest door de melding van 02-12-2026 11:48 opnieuw te maken met de nieuwe regel
   bovenop de maximaal 5 van dat land (anders zou "zie <land>" naar niets wijzen).
 - **Samenvoegen op onderscheidende woorden**: twee groepen binnen 36 uur worden één voorval als de helft
   van de koppenparen minstens 2 onderscheidende woorden deelt (namen, aantallen, vaste termen; zonder
-  stopwoorden, gewone trefwoorden en woorden die in veel koppen van dat land staan). Tussen landen zijn 3
-  woorden nodig en tellen alle land- en bijvoeglijke namen niet mee.
+  stopwoorden, gewone trefwoorden en woorden die in veel koppen van dat land staan). Tussen landen moeten 2
+  losse koppen (niet alle koppen van een bericht samen) 3 woorden delen, en tellen land- en bijvoeglijke
+  namen en trefwoorden niet mee (de storm in Gaza is niet die in Californië).
 - **Ruis in lagen**: een paar zinsdelen gaan altijd weg (modernisering, verbouwing van een landingsbaan,
   'launches … programme'); sport gaat weg, ook met 'storm' of 'drought' erin; daarna pas de harde woorden.
   Nieuw: stakingen buiten het vervoer, parlementsnieuws zonder onrust, 'trade war', dagelijkse
