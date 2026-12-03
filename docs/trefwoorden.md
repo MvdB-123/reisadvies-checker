@@ -1,7 +1,9 @@
 # Trefwoorden en landnamen voor het nieuws in Signalen
 
-Bron: `reisadvies/trefwoorden.py` (deze pagina is daaruit gemaakt). Een kop telt mee als hij een naam van
-het land bevat én een trefwoord, en geen uitgesloten woord. De bronnen zijn Engelstalig, dus de woorden ook.
+Bron: `reisadvies/trefwoorden.py` (deze pagina is daaruit gemaakt met `scripts/trefwoorden_doc.py`).
+Een kop telt mee als hij een naam van het land bevat én een trefwoord, en niet is uitgesloten. De
+bronnen zijn Engelstalig, dus de woorden ook. Weggefilterde koppen staan met de reden in
+`uitgefilterd.json` op de site (voor steekproeven).
 
 ## Trefwoorden per categorie
 
@@ -11,19 +13,49 @@ het land bevat én een trefwoord, en geen uitgesloten woord. De bronnen zijn Eng
 
 **Terrorisme en aanslagen:** terror, terrorist, terrorism, attack, attacks, attacked, attacker, suicide bomber, gunman, gunmen, shooting, mass shooting, stabbing, jihadist, isis, islamic state, al-qaeda, al-shabaab, boko haram, hostage, hostages, plot
 
-**Onrust en politiek:** coup, state of emergency, emergency, martial law, curfew, protest, protests, protesters, riot, riots, unrest, uprising, crackdown, clampdown, tear gas, unrest, general strike, election violence, assassination, assassinated, arrested, detained
+**Onrust en politiek:** coup, state of emergency, emergency, martial law, curfew, protest, protests, protesters, riot, riots, unrest, uprising, crackdown, clampdown, tear gas, general strike, election violence, assassination, assassinated, arrested, detained
 
 **Criminaliteit en ontvoering:** kidnap, kidnapped, kidnapping, abducted, abduction, cartel, gang, gangs, murder, killed, killing, dead, deaths, casualties, wounded, injured, piracy, pirates
 
-**Rampen en weer:** earthquake, quake, aftershock, tsunami, volcano, volcanic, eruption, erupts, ash cloud, flood, floods, flooding, flash flood, landslide, mudslide, cyclone, hurricane, typhoon, tropical storm, storm, wildfire, wildfires, bushfire, forest fire, heatwave, drought, disaster, state of disaster, evacuation, evacuate, evacuated
+**Rampen en weer:** earthquake, quake, aftershock, tsunami, volcano, volcanic, eruption, erupts, ash cloud, flood, floods, flooding, flash flood, landslide, mudslide, cyclone, hurricane, typhoon, tropical storm, storm, wildfire, wildfires, bushfire, forest fire, heatwave, drought, disaster, state of disaster, evacuation, evacuate, evacuated, evacuates, blizzard, avalanche, monsoon, sandstorm, dam collapse
 
-**Gezondheid:** outbreak, epidemic, pandemic, cholera, ebola, mpox, dengue, malaria, measles, marburg, bird flu, avian influenza, plague, yellow fever, zika
+**Gezondheid:** outbreak, epidemic, pandemic, cholera, ebola, mpox, dengue, malaria, measles, marburg, bird flu, avian influenza, plague, yellow fever, zika, chikungunya, polio, nipah, lassa, typhoid, meningitis, quarantine
 
-**Reizen, grenzen en vervoer:** airport, airports, airspace, flights cancelled, flights suspended, border, borders, border closed, border crossing, closed, shut down, blockade, lockdown, travel ban, travel warning, travel advisory, tourists, tourist
+**Reizen, grenzen en vervoer:** airport, airports, airspace, flights cancelled, flights suspended, border, borders, border closed, border crossing, closed, shut down, blockade, lockdown, travel ban, travel warning, travel advisory, tourists, tourist, flights grounded, air traffic control, rail strike, ferry
+
+**Consulair:** consulate, foreign nationals, foreigners, stranded
+
+**Infrastructuur en voorzieningen:** blackout, power outage, power cut, internet shutdown, cyberattack, gps jamming, looting, fuel shortage
 
 ## Uitgesloten (ruis)
 
-bear, bears, cub, cubs, dog, dogs, cat, cats, animal, animals, wildlife, zoo, park director, football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, fans, goal, olympic, olympics, actor, actress, singer, celebrity, film, movie, music, concert, album, award, oscar, dies at, died aged, obituary, recipe, fashion, opinion, editorial, coach, podcast, recap, years of, stock, stocks, shares, earnings, profit, road deaths
+Woorden: bear, bears, cub, cubs, dog, dogs, cat, cats, animal, animals, wildlife, zoo, park director, football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, fans, goal, olympic, olympics, actor, actress, singer, celebrity, film, movie, music, concert, album, award, oscar, dies at, died aged, obituary, recipe, fashion, opinion, editorial, coach, podcast, recap, years of, stock, stocks, shares, earnings, profit, road deaths, world cup, fifa, round of 16, u-17, tournament, century, consolation, nickel, stake, markets, levy, pact, carbon, tailings, crypto, sentenced, jailed, extradited, extradites, extradition, scandal, fugitives, mourn, decades, who is, songs of, toxic waste
+
+Zinsdelen:
+
+- `\bstrike[sd]?\b.{0,40}\b(deal|pact|agreement)\b`: zakelijke deal ('strike … deal')
+- `\bgeorgia (tech|state)\b`: Amerikaanse sport/universiteit ('Georgia Tech/State')
+
+Terugblikken: een jaartal van vóór het huidige jaar in de kop (niet na 'since' of 'than'), of de woorden
+anniversary, years after, years on, years since, years ago.
+
+## Harde veiligheidswoorden
+
+Een kop met een van deze woorden blijft staan, ook met een uitgesloten woord of zinsdeel erin. Ook
+'killed' of 'dead' met een aantal ('at least 100 dead', 'kill 14'). Uitzondering: een terugblik op een
+eerder jaar ('the 2024 Vanuatu earthquake') valt altijd weg.
+
+missile, missiles, drone, drones, explosion, explosions, bomb, bombs, bombing, gunmen, gunman, coup, curfew, state of emergency, riot, riots, unrest, kidnapping, kidnapped, airspace, sabotage, embassy, border closed, closes border, closes its border, closes the border, consulate, tourist, tourists, foreigner, foreigners, foreign nationals, dutch, earthquake, quake, aftershock, tsunami, volcano, volcanic, eruption, erupts, ash cloud, flood, floods, flooding, flash flood, landslide, mudslide, cyclone, hurricane, typhoon, tropical storm, storm, wildfire, wildfires, bushfire, forest fire, heatwave, drought, disaster, state of disaster, evacuation, evacuate, evacuated, evacuates, blizzard, avalanche, monsoon, sandstorm, dam collapse, outbreak, epidemic, pandemic, cholera, ebola, mpox, dengue, malaria, measles, marburg, bird flu, avian influenza, plague, yellow fever, zika, chikungunya, polio, nipah, lassa, typhoid, meningitis, quarantine
+
+## Namen die voor een land iets anders betekenen
+
+- Congo-Brazzaville: 'Congo' zonder toevoeging telt niet (dat is vrijwel altijd DR Congo); wel
+  Brazzaville, Pointe-Noire en 'Republic of (the) Congo' zonder 'Democratic' ervoor.
+- Verenigde Staten: `\b(anglo|latin|south|central|north|african|somali|asian|native|arab|mexican|chinese|indian|korean|japanese|cuban|haitian) american\b` telt niet mee.
+- Georgië: `\bgeorgia (tech|state|bulldogs)\b` telt niet mee.
+- Soedan: `\bsouth sudan(ese)?\b` telt niet mee.
+- Niger: `\bniger (delta|state)\b` telt niet mee.
+- India: `\bindian ocean\b` telt niet mee.
 
 ## Extra namen per land
 
@@ -44,6 +76,7 @@ Naast de officiële naam: andere schrijfwijzen, bijvoeglijke vorm, hoofdstad, st
 | Caribisch Nederland | Bonaire, Sint Eustatius, Statia, Saba, Kralendijk |
 | China | Chinese, Beijing, Shanghai, Hong Kong |
 | Colombia | Colombian, Bogota, Medellin, Cartagena |
+| Congo-Brazzaville | Brazzaville, Pointe-Noire |
 | Congo-Kinshasa | Congolese, DRC, DR Congo, Kinshasa, Goma, North Kivu, South Kivu, Ituri |
 | Cuba | Cuban, Havana |
 | Curaçao | Curacao, Willemstad |

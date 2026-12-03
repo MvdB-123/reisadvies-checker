@@ -164,7 +164,14 @@ def lokale_bronnen() -> dict[str, list[dict]]:
     return json.loads((Path(__file__).parent / "data_nieuwsbronnen.json").read_text(encoding="utf-8"))
 NIEUWS_ZOEK = ('(curfew OR "state of emergency" OR "state of disaster" OR disaster OR coup OR airstrike OR attack OR evacuation OR airport '
                'OR earthquake OR clashes OR protests OR killed OR explosion OR border)')
-from .trefwoorden import NIET_RELEVANT, TREFWOORDEN as NIEUWS_WOORDEN, extra_namen  # noqa: E402
+from .trefwoorden import (  # noqa: E402
+    TE_BREED, TREFWOORDEN as NIEUWS_WOORDEN, extra_namen, reden_uitgesloten, zonder_andere_betekenis,
+)
+
+# Koppen die de landnaam en een trefwoord hadden maar toch zijn weggefilterd, met de reden: voor steekproeven
+# door de eigenaar (uitgefilterd.json op de site), niet voor het overzicht.
+UITGEFILTERD: list[dict] = []
+_uitgefilterd_slot = threading.Lock()
 
 MAX_NIEUWS = 5
 GOOGLE_NIEUWS = "https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
@@ -305,12 +312,45 @@ def alle() -> tuple[dict[str, list[Signaal]], dict[str, str]]:
     return signalen, fouten
 
 
-def _landnamen(iso: str) -> list[str]:
+def _landnamen(iso: str, alle: bool = False) -> list[str]:
     """Genormaliseerde namen van het land: eerst de officiële (Babel), dan de extra namen uit trefwoorden.py
-    (andere schrijfwijzen, bijvoeglijke vorm, hoofdstad, steden, gebieden), in die volgorde."""
+    (andere schrijfwijzen, bijvoeglijke vorm, hoofdstad, steden, gebieden), in die volgorde. Zonder de namen
+    die voor dit land te breed zijn (TE_BREED), tenzij alle=True."""
     officieel = sorted({n for n in _sleutels(iso, "en") if len(n) > 3}, key=len, reverse=True)
     extra = [normaliseer(n) for n in extra_namen(iso)]
-    return list(dict.fromkeys([*officieel, *[n for n in extra if n]]))
+    namen = list(dict.fromkeys([*officieel, *[n for n in extra if n]]))
+    return namen if alle else [n for n in namen if n not in TE_BREED.get(iso, ())]
+
+
+VOORZETSELS = {"in", "near", "off", "at", "across", "outside"}
+
+
+def gebeurtenisland(koppen: str | list[str], landen: list[str]) -> str:
+    """Bij welk land hoort een kop die bij meerdere landen staat (03-12-2026)? Per land de sterkste vermelding:
+    3 = naam met 'in/near/off/at/across/outside' ervoor; 2 = gewone land- of plaatsnaam; 1 = bijvoeglijk
+    naamwoord (Russian, Kenyan). Gelijkspel: het land dat het eerst in de kop staat. Meerdere koppen (zelfde
+    voorval bij meerdere media): per land de sterkste vermelding over alle koppen."""
+    from .trefwoorden import BIJVOEGLIJK
+
+    beste: dict[str, tuple[int, int]] = {}
+    for kop, iso in ((k, i) for k in ([koppen] if isinstance(koppen, str) else koppen) for i in landen):
+        norm = f" {zonder_andere_betekenis(iso, normaliseer(kop))} "
+        for n in _landnamen(iso):
+            for m in re.finditer(re.escape(f" {n} "), norm):
+                voor = norm[: m.start()].split()
+                gewicht = 1 if n in BIJVOEGLIJK else 3 if voor and voor[-1] in VOORZETSELS else 2
+                score = (gewicht, -m.start())
+                if score > beste.get(iso, (0, -10**6)):
+                    beste[iso] = score
+    if not beste:
+        return landen[0]
+    return max(landen, key=lambda i: beste.get(i, (0, -10**6)))
+
+
+def noemt_land(iso: str, kop: str) -> bool:
+    """Staat een naam van dit land in de kop (zonder zinsdelen die voor dit land iets anders betekenen)?"""
+    norm = f" {zonder_andere_betekenis(iso, normaliseer(kop))} "
+    return any(f" {n} " in norm for n in _landnamen(iso))
 
 
 @lru_cache(maxsize=512)
@@ -378,16 +418,21 @@ def nieuws(iso: str) -> tuple[list[Signaal], str]:
             datum = parsedate_to_datetime(it.find("pubDate").get_text(strip=True))
         except Exception:  # noqa: BLE001
             continue
-        kop_norm = f" {normaliseer(titel)} "
-        if (
-            naam_bron
-            and datum >= grens
-            and any(f" {n} " in kop_norm for n in namen)
-            and NIEUWS_WOORDEN.search(titel)
-            and not NIET_RELEVANT.search(titel)
-        ):
-            link = directe_links(iso).get(_kop_sleutel(titel)) or it.find("link").get_text(strip=True)
-            uit.append(Signaal("nieuws", iso, datum, titel, link, naam_bron))
+        if not (naam_bron and datum >= grens and NIEUWS_WOORDEN.search(titel)):
+            continue
+        reden = ""
+        if not noemt_land(iso, titel):
+            if not any(f" {n} " in f" {normaliseer(titel)} " for n in _landnamen(iso, alle=True)):
+                continue  # gaat niet over dit land
+            reden = "naam betekent hier iets anders (bv. 'Congo' zonder toevoeging, 'Anglo American')"
+        reden = reden or reden_uitgesloten(titel, datum.year)
+        if reden:
+            with _uitgefilterd_slot:
+                UITGEFILTERD.append({"land": iso, "datum": datum.isoformat(), "bron": naam_bron, "kop": titel,
+                                     "reden": reden})
+            continue
+        link = directe_links(iso).get(_kop_sleutel(titel)) or it.find("link").get_text(strip=True)
+        uit.append(Signaal("nieuws", iso, datum, titel, link, naam_bron))
     uniek = {s.kop: s for s in uit}
     return bundel(sorted(uniek.values(), key=lambda s: s.datum, reverse=True))[:MAX_NIEUWS], ""
 
@@ -436,12 +481,25 @@ RAMP_SOORTEN = {
                         "avian influenza", "plague", "yellow fever", "zika"]},
 }
 _RAMP_PATROON = {k: re.compile(r"\b(?:" + "|".join(re.escape(w) for w in v) + r")\b", re.I) for k, v in RAMP_SOORTEN.items()}
+# Voorvallen die twee woorden nodig hebben (03-12-2026): grenssluiting en scheepsramp. Hier telt ook de naam van
+# het land zelf als plek ('Estonia closes its border' en 'Estonia seals Russia border' zijn één voorval).
+VOORVAL_PAREN = {
+    "grenssluiting": (r"\bborders?\b", r"\b(?:close|closes|closed|closing|shut|shuts|seal|seals|sealed)\b"),
+    "scheepsramp": (r"\b(?:boat|boats|ship|ships|vessel|vessels|tanker|tankers)\b",
+                    r"\b(?:capsize|capsizes|capsized|sink|sinks|sinking|sunk|sank)\b"),
+}
+_PAAR_PATROON = {k: (re.compile(a, re.I), re.compile(b, re.I)) for k, (a, b) in VOORVAL_PAREN.items()}
 
 
-def _ramp(kop: str, plekken: list[str]) -> tuple[set[str], set[str]]:
-    """(soorten ramp, plekken) in een kop."""
+def _ramp(kop: str, plekken: list[str], landnamen: list[str] = ()) -> tuple[set[str], set[str]]:
+    """(soorten ramp of voorval, plekken) in een kop."""
     norm = f" {normaliseer(kop)} "
-    return ({k for k, p in _RAMP_PATROON.items() if p.search(kop)}, {p for p in plekken if f" {p} " in norm})
+    soorten = {k for k, p in _RAMP_PATROON.items() if p.search(kop)}
+    paren = {k for k, (a, b) in _PAAR_PATROON.items() if a.search(kop) and b.search(kop)}
+    plek = {p for p in plekken if f" {p} " in norm}
+    if paren:
+        plek |= {f"land:{n}" for n in landnamen if f" {n} " in norm}
+    return soorten | paren, plek
 
 
 def bundel(berichten: list[Signaal]) -> list[Signaal]:
@@ -454,7 +512,11 @@ def bundel(berichten: list[Signaal]) -> list[Signaal]:
     """
     w = [_woorden(s.kop) for s in berichten]
     plekken = [p for p in dict.fromkeys(normaliseer(n) for s in berichten[:1] for n in extra_namen(s.land)) if p]
-    rampen = [_ramp(s.kop, plekken) for s in berichten]
+    try:
+        landnamen = _landnamen(berichten[0].land) if berichten else []
+    except Exception:  # noqa: BLE001 - onbekend land (bv. in een test): dan alleen de steden en streken
+        landnamen = []
+    rampen = [_ramp(s.kop, plekken, landnamen) for s in berichten]
     df: dict[str, int] = {}
     for t in w:
         for x in t:

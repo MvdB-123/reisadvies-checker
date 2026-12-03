@@ -144,6 +144,10 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
         d = s.datum.astimezone(ZoneInfo("Europe/Amsterdam"))
         return f"**🆕 vandaag {d:%H:%M}**" if d.date() == vandaag else f"{d:%d-%m %H:%M}"
 
+    # Hetzelfde bericht bij meerdere landen (03-12-2026): één keer volledig, bij het gebeurtenisland; bij de
+    # andere landen één korte regel "zie <land>" (telt niet mee). Zelfde bericht = zelfde URL, ook in "Ook bij".
+    zie = _zie_elders({iso: [s for s in sig["nieuws"] if nieuw(s)] for iso, sig in signalen_per_land.items()})
+
     def land_blok(iso: str) -> list[str]:
         sig = signalen_per_land.get(iso)
         if not sig:
@@ -155,7 +159,10 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
                            f"{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO'}[s.bron] }"
                            f"{' · ' + s.ernst if s.ernst else ''}: [{s.kop}]({s.url})" + nl(s))
         for s in sig["nieuws"]:
-            if nieuw(s):
+            if (iso, s.url) in zie:
+                ander = zie[(iso, s.url)]
+                uit.append(f"    - zie [{naam(ander, 'nl')}]({SITE}landen/{ander}.html): {s.kop}")
+            elif nieuw(s):
                 ook = ", ".join(f"[{b}]({u})" for b, u, _ in s.ook_media())
                 uit.append(f"    - {wanneer(s)} · {s.ernst}: [{s.kop}]({s.url})" + nl(s)
                            + (f"<br>Ook bij: {ook}" if ook else ""))
@@ -166,7 +173,7 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
     # Prioriteitslanden apart, daarna de overige landen per regio (zelfde indeling als op de startpagina).
     regels.append("## Prio-landen")
     blokken = [b for iso in LAAG1 if iso in signalen_per_land for b in land_blok(iso)]
-    aantal += sum(1 for b in blokken if b.startswith("    - "))
+    aantal += sum(map(_telt, blokken))
     regels += blokken or ["- Geen nieuwe meldingen of nieuws."]
     regels.append("")
     regels.append("## Overige landen, per regio")
@@ -177,13 +184,13 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
         blokken = [b for iso in landen for b in land_blok(iso)]
         if blokken:
             iets = True
-            aantal += sum(1 for b in blokken if b.startswith("    - "))
+            aantal += sum(map(_telt, blokken))
             regels += [f"### {regio_naam}", *blokken, ""]
     rest = sorted((i for i in overig if regios_van(i)[0] == "overig"), key=lambda i: naam(i, "nl"))
     blokken = [b for iso in rest for b in land_blok(iso)]
     if blokken:
         iets = True
-        aantal += sum(1 for b in blokken if b.startswith("    - "))
+        aantal += sum(map(_telt, blokken))
         regels += ["### Overig", *blokken, ""]
     if not iets:
         regels += ["- Geen nieuwe meldingen of nieuws.", ""]
@@ -197,6 +204,40 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
     regels.append("_Selectie automatisch op bron en trefwoord: er kan ruis in staan en iets ontbreken. "
                   "Geen melding betekent niet \"geen risico\"._")
     return titel, "\n".join(regels), aantal
+
+
+def _telt(regel: str) -> bool:
+    """Telt deze regel mee als bericht? 'zie <land>'-regels niet."""
+    return regel.startswith("    - ") and not regel.startswith("    - zie ")
+
+
+def _zie_elders(nieuw_per_land: dict[str, list]) -> dict[tuple[str, str], str]:
+    """{(land, url): gebeurtenisland} voor berichten die bij meerdere landen staan, voor de landen waar het
+    bericht als 'zie <land>' komt."""
+    from .signalen import gebeurtenisland
+
+    groepen: list[dict] = []  # {'urls': set, 'leden': [(iso, signaal)]}
+    for iso, lijst in nieuw_per_land.items():
+        for s in lijst:
+            urls = {s.url, *(u for _, u, _ in getattr(s, "ook", []))}
+            raak = [g for g in groepen if g["urls"] & urls]
+            nieuw = {"urls": set(urls), "leden": [(iso, s)]}
+            for g in raak:
+                nieuw["urls"] |= g["urls"]
+                nieuw["leden"] += g["leden"]
+                groepen.remove(g)
+            groepen.append(nieuw)
+    uit: dict[tuple[str, str], str] = {}
+    for g in groepen:
+        landen = list(dict.fromkeys(iso for iso, _ in g["leden"]))
+        if len(landen) < 2:
+            continue
+        koppen = list(dict.fromkeys(k for _, s in g["leden"] for k in [s.kop, *(x[2] for x in getattr(s, "ook", []))]))
+        hoofd = gebeurtenisland(koppen, landen)
+        for iso, s in g["leden"]:
+            if iso != hoofd:
+                uit[(iso, s.url)] = hoofd
+    return uit
 
 
 def lees(pad: Path | None) -> dict:
