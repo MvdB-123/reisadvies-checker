@@ -330,6 +330,11 @@ AANVALSWOORDEN = {"strike", "strikes", "struck", "attack", "attacks", "attacked"
 # Een land vóór deze woorden bepaalt het gebeurtenisland niet ('German embassy in Kyiv', '15 French nationals').
 DIPLOMATIEK = {"embassy", "embassies", "ambassador", "ambassadors", "envoy", "envoys", "consulate", "diplomat",
                "diplomats", "nationals", "citizens"}
+# Ronde 3: 'gunfire from Myanmar', 'Cambodia border fence': daar gebeurt het niet.
+NIET_HIER = {"from"}
+GRENS = {"border", "borders"}
+GRENS_PLAATS = {"city", "cities", "town", "towns", "village", "villages", "region", "area", "areas", "state",
+                "province", "district"}
 
 
 @lru_cache(maxsize=200_000)
@@ -337,17 +342,26 @@ def _vermelding(iso: str, kop: str) -> tuple[int, int]:
     """Sterkste vermelding van een land in een kop: (gewicht, -positie); (0, …) als het land er niet in staat.
     4 = naam met in/near/off/at/across/outside/on/into ervoor; 3 = naam ná een aanvalswoord ('Russia strikes
     heart of Kyiv'); 2 = gewone land-, stads- of streeknaam; 1 = bijvoeglijk naamwoord (Russian, Kenyan).
-    Een naam direct vóór embassy/ambassador/envoy/nationals telt niet."""
+    Een naam direct vóór embassy/ambassador/envoy/nationals telt niet ('German embassy'), en ook niet na
+    'ambassador to' of 'envoy to' ('Ukraine's Ambassador to Australia'), na 'from' ('gunfire from Myanmar') of
+    vóór 'border' ('Cambodia border fence'): dat zegt niet waar het gebeurt (ronde 3)."""
     from .trefwoorden import BIJVOEGLIJK, gebeurtenis_plaatsen
 
-    norm = f" {zonder_andere_betekenis(iso, normaliseer(kop))} "
+    # Leestekens als scheiding bewaren: in 'Detained in United States, Embassy Says' hoort 'Embassy' niet bij de naam.
+    kop = re.sub(r"\bU\.?S\.?(?=\W|$)", "United States", kop)  # 'detained in US' (hoofdletters: het land)
+    kop = re.sub(r"\bU\.?K\.?(?=\W|$)", "United Kingdom", kop)
+    norm = f" {zonder_andere_betekenis(iso, normaliseer(re.sub(r'[,;:–—|]', ' zzscheiding ', kop)))} "
     beste = (0, -10**6)
     for n in dict.fromkeys([*_landnamen(iso), *gebeurtenis_plaatsen(iso)]):
         for m in re.finditer(re.escape(f" {n} "), norm):
             na = norm[m.end() - 1:].split()[:2]
-            if any(w in DIPLOMATIEK for w in na):
+            grens = na and na[0] in GRENS and not (na[1:2] and na[1] in GRENS_PLAATS)  # 'Mexico border city' telt wel
+            if na and (na[0] in DIPLOMATIEK or grens or (na[0] == "s" and na[1:2] and na[1] in DIPLOMATIEK)):
                 continue
             voor = [w for w in norm[: m.start()].split() if w != "the"]
+            if voor and (voor[-1] in NIET_HIER or voor[-2:] in (["ambassador", "to"], ["envoy", "to"],
+                                                                ["ambassadors", "to"], ["envoys", "to"])):
+                continue
             if n in BIJVOEGLIJK:
                 gewicht = 1
             elif voor and voor[-1] in VOORZETSELS:
@@ -481,7 +495,8 @@ ZELFDE_UREN = 36
 # Woorden die voor het samenvoegen hetzelfde betekenen.
 _ZELFDE_WOORD = {"protesters": "protest", "protester": "protest", "protests": "protest", "protesting": "protest",
                  "demonstrators": "protest", "demonstrations": "protest", "demonstration": "protest",
-                 "journalistic": "journalist", "journalists": "journalist",
+                 "journalistic": "journalist", "journalists": "journalist", "reporter": "journalist",
+                 "reporters": "journalist", "correspondent": "journalist", "correspondents": "journalist",
                  "riot": "unrest", "riots": "unrest", "rioting": "unrest", "rioters": "unrest", "clashes": "unrest",
                  "clash": "unrest"}
 
@@ -513,6 +528,7 @@ called set make take back still us uk eu un amid over after against new latest l
 photos watch could would will may should can what why how where who when injured injures injuring
 toll rise rises rising old all
 wounded hurt ambassador ambassadors summon summons summoned
+detained detains arrested arrests arrest
 """.split())
 # Gewone trefwoorden (ronde 2): de algemene woorden over geweld tellen niet als onderscheidend. Specifieke
 # termen (cyberattack, protest, flood, ebola …) wel.
@@ -570,6 +586,9 @@ def onderscheidend(kop: str, eigen: set[str] = frozenset()) -> set[str]:
 
 
 def _woorden(kop: str) -> set[str]:
+    # 'US' en 'UK' in hoofdletters zijn landen, 'us' is ook een voornaamwoord: voluit schrijven.
+    kop = re.sub(r"\bU\.?S\.?(?=\W|$)", "United States", kop)
+    kop = re.sub(r"\bU\.?K\.?(?=\W|$)", "United Kingdom", kop)
     kop = kop.lower().replace("\u2019", "'").replace("'s", "")
     return {_stam(w) for w in re.findall(r"[a-z0-9]+", kop) if w not in _STOP and (len(w) > 1 or w.isdigit())}
 
@@ -615,8 +634,57 @@ def _ramp(kop: str, plekken: list[str], landnamen: list[str] = ()) -> tuple[set[
     return soorten | paren, plek
 
 
+# Ronde 3: welke kop van een bundel wordt getoond? De ernstigste, niet per se de nieuwste.
+_AANTAL_WOORD = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+                 "ten": 10, "dozens": 24, "scores": 40, "hundreds": 200, "thousands": 2000}
+_SLACHTOFFER = r"(?:killed|dead|deaths|died|injured|wounded|hurt|missing|stolen|displaced|evacuated|kidnapped|abducted)"
+_GETAL_RE = r"(\d[\d,.]*|" + "|".join(_AANTAL_WOORD) + r")"
+_AANTAL_SLACHTOFFERS = re.compile(
+    rf"\b{_GETAL_RE}\b(?:\s+[\w'-]+){{0,3}}?\s+{_SLACHTOFFER}\b"
+    rf"|\b(?:kills?|killing|toll\b.{{0,40}}?\b(?:rises to|climbs to|jumps to|reaches|hits|at|of))\s+"
+    rf"(?:at least |more than |over |nearly )?{_GETAL_RE}\b", re.IGNORECASE)
+_ERNST_ZWAAR = re.compile(rf"\b({_SLACHTOFFER}|death toll|explosions?|evacuat\w*|clos(es|ed|ure)|bombing|"
+                          r"shot dead|massacre)\b", re.IGNORECASE)
+
+
+def _getal(t: str) -> int:
+    t = t.lower()
+    if t in _AANTAL_WOORD:
+        return _AANTAL_WOORD[t]
+    try:
+        return int(float(t.replace(",", "").rstrip(".")))
+    except ValueError:
+        return 0
+
+
+def zwaarte(kop: str) -> tuple[int, int]:
+    """(niveau, aantal) van een kop: 3 = slachtoffers, gestolen, explosie, evacuatie of sluiting; 2 = een ander
+    hard kernwoord; 1 = een overig hard woord; 0 = geen. Aantal: het hoogste getal bij een slachtofferwoord
+    ('17 killed', 'death toll rises to 10', '125,000 files stolen'). Alleen om te kiezen welke letterlijke kop
+    vooraan staat; er wordt niets beoordeeld of samengevat."""
+    from .trefwoorden import HARD_EXTRA, HARD_KERN
+
+    aantal = max((_getal(next(g for g in m.groups() if g)) for m in _AANTAL_SLACHTOFFERS.finditer(kop)), default=0)
+    if _ERNST_ZWAAR.search(kop) or aantal:
+        niveau = 3
+    elif HARD_KERN.search(kop):
+        niveau = 2
+    elif HARD_EXTRA.search(kop):
+        niveau = 1
+    else:
+        niveau = 0
+    return niveau, aantal
+
+
+def kies_hoofd(berichten: list[Signaal]) -> Signaal:
+    """De getoonde kop van een bundel: nooit een staatsgebonden bron als er een andere bij zit; dan de
+    ernstigste (zwaarte); bij gelijke zwaarte de nieuwste."""
+    vrij = [s for s in berichten if "(staatsgebonden)" not in s.ernst]
+    return max(vrij or berichten, key=lambda s: (zwaarte(s.kop), s.datum))
+
+
 def bundel(berichten: list[Signaal]) -> list[Signaal]:
-    """Koppen over hetzelfde voorval samenvoegen (nieuwste vooraan, de rest in .ook).
+    """Koppen over hetzelfde voorval samenvoegen (de ernstigste vooraan, zie kies_hoofd; de rest in .ook).
 
     Twee koppen gaan over hetzelfde als ze binnen ZELFDE_UREN vallen en een groot deel van hun woorden delen.
     Woorden die in bijna alle koppen van dit land staan (de landnaam, 'attack', 'war') tellen weinig mee;
@@ -673,8 +741,8 @@ def bundel(berichten: list[Signaal]) -> list[Signaal]:
     groepen = _voeg_samen_op_woorden(groepen, berichten, kern)
     uit = []
     for g in groepen:
-        hoofd = berichten[g[0]]
-        hoofd.ook = [(berichten[i].ernst, berichten[i].url, berichten[i].kop) for i in g[1:]]
+        hoofd = kies_hoofd([berichten[i] for i in g])
+        hoofd.ook = [(berichten[i].ernst, berichten[i].url, berichten[i].kop) for i in g if berichten[i] is not hoofd]
         uit.append(hoofd)
     return uit
 
