@@ -142,11 +142,12 @@ P4_WEG = [
     "Nvidia contradiction, Epstein vote, gun rights and Hezbollah protests",
     "Dubai retains world's busiest international airport title in 2026 despite regional war",
     "For the Sake of Delta's Eyes (3): The Egyptian surgeons and the dead Britain never named",
-    "Military releases footage of drone strike on Russian Uragan in Donetsk region",
     "California officials vote to strip John Wayne's name from airport",
 ]
 P4_BLIJFT = [
-    # 'Tinder, drones … defence industry' bleef in ronde 3 staan; in ronde 4 weg (zie test_nieuws_ronde4.py).
+    # Besluit eigenaar 03-12-2026: drones bij een aanval of in militaire/veiligheidscontext blijven staan.
+    "Tinder, drones and threats put Norway's defence industry on alert",
+    "Military releases footage of drone strike on Russian Uragan in Donetsk region",
     "Two explosions rock Mexico's Zacatecas state amid cartel turf war",
     "Russia strikes Kyiv, Kharkiv, Odesa overnight",
     "Floods, landslides, power cuts hit Nepal",

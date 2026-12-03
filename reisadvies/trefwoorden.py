@@ -212,6 +212,8 @@ NIET_RELEVANT_ZINNEN: dict[str, str] = {
     r"\b(ambassador|ambassadors|envoy|envoys)\b.{0,40}\b(responds|respond|reacts|says|said|condemns)\b":
         "reactie van een diplomaat ('ambassador … responds')",
     r"\bOSCE meets\b": "vergadering ('OSCE meets')",
+    r"\b(military|army|forces|ministry|navy|defen[cs]e)\b.{0,20}\breleases? (footage|video)\b":
+        "beelden van het leger ('military releases footage')",
     r"\b(documented|captured|seen) in (AP |AFP |Reuters )?photos\b": "fotoserie ('documented in AP photos')",
     r"\bregional ECO group\b": "economisch overleg ('regional ECO group')",
 }
@@ -230,11 +232,8 @@ ALTIJD_WEG: dict[str, str] = {
     # Ronde 3: ook met 'drone' of 'strike' erin geen veiligheidsnieuws.
     r"\bwhere to watch\b": "uitgaanstip ('where to watch')",
     r"\bdrone shows?\b": "lichtshow met drones",
-    r"\b(military|army|forces|ministry|navy|defen[cs]e)\b.{0,20}\breleases? (footage|video)\b":
-        "beelden van het leger ('military releases footage')",
-    # Ronde 4: bedrijfsnieuws over defensie, ook met 'drones' erin; alleen een aanval of doden houdt hem.
-    r"^(?!.*\b(attack|attacks|attacked|killed|kills|dead|explosions?|blast)\b).*\bdefen[cs]e (industry|firms?|companies)\b":
-        "bedrijfsnieuws over defensie ('defence industry')",
+    # Besluit eigenaar 03-12-2026: drones bij een aanval of in een militaire of veiligheidscontext blijven staan,
+    # dus 'military releases footage' en 'defence industry' gaan niet vóór een hard woord (zie hieronder).
 }
 _ALTIJD = [(re.compile(p, re.IGNORECASE), uitleg) for p, uitleg in ALTIJD_WEG.items()]
 

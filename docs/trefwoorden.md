@@ -40,8 +40,6 @@ Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die pas
    - `\blaunch(es|ed)?\b.{0,50}\bprogra(m|mme)\b`: nieuw programma ('launches … programme')
    - `\bwhere to watch\b`: uitgaanstip ('where to watch')
    - `\bdrone shows?\b`: lichtshow met drones
-   - `\b(military|army|forces|ministry|navy|defen[cs]e)\b.{0,20}\breleases? (footage|video)\b`: beelden van het leger ('military releases footage')
-   - `^(?!.*\b(attack|attacks|attacked|killed|kills|dead|explosions?|blast)\b).*\bdefen[cs]e (industry|firms?|companies)\b`: bedrijfsnieuws over defensie ('defence industry')
 
 3. **Harde kernwoorden** (zie onder) of een aantal doden ('at least 100 dead', 'kill 14'): de kop blijft.
 4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, olympic, olympics, world cup, fifa, round of 16, u-17, tournament, century, consolation, wicket, stokes
@@ -65,6 +63,7 @@ Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die pas
    - `\bname (is |was )?(stripped|removed|dropped)\b|\brenam(e|es|ed|ing)\b.{0,40}\bairports?\b`: naamswijziging
    - `\b(ambassador|ambassadors|envoy|envoys)\b.{0,40}\b(responds|respond|reacts|says|said|condemns)\b`: reactie van een diplomaat ('ambassador … responds')
    - `\bOSCE meets\b`: vergadering ('OSCE meets')
+   - `\b(military|army|forces|ministry|navy|defen[cs]e)\b.{0,20}\breleases? (footage|video)\b`: beelden van het leger ('military releases footage')
    - `\b(documented|captured|seen) in (AP |AFP |Reuters )?photos\b`: fotoserie ('documented in AP photos')
    - `\bregional ECO group\b`: economisch overleg ('regional ECO group')
    - Nieuwsbriefkop: 3 of meer korte, door komma's gescheiden onderwerpen, waarvan het eerste geen
