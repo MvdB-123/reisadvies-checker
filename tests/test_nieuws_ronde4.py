@@ -77,6 +77,7 @@ P2 = [
      ["SA"], "SA"),
     ("Syria's navy commander among four senior officers killed in Saudi military exercise, source says",
      ["SY", "SA"], [], "SA"),
+    ("Finland's ends probe of suspected Russian airspace violation", ["FI"], ["RU"], "FI"),
 ]
 
 

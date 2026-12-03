@@ -332,9 +332,10 @@ DIPLOMATIEK = {"embassy", "embassies", "ambassador", "ambassadors", "envoy", "en
                "diplomats", "nationals", "citizens"}
 # Ronde 4: groepen zijn geen plaats ('killed in Houthi attack in Saudi Arabia' gebeurt in Saoedi-Arabië).
 ACTOREN = {"houthi", "houthis", "hezbollah", "hamas", "taliban"}
-# Een bijvoeglijke naam vóór deze woorden is wel een plek: 'in Saudi military exercise', 'Russian airspace'.
+# Een bijvoeglijke naam vóór deze woorden is wel een plek: 'in Saudi military exercise'.
+# Niet 'airspace': 'Russian airspace violation' is een schending dóór Rusland, elders.
 LEGERPLEK = {"military exercise", "military exercises", "military drills", "military base", "exercise",
-             "exercises", "drills", "airspace", "territory", "territorial", "waters", "soil"}
+             "exercises", "drills"}
 # Ronde 3: 'gunfire from Myanmar', 'Cambodia border fence': daar gebeurt het niet.
 NIET_HIER = {"from"}
 GRENS = {"border", "borders"}
