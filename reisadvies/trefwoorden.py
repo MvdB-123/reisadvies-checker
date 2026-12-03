@@ -207,6 +207,13 @@ NIET_RELEVANT_ZINNEN: dict[str, str] = {
     r"\bretains?\b.{0,40}\btitle\b": "record ('retains … title')",
     r"\(\d+\)|\bpart \d+\b|\bseries\b": "serie of feuilleton ('(3)', 'part 2')",
     r"\b(strip|strips|stripped|rename|renames|renamed|renaming)\b.{0,40}\bname\b": "naamswijziging",
+    # Ronde 4
+    r"\bname (is |was )?(stripped|removed|dropped)\b|\brenam(e|es|ed|ing)\b.{0,40}\bairports?\b": "naamswijziging",
+    r"\b(ambassador|ambassadors|envoy|envoys)\b.{0,40}\b(responds|respond|reacts|says|said|condemns)\b":
+        "reactie van een diplomaat ('ambassador … responds')",
+    r"\bOSCE meets\b": "vergadering ('OSCE meets')",
+    r"\b(documented|captured|seen) in (AP |AFP |Reuters )?photos\b": "fotoserie ('documented in AP photos')",
+    r"\bregional ECO group\b": "economisch overleg ('regional ECO group')",
 }
 # Staking in de zorg, het onderwijs e.d.: weg, behalve als het over vervoer gaat.
 STAKING = re.compile(
@@ -225,6 +232,9 @@ ALTIJD_WEG: dict[str, str] = {
     r"\bdrone shows?\b": "lichtshow met drones",
     r"\b(military|army|forces|ministry|navy|defen[cs]e)\b.{0,20}\breleases? (footage|video)\b":
         "beelden van het leger ('military releases footage')",
+    # Ronde 4: bedrijfsnieuws over defensie, ook met 'drones' erin; alleen een aanval of doden houdt hem.
+    r"^(?!.*\b(attack|attacks|attacked|killed|kills|dead|explosions?|blast)\b).*\bdefen[cs]e (industry|firms?|companies)\b":
+        "bedrijfsnieuws over defensie ('defence industry')",
 }
 _ALTIJD = [(re.compile(p, re.IGNORECASE), uitleg) for p, uitleg in ALTIJD_WEG.items()]
 

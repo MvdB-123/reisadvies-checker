@@ -146,8 +146,7 @@ P4_WEG = [
     "California officials vote to strip John Wayne's name from airport",
 ]
 P4_BLIJFT = [
-    # 'drones' is een hard woord: blijft staan, ook met 'defence industry' erin.
-    "Tinder, drones and threats put Norway's defence industry on alert",
+    # 'Tinder, drones … defence industry' bleef in ronde 3 staan; in ronde 4 weg (zie test_nieuws_ronde4.py).
     "Two explosions rock Mexico's Zacatecas state amid cartel turf war",
     "Russia strikes Kyiv, Kharkiv, Odesa overnight",
     "Floods, landslides, power cuts hit Nepal",
