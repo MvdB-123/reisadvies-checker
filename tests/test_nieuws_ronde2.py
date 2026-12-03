@@ -56,13 +56,13 @@ def test_bericht_verhuist_naar_gebeurtenisland_met_zie():
     md = _melding({"DE": [sig("DE", kop, url="https://bbc/25")]})
     ua_blok = md.split(f"({melding.SITE}landen/UA.html)**")[1].split("\n- **")[0]
     assert f"[{kop}](https://bbc/25)" in ua_blok
-    assert f"zie [Oekraïne]({melding.SITE}landen/UA.html): {kop}" in md
+    assert f"{kop} -> Zie [Oekraïne]({melding.SITE}landen/UA.html)" in md
 
 
 def test_congo_detained_naar_cd():
     kop = "France seeks answers over 15 French nationals detained in Congo"
     md = _melding({"FR": [sig("FR", kop, url="https://ap/fr")]})
-    assert f"zie [Congo-Kinshasa]({melding.SITE}landen/CD.html): {kop}" in md
+    assert f"{kop} -> Zie [Congo-Kinshasa]({melding.SITE}landen/CD.html)" in md
     assert "landen/CG.html" not in md
 
 
@@ -131,7 +131,7 @@ def test_vae_soedan_een_keer_volledig_zie_bij_soedan():
     md = _melding({"AE": ae, "SD": sd})
     assert md.count("[United Arab Emirates quits US-led Sudan peace group") == 1
     # Eén "zie"-regel, met de kop die bij de VAE getoond wordt; de Al Jazeera-kop staat daar onder "Ook bij".
-    assert md.count(f"zie [Verenigde Arabische Emiraten]({melding.SITE}landen/AE.html): ") == 1
+    assert md.count(f"-> Zie [Verenigde Arabische Emiraten]({melding.SITE}landen/AE.html)") == 1
     assert "[Al Jazeera](https://SD/" in md
 
 
@@ -140,7 +140,7 @@ def test_migrantenboot_mauritanie_en_senegal():
     sn = [sig("SN", "At least 100 dead as migrant boat attempts crossing to Europe from Senegal", uren=6,
               bron="France 24")]
     md = _melding({"MR": mr, "SN": sn})
-    assert f"zie [Mauritanië]({melding.SITE}landen/MR.html): Eye on Africa - Over 100 feared dead" in md
+    assert f"At least 100 dead as migrant boat attempts crossing to Europe from Senegal -> Zie [Mauritanië]({melding.SITE}landen/MR.html)" in md
 
 
 def test_ander_land_zelfde_onderwerp_niet_samen():
@@ -148,7 +148,7 @@ def test_ander_land_zelfde_onderwerp_niet_samen():
         "MR": [sig("MR", "Eye on Africa - Over 100 feared dead on migrant boat off Mauritania")],
         "GR": [sig("GR", "Sudanese child arrested for steering migrant boat from Libya to Crete", uren=2)],
     })
-    assert "zie [Mauritanië]" not in md
+    assert "-> Zie [Mauritanië]" not in md
 
 
 def test_storm_elders_niet_samen_met_gaza():
@@ -160,7 +160,7 @@ def test_storm_elders_niet_samen_met_gaza():
                   ("Reuters", "https://r/mx", "Storm leaves 20,000 without power in Tijuana")])
     ps = sig("PS", "Gaza winter storm floods 20,000 tents, raises fears of meningitis outbreak", uren=3)
     md = _melding({"MX": [mx], "PS": [ps]})
-    assert "zie [Mexico]" not in md
+    assert "-> Zie [Mexico]" not in md
 
 
 def test_st_lucia_in_zuid_afrika():

@@ -165,14 +165,16 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
                 uit.append(f"    - {wanneer(s)} · "
                            f"{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO'}[s.bron] }"
                            f"{' · ' + s.ernst if s.ernst else ''}: [{s.kop}]({s.url})" + nl(s))
-        volledig, verwijzing = [], []
+        volledig, verwijzing = [], {}
         for s in sig["nieuws"]:
             if (iso, s.url) in zie:
-                # Eén "zie"-regel per voorval, met de kop die bij het andere land getoond wordt.
+                # Eén verwijzing per voorval (de nieuwste eigen kop): tijd, medium en kop van dit land, met
+                # "-> Zie <land>" naar waar het voorval volledig staat (verzoek eigenaar 03-12-2026).
                 ander, kop = zie[(iso, s.url)]
-                regel = f"    - zie [{naam(ander, 'nl')}]({SITE}landen/{ander}.html): {kop}"
-                if all(r != regel for _, r in verwijzing):
-                    verwijzing.append((s.datum, regel))
+                regel = (f"    - {wanneer(s)} · {s.ernst}: {s.kop} -> Zie "
+                         f"[{naam(ander, 'nl')}]({SITE}landen/{ander}.html)")
+                if (ander, kop) not in verwijzing or s.datum > verwijzing[(ander, kop)][0]:
+                    verwijzing[(ander, kop)] = (s.datum, regel)
             elif nieuw(s):
                 if (iso, s.url) in extra_ook:
                     s = replace(s, ook=[*s.ook, *extra_ook[(iso, s.url)]])
@@ -180,7 +182,7 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
         # De eigen berichten zijn al maximaal 5 voorvallen (signalen.MAX_NIEUWS). Berichten die hierheen verplaatst
         # zijn (gebeurtenisland), komen erbij: anders zou een verplaatst bericht nergens meer volledig staan.
         volledig += [(s.datum, nieuws_regel(s)) for s in verhuisd.get(iso, [])]
-        uit += [r for _, r in sorted(volledig + verwijzing, key=lambda x: x[0], reverse=True)]
+        uit += [r for _, r in sorted(volledig + list(verwijzing.values()), key=lambda x: x[0], reverse=True)]
         if not uit:
             return []
         return [f"- **[{naam(iso, 'nl')}]({SITE}landen/{iso}.html)**", *uit]
@@ -221,9 +223,12 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
     return titel, "\n".join(regels), aantal
 
 
+ZIE = " -> Zie ["
+
+
 def _telt(regel: str) -> bool:
-    """Telt deze regel mee als bericht? 'zie <land>'-regels niet."""
-    return regel.startswith("    - ") and not regel.startswith("    - zie ")
+    """Telt deze regel mee als bericht? Verwijzingen ('-> Zie <land>') niet."""
+    return regel.startswith("    - ") and ZIE not in regel
 
 
 # Ronde 3: soorten ramp (signalen.RAMP_SOORTEN) die fysiek meerdere landen raken.
