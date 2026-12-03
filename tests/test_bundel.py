@@ -64,3 +64,14 @@ def test_zelfde_ramp_zelfde_plek_samen():
     storm = uit[0]
     assert len(storm.ook) == 3
     assert {s.kop.split()[0] for s in uit} == {"Storm", "California", "Magnitude", "Winter"}
+
+
+def test_mail_te_lang_controle_blijft():
+    from reisadvies.melding import MAX_TEKENS, voor_mail
+
+    md = ("intro\n## Prio-landen\n" + "".join(f"    - kop {i} {'x' * 200}\n" for i in range(600))
+          + "\n## Controle van de tool\n- Australië: bij 70 landen niet opgehaald.\n")
+    uit = voor_mail(md)
+    assert len(uit) <= MAX_TEKENS
+    assert uit.endswith("## Controle van de tool\n- Australië: bij 70 landen niet opgehaald.\n")
+    assert "de rest staat op" in uit
