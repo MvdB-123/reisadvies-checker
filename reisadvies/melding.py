@@ -250,15 +250,25 @@ def _met_filtergegevens(html: str) -> str:
 
 
 def voor_mail(md: str) -> str:
-    """Versie voor de GitHub-issue (max. ~65.000 tekens). Te lang? Dan wijzen de (lange) Google-links naar de
-    pagina 'Signalen van vandaag', waar de directe link staat; alle koppen en vertalingen blijven staan."""
-    if len(md) <= MAX_TEKENS:
-        return md
+    """Versie voor de GitHub-issue (max. ~65.000 tekens). Te lang? Stap voor stap korter, en het blok
+    'Controle van de tool' blijft altijd staan:
+    1. de (lange) Google-links wijzen naar de pagina 'Signalen van vandaag', waar de directe link staat;
+    2. 'Ook bij' zonder links (alleen de namen van de media);
+    3. pas dan de laatste landen weglaten, met verwijzing naar de pagina."""
     import re
 
+    if len(md) <= MAX_TEKENS:
+        return md
     md = re.sub(r"\(https://news\.google\.com/[^)\s]+\)", f"({SITE}melding.html)", md)
-    if len(md) > MAX_TEKENS:  # uiterste noodgreep: dan alsnog inkorten, met verwijzing
-        md = md[:MAX_TEKENS].rsplit("\n", 1)[0] + f"\n\n_… de rest staat op {SITE}melding.html_"
+    if len(md) > MAX_TEKENS:
+        md = re.sub(r"<br>Ook bij: [^\n]*", lambda m: re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", m.group(0)), md)
+    if len(md) > MAX_TEKENS:  # uiterste noodgreep: landen weglaten, de controle onderaan blijft staan
+        kop = "\n## Controle van de tool"
+        romp, staart = (md.split(kop, 1) + [""])[:2] if kop in md else (md, None)
+        staart = kop + staart if staart is not None else ""
+        noot = f"\n\n_… de rest staat op {SITE}melding.html_\n"
+        romp = romp[: MAX_TEKENS - len(staart) - len(noot)].rsplit("\n", 1)[0]
+        md = romp + noot + staart
     return md
 
 
