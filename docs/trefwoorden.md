@@ -190,7 +190,7 @@ kop. Een naam telt niet: vlak vóór embassy, ambassador, envoy of nationals ('G
 'ambassador to' of 'envoy to'; na 'from' ('gunfire from Myanmar'); vlak vóór 'border' ('Cambodia border
 fence'), behalve 'border city/town/region' ('Mexico border city'). 'US' en 'UK' in hoofdletters zijn de
 landen. Een groep (Houthi, Hezbollah, Hamas, Taliban) en een bezitsvorm ('Syria's') wegen als een
-bijvoeglijke vorm (1); een bijvoeglijke vorm vóór 'military exercise', 'airspace', 'territory' e.d. weegt 3
+bijvoeglijke vorm (1); een bijvoeglijke vorm vóór 'military exercise', 'exercise' of 'drills' weegt 3
 ('in Saudi military exercise').
 
 | Land | Steden en gebieden |
