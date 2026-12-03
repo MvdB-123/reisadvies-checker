@@ -45,3 +45,22 @@ def test_filtergegevens_op_landblok():
     uit = _met_filtergegevens(html)
     assert 'data-regio="zuidoost-azie"' in uit and "thailand" in uit
     assert uit.count("data-regio") == 1
+
+
+def test_zelfde_ramp_zelfde_plek_samen():
+    def us(kop, bron, uur):
+        return Signaal("nieuws", "US", T - timedelta(hours=uur), kop, f"https://x/{bron}/{uur}", bron)
+
+    koppen = [
+        us("Storm brought mud, water rescues and a closed border crossing in Southern California and Mexico", "AP", 0),
+        us("A Month of Rain in 24 Hours: How a Major Storm Swamped Southern California", "NYT", 3),
+        us("California officials vote to strip John Wayne's name from airport", "BBC", 5),
+        us("'Gnarly' storm causes flash flooding and prompts rescues across southern California", "BBC", 8),
+        us("What to Know About the Storm That Pummeled Southern California", "NYT", 30),
+        us("Magnitude 5.0 earthquake, multiple aftershocks rattle California", "France 24", 40),
+        us("Winter storm brings heavy snow to Minnesota", "AP", 10),
+    ]
+    uit = bundel(koppen)
+    storm = uit[0]
+    assert len(storm.ook) == 3
+    assert {s.kop.split()[0] for s in uit} == {"Storm", "California", "Magnitude", "Winter"}
