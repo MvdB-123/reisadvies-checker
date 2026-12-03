@@ -41,6 +41,35 @@ en niet alles is relevant voor reizigers; dat staat erbij. Google News is geen o
 veranderen. Persbureaus geciteerd door andere media en de lokale bronnen uit de lijst van de eigenaar
 volgen later.
 
+## 03-12-2026: minder ruis, minder dubbel
+
+Aanleiding: de melding van 03-12-2026 had 182 regels, waarvan 154 uniek en ongeveer 1/3 ruis. Uitgangspunt
+blijft: liever een minder relevant bericht dan belangrijk nieuws missen. Alleen uitlegbare regels, geen AI,
+geen extra kosten; koppen blijven letterlijk.
+
+- **Ruis**: meer uitgesloten woorden (sport, economie, vonnissen en uitleveringen, achtergrond) en
+  zinsdelen ('strike … deal', 'Georgia Tech'), en terugblikken (een eerder jaartal, 'anniversary',
+  'years ago'). Een kop met een **hard veiligheidswoord** (missile, coup, earthquake, ebola, embassy,
+  toeristen, 'at least 100 dead' …) blijft altijd staan, behalve bij een terugblik op een eerder jaar.
+  Alle lijsten: [trefwoorden.md](trefwoorden.md).
+- **Logboek**: elke weggefilterde kop staat met de reden in `uitgefilterd.json` op de site (per ronde
+  overschreven), voor steekproeven. Niet in het overzicht.
+- **Landnamen met een andere betekenis**: 'Congo' zonder toevoeging telt alleen voor DR Congo; 'Anglo
+  American', 'Georgia Tech', 'South Sudan', 'Niger Delta' en 'Indian Ocean' tellen niet voor VS, Georgië,
+  Soedan, Niger en India.
+- **Samenvoegen over media heen**: naast rampen nu ook grenssluitingen (border + close/shut/seal) en
+  scheepsrampen (boat/ship/vessel/tanker + capsize/sink) in hetzelfde land binnen 72 uur.
+- **Hetzelfde bericht bij meerdere landen** (zelfde URL, ook in "Ook bij"): in de dagelijkse melding één
+  keer volledig, bij het gebeurtenisland; bij de andere landen één korte regel "zie <land>: <kop>" die niet
+  meetelt. Gebeurtenisland: een naam met in/near/off/at/across/outside ervoor weegt het zwaarst, dan een
+  gewone land- of plaatsnaam, dan een bijvoeglijk naamwoord (Russian); bij gelijkspel het land dat het eerst
+  in de kop staat. Op de landpagina's staat het bericht gewoon bij elk land.
+- **Trefwoorden erbij**: consulair (consulate, foreigners, stranded), infrastructuur (blackout, internet
+  shutdown, gps jamming), transport (flights grounded, ferry), looting, fuel shortage, meer ziekten
+  (polio, meningitis …) en weer (blizzard, avalanche, monsoon …).
+
+De regels zijn getest op de koppen van één dag. Ze worden na een paar dagen bijgesteld.
+
 ## Zelfde bericht bij meerdere media (02-12-2026)
 
 Schrijven meerdere media over hetzelfde voorval (bv. de aanval op het busstation in Charkiv bij AP,

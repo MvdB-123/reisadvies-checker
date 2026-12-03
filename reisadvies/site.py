@@ -206,7 +206,13 @@ def bouw(
         f"Signalen: {sum(bool(x['items']) for x in sig)} landen met meldingen; nieuws: "
         f"{sum(bool(x['nieuws']) for x in sig)} landen met koppen, {sum(bool(x['nieuws_fout']) for x in sig)} niet opgehaald"
     )
-    from .signalen import FEED_TELLING
+    from .signalen import FEED_TELLING, UITGEFILTERD
+
+    # Weggefilterde koppen met reden (03-12-2026): voor steekproeven door de eigenaar, niet in het overzicht.
+    weg = list({(u["land"], u["kop"]): u for u in UITGEFILTERD}.values())
+    weg.sort(key=lambda u: (u["land"], u["datum"]))
+    (uit / "uitgefilterd.json").write_text(json.dumps(weg, ensure_ascii=False, indent=1), encoding="utf-8")
+    log(f"Nieuws: {len(weg)} koppen weggefilterd (met reden in uitgefilterd.json)")
 
     berichten = [n for x in sig for n in x["nieuws"]]
     log(
