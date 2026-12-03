@@ -62,19 +62,19 @@ CATEGORIEEN: dict[str, list[str]] = {
     ],
 }
 
-# Koppen met deze woorden tellen niet mee: dieren, sport, showbizz, opinie en overlijdensberichten.
+# Koppen met deze woorden tellen niet mee: dieren, showbizz, opinie en overlijdensberichten (sport: STERK_WEG).
 NIET_RELEVANT_WOORDEN = [
     "bear", "bears", "cub", "cubs", "dog", "dogs", "cat", "cats", "animal", "animals", "wildlife", "zoo",
-    "park director", "football", "soccer", "cricket", "rugby", "basketball", "tennis", "golf", "f1",
-    "formula 1", "grand prix", "match", "league", "fans", "goal", "olympic", "olympics", "actor", "actress",
+    "park director", "fans", "goal", "actor", "actress",
     "singer", "celebrity", "film", "movie", "music", "concert", "album", "award", "oscar", "dies at",
     "died aged", "obituary", "recipe", "fashion", "opinion", "editorial", "coach", "podcast", "recap",
     "years of", "stock", "stocks", "shares", "earnings", "profit", "road deaths",
     # 03-12-2026 (opdracht eigenaar): sport, economie, rechtszaken en achtergrond
-    "world cup", "fifa", "round of 16", "u-17", "tournament", "century", "consolation",
     "nickel", "stake", "markets", "levy", "pact", "carbon", "tailings", "crypto",
     "sentenced", "jailed", "extradited", "extradites", "extradition", "scandal", "fugitives",
     "mourn", "decades", "who is", "songs of", "toxic waste",
+    # ronde 2: cultuur (niet 'heritage' los: 'strike hits UNESCO heritage site' moet kunnen blijven)
+    "art", "unesco recognition", "heritage list", "heritage status",
 ]
 
 
@@ -185,54 +185,106 @@ def extra_namen(iso: str) -> list[str]:
     return [n.strip().lower() for n in ALIASSEN.get(iso, "").split(",") if n.strip()]
 
 
-# --- Uitsluitingen op zinsdelen en terugblikken (03-12-2026) -------------------------------------------------
+# --- Uitsluitingen en harde woorden, in lagen (03-12-2026, aangevuld in ronde 2) -----------------------------
+# Volgorde (de eerste die past, beslist):
+#   1. ALTIJD_WEG: terugblik op een eerder jaar en een paar zinsdelen die nooit actueel veiligheidsnieuws zijn.
+#   2. HARD_KERN (lijst van de eigenaar, en 'killed/dead' met een aantal): de kop blijft staan.
+#   3. STERK_WEG (sport, 'one of the country's worst'): weg, ook met een woord uit HARD_EXTRA.
+#   4. HARD_EXTRA (alle ramp- en ziektewoorden, toeristen en buitenlanders): de kop blijft staan.
+#   5. Gewone uitsluitingen (NIET_RELEVANT_WOORDEN en NIET_RELEVANT_ZINNEN): weg.
 NIET_RELEVANT_ZINNEN: dict[str, str] = {
     r"\bstrike[sd]?\b.{0,40}\b(deal|pact|agreement)\b": "zakelijke deal ('strike … deal')",
     r"\bgeorgia (tech|state)\b": "Amerikaanse sport/universiteit ('Georgia Tech/State')",
+    r"\b(envoy|envoys|ambassador|ambassadors)\b.{0,40}\b(discuss|discusses|discussed|meet|meets|met)\b":
+        "gesprek van een diplomaat ('envoy … discusses')",
+    r"\btrade war\b": "handelsoorlog",
+    r"\bloses \d[\d,.]* (troops|soldiers|personnel)\b": "dagelijkse verliescijfers ('loses 2,367 troops')",
 }
+# Staking in de zorg, het onderwijs e.d.: weg, behalve als het over vervoer gaat.
+STAKING = re.compile(
+    r"\b(staff|nurses|doctors|workers|teachers|employees|unions?|junior doctors)\b.{0,40}\bstrike\b", re.I)
+VERVOER = re.compile(r"\b(airports?|rail|railways?|trains?|flights?|ferry|ferries|airlines?|metro|bus|buses)\b", re.I)
 _ZINNEN = [(re.compile(p, re.IGNORECASE), uitleg) for p, uitleg in NIET_RELEVANT_ZINNEN.items()]
 TERUGBLIK = re.compile(r"\b(anniversary|years after|years on|years since|years ago)\b", re.IGNORECASE)
 _JAARTAL_OUD = re.compile(r"(?<!since )(?<!than )\b(19[5-9]\d|20\d\d)\b", re.IGNORECASE)
 
-# Harde veiligheidswoorden: een kop met zo'n woord blijft staan, ook als er een uitgesloten woord in staat.
-# Naast de lijst van de eigenaar ook alle woorden uit 'Rampen en weer' en 'Gezondheid', en toeristen en
-# buitenlanders (consulair): liever een bericht te veel dan belangrijk nieuws missen.
-HARDE_WOORDEN = [
+ALTIJD_WEG: dict[str, str] = {
+    r"\bmoderni[sz](e|es|ed|ing)\b": "modernisering",
+    r"\brunway upgrade\b": "verbouwing van een start- of landingsbaan",
+    r"\blaunch(es|ed)?\b.{0,50}\bprogra(m|mme)\b": "nieuw programma ('launches … programme')",
+}
+_ALTIJD = [(re.compile(p, re.IGNORECASE), uitleg) for p, uitleg in ALTIJD_WEG.items()]
+
+STERK_WEG_WOORDEN = [
+    # sport (ook als er 'storm' of 'drought' in staat: 'Fiji Rugby halts training due to El Niño drought')
+    "football", "soccer", "cricket", "rugby", "basketball", "tennis", "golf", "f1", "formula 1", "grand prix",
+    "match", "league", "olympic", "olympics", "world cup", "fifa", "round of 16", "u-17", "tournament",
+    "century", "consolation", "wicket", "stokes",
+    # Bewust níet: 'training' (training camp), 'captain' (scheepskapitein), 'ashes' (reduced to ashes).
+]
+STERK_WEG = _patroon(STERK_WEG_WOORDEN)
+TERUGBLIK_STERK = re.compile(r"\bone of the (country|nation|region|state|island)\W?s? worst\b", re.IGNORECASE)
+PARLEMENT = re.compile(r"\b(mps|parliament|parliamentary|lawmakers)\b", re.IGNORECASE)
+# Parlementsnieuws blijft staan als het over onrust gaat ('lawmakers camp inside …, nationwide protests planned').
+
+# Harde veiligheidswoorden. HARD_KERN: de lijst van de eigenaar. HARD_EXTRA: alle woorden uit 'Rampen en weer'
+# en 'Gezondheid', scheepsrampen, en toeristen en buitenlanders (consulair).
+HARD_KERN_WOORDEN = [
     "missile", "missiles", "drone", "drones", "explosion", "explosions", "bomb", "bombs", "bombing", "gunmen",
     "gunman", "coup", "curfew", "state of emergency", "riot", "riots", "unrest", "kidnapping", "kidnapped",
-    "airspace", "sabotage", "embassy", "border closed", "closes border", "closes its border", "closes the border",
-    "consulate", "tourist", "tourists", "foreigner", "foreigners", "foreign nationals", "dutch",
-    *CATEGORIEEN["Rampen en weer"], *CATEGORIEEN["Gezondheid"],
+    "earthquake", "tsunami", "eruption", "hurricane", "cyclone", "flash flood", "landslide", "evacuation",
+    "ebola", "cholera", "outbreak", "airspace", "sabotage", "embassy", "border closed", "closes border",
+    "closes its border", "closes the border",
 ]
+HARD_EXTRA_WOORDEN = [
+    *CATEGORIEEN["Rampen en weer"], *CATEGORIEEN["Gezondheid"],
+    "capsize", "capsizes", "capsized", "shipwreck", "sank", "sinks",
+    "consulate", "tourist", "tourists", "foreigner", "foreigners", "foreign nationals", "dutch",
+]
+HARDE_WOORDEN = list(dict.fromkeys([*HARD_KERN_WOORDEN, *HARD_EXTRA_WOORDEN]))  # voor de documentatie
 _AANTAL = r"(?:\d[\d,.]*|dozens|scores|hundreds|thousands|two|three|four|five|six|seven|eight|nine|ten)"
 _DODEN = re.compile(
-    rf"\b{_AANTAL}\b(?:\s+\w+){{0,3}}\s+(?:killed|dead|die|died|deaths)\b"
+    rf"\b{_AANTAL}\b(?:\s+\w+){{0,3}}\s+(?:killed|dead)\b"
     rf"|\b(?:kill|kills|killing|killed|death toll\s+\w+)\s+(?:at\s+least\s+|more\s+than\s+|over\s+)?{_AANTAL}\b",
     re.IGNORECASE,
 )
+HARD_KERN = _patroon(HARD_KERN_WOORDEN)
+HARD_EXTRA = _patroon(HARD_EXTRA_WOORDEN)
 
 
-HARD = _patroon(HARDE_WOORDEN)
+ONRUST = _patroon(CATEGORIEEN["Onrust en politiek"])
 
 
 def is_hard(kop: str) -> bool:
-    return bool(HARD.search(kop) or _DODEN.search(kop))
+    return bool(HARD_KERN.search(kop) or _DODEN.search(kop) or HARD_EXTRA.search(kop))
 
 
 def reden_uitgesloten(kop: str, jaar: int) -> str:
-    """Waarom een kop niet meetelt ('' = hij telt mee). Een hard veiligheidswoord gaat voor, behalve bij een
-    terugblik op een eerder jaar ('the 2024 Vanuatu earthquake'): dat is geen actueel nieuws. 'since 2014' en
-    'than 2014' (een vergelijking) tellen niet als terugblik."""
+    """Waarom een kop niet meetelt ('' = hij telt mee). Zie de lagen hierboven. 'since 2014' en 'than 2014'
+    (een vergelijking) tellen niet als terugblik."""
     oud = [m.group(1) for m in _JAARTAL_OUD.finditer(kop) if int(m.group(1)) < jaar]
     if oud:
         return f"terugblik ({oud[0]})"
-    if is_hard(kop):
+    for p, uitleg in _ALTIJD:
+        if m := p.search(kop):
+            return f"uitgesloten zinsdeel '{m.group(0)}' ({uitleg})"
+    if HARD_KERN.search(kop) or _DODEN.search(kop):
+        return ""
+    if m := STERK_WEG.search(kop):
+        return f"uitgesloten woord '{m.group(0).lower()}' (sport)"
+    if m := TERUGBLIK_STERK.search(kop):
+        return f"terugblik ('{m.group(0)}')"
+    if HARD_EXTRA.search(kop):
         return ""
     if m := NIET_RELEVANT.search(kop):
         return f"uitgesloten woord '{m.group(0).lower()}'"
     for p, uitleg in _ZINNEN:
         if m := p.search(kop):
             return f"uitgesloten zinsdeel '{m.group(0)}' ({uitleg})"
+    if (m := STAKING.search(kop)) and not VERVOER.search(kop):
+        return f"staking buiten het vervoer ('{m.group(0)}')"
+    if (m := PARLEMENT.search(kop)) and not ONRUST.search(kop):
+        return f"parlementsnieuws ('{m.group(0)}')"
     if m := TERUGBLIK.search(kop):
         return f"terugblik ('{m.group(0).lower()}')"
     return ""
@@ -252,6 +304,7 @@ NIET_VOOR_LAND: dict[str, str] = {
     "NE": r"\bniger (delta|state)\b",
     "IN": r"\bindian ocean\b",
     "CG": r"\bdemocratic republic of (the )?congo\b",
+    "MX": r"\bnew mexico\b",
 }
 _NIET_VOOR_LAND = {iso: re.compile(p) for iso, p in NIET_VOOR_LAND.items()}
 
@@ -271,3 +324,35 @@ Cambodian Burmese Maldivian Nepalese Nepali Philippine Filipino Pakistani Thai V
 Taiwanese Ukrainian Russian Belarusian Georgian Armenian Azerbaijani Greek Spanish French Italian German
 British Mexican American Cuban Dominican Haitian Jamaican Venezuelan Colombian Ecuadorian Peruvian Brazilian
 Surinamese Aruban""".split()} | {"south sudanese", "south african", "sri lankan", "south korean", "north korean"}
+
+
+# --- Plaatsen voor het gebeurtenisland (ronde 2) -------------------------------------------------------------
+# Alleen om te bepalen bij welk land een bericht hoort dat meerdere landen noemt; níet voor het zoeken en
+# selecteren van nieuws (dan zouden bv. alle Amerikaanse staten veel extra koppen opleveren). Steden en
+# streken die al in ALIASSEN staan (Kyiv, Gaza, Beirut, Tehran, Riyadh, Tokyo, Kabul, Khartoum), tellen ook.
+GEBEURTENIS_PLAATSEN: dict[str, str] = {
+    "US": "Alabama, Alaska, Arizona, Arkansas, Colorado, Connecticut, Delaware, Hawaii, Idaho, Illinois, Indiana, "
+          "Iowa, Kansas, Kentucky, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, "
+          "Montana, Nebraska, Nevada, New Hampshire, New Jersey, New Mexico, North Carolina, North Dakota, Ohio, "
+          "Oklahoma, Oregon, Pennsylvania, Rhode Island, South Carolina, South Dakota, Tennessee, Texas, Utah, "
+          "Vermont, Virginia, West Virginia, Wisconsin, Wyoming, Chicago, Houston, Miami, San Francisco, "
+          "San Diego, Seattle, Boston, Atlanta, Minneapolis, Las Vegas",
+    "GB": "UK, England, Scotland, Wales, Manchester, Birmingham, Liverpool, Glasgow, Edinburgh",
+    "CA": "Ottawa, Toronto, Montreal, Vancouver, Ontario, Quebec, British Columbia, Alberta, Windsor",
+    "MX": "Tijuana, Zacatecas, Monterrey, Guadalajara, Baja California, Sonora, Chihuahua, Michoacan, Oaxaca",
+    "UA": "Kherson, Mykolaiv, Sumy, Chernihiv, Poltava, Luhansk, Zaporizhzhia",
+    "RU": "Kaliningrad, Rostov, Bryansk, Krasnodar, Chechnya, Dagestan, Siberia",
+    "SD": "Blue Nile, Gedaref, Omdurman, Kassala",
+    "SN": "Bargny, Saint-Louis, Ziguinchor",
+    "MR": "Nouakchott, Nouadhibou",
+    "IT": "Lampedusa, Venice, Florence",
+    "GR": "Lesbos, Thessaloniki, Corfu",
+    "JP": "Hokkaido, Okinawa, Fukuoka, Hiroshima",
+    "AU": "Sydney, Melbourne, Brisbane, Queensland, New South Wales",
+    "ID": "Kendari, Sulawesi, Kalimantan",
+    "PK": "Quetta, Rawalpindi",
+}
+
+
+def gebeurtenis_plaatsen(iso: str) -> list[str]:
+    return [n.strip().lower() for n in GEBEURTENIS_PLAATSEN.get(iso, "").split(",") if n.strip()]

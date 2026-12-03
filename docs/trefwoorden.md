@@ -27,25 +27,43 @@ bronnen zijn Engelstalig, dus de woorden ook. Weggefilterde koppen staan met de 
 
 **Infrastructuur en voorzieningen:** blackout, power outage, power cut, internet shutdown, cyberattack, gps jamming, looting, fuel shortage
 
-## Uitgesloten (ruis)
+## Uitgesloten (ruis), in lagen
 
-Woorden: bear, bears, cub, cubs, dog, dogs, cat, cats, animal, animals, wildlife, zoo, park director, football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, fans, goal, olympic, olympics, actor, actress, singer, celebrity, film, movie, music, concert, album, award, oscar, dies at, died aged, obituary, recipe, fashion, opinion, editorial, coach, podcast, recap, years of, stock, stocks, shares, earnings, profit, road deaths, world cup, fifa, round of 16, u-17, tournament, century, consolation, nickel, stake, markets, levy, pact, carbon, tailings, crypto, sentenced, jailed, extradited, extradites, extradition, scandal, fugitives, mourn, decades, who is, songs of, toxic waste
+Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die past beslist.
 
-Zinsdelen:
+1. **Terugblik op een eerder jaar** valt altijd weg: een jaartal van vóór het huidige jaar in de kop
+   (niet na 'since' of 'than'). Ook met een hard woord ('the 2024 Vanuatu earthquake').
+2. **Altijd weg**, ook met een hard woord:
 
-- `\bstrike[sd]?\b.{0,40}\b(deal|pact|agreement)\b`: zakelijke deal ('strike … deal')
-- `\bgeorgia (tech|state)\b`: Amerikaanse sport/universiteit ('Georgia Tech/State')
+   - `\bmoderni[sz](e|es|ed|ing)\b`: modernisering
+   - `\brunway upgrade\b`: verbouwing van een start- of landingsbaan
+   - `\blaunch(es|ed)?\b.{0,50}\bprogra(m|mme)\b`: nieuw programma ('launches … programme')
 
-Terugblikken: een jaartal van vóór het huidige jaar in de kop (niet na 'since' of 'than'), of de woorden
-anniversary, years after, years on, years since, years ago.
+3. **Harde kernwoorden** (zie onder) of een aantal doden ('at least 100 dead', 'kill 14'): de kop blijft.
+4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, olympic, olympics, world cup, fifa, round of 16, u-17, tournament, century, consolation, wicket, stokes
+   - Ook weg: 'one of the country's worst' (terugblik).
+   - Bewust níet: 'training' (training camp), 'captain' (scheepskapitein), 'ashes' (reduced to ashes).
+5. **Overige harde woorden** (zie onder): de kop blijft.
+6. **Uitgesloten woorden:** bear, bears, cub, cubs, dog, dogs, cat, cats, animal, animals, wildlife, zoo, park director, fans, goal, actor, actress, singer, celebrity, film, movie, music, concert, album, award, oscar, dies at, died aged, obituary, recipe, fashion, opinion, editorial, coach, podcast, recap, years of, stock, stocks, shares, earnings, profit, road deaths, nickel, stake, markets, levy, pact, carbon, tailings, crypto, sentenced, jailed, extradited, extradites, extradition, scandal, fugitives, mourn, decades, who is, songs of, toxic waste, art, unesco recognition, heritage list, heritage status
+7. **Uitgesloten zinsdelen:**
+
+   - `\bstrike[sd]?\b.{0,40}\b(deal|pact|agreement)\b`: zakelijke deal ('strike … deal')
+   - `\bgeorgia (tech|state)\b`: Amerikaanse sport/universiteit ('Georgia Tech/State')
+   - `\b(envoy|envoys|ambassador|ambassadors)\b.{0,40}\b(discuss|discusses|discussed|meet|meets|met)\b`: gesprek van een diplomaat ('envoy … discusses')
+   - `\btrade war\b`: handelsoorlog
+   - `\bloses \d[\d,.]* (troops|soldiers|personnel)\b`: dagelijkse verliescijfers ('loses 2,367 troops')
+
+8. **Staking buiten het vervoer:** `\b(staff|nurses|doctors|workers|teachers|employees|unions?|junior doctors)\b.{0,40}\bstrike\b`, tenzij de kop ook iets over vervoer
+   zegt (`\b(airports?|rail|railways?|trains?|flights?|ferry|ferries|airlines?|metro|bus|buses)\b`).
+9. **Parlementsnieuws:** `\b(mps|parliament|parliamentary|lawmakers)\b`, tenzij er een woord uit 'Onrust en politiek'
+   in staat.
+10. **Terugblik:** anniversary, years after, years on, years since, years ago.
 
 ## Harde veiligheidswoorden
 
-Een kop met een van deze woorden blijft staan, ook met een uitgesloten woord of zinsdeel erin. Ook
-'killed' of 'dead' met een aantal ('at least 100 dead', 'kill 14'). Uitzondering: een terugblik op een
-eerder jaar ('the 2024 Vanuatu earthquake') valt altijd weg.
+Kernwoorden (laag 3, de lijst van de eigenaar): missile, missiles, drone, drones, explosion, explosions, bomb, bombs, bombing, gunmen, gunman, coup, curfew, state of emergency, riot, riots, unrest, kidnapping, kidnapped, earthquake, tsunami, eruption, hurricane, cyclone, flash flood, landslide, evacuation, ebola, cholera, outbreak, airspace, sabotage, embassy, border closed, closes border, closes its border, closes the border
 
-missile, missiles, drone, drones, explosion, explosions, bomb, bombs, bombing, gunmen, gunman, coup, curfew, state of emergency, riot, riots, unrest, kidnapping, kidnapped, airspace, sabotage, embassy, border closed, closes border, closes its border, closes the border, consulate, tourist, tourists, foreigner, foreigners, foreign nationals, dutch, earthquake, quake, aftershock, tsunami, volcano, volcanic, eruption, erupts, ash cloud, flood, floods, flooding, flash flood, landslide, mudslide, cyclone, hurricane, typhoon, tropical storm, storm, wildfire, wildfires, bushfire, forest fire, heatwave, drought, disaster, state of disaster, evacuation, evacuate, evacuated, evacuates, blizzard, avalanche, monsoon, sandstorm, dam collapse, outbreak, epidemic, pandemic, cholera, ebola, mpox, dengue, malaria, measles, marburg, bird flu, avian influenza, plague, yellow fever, zika, chikungunya, polio, nipah, lassa, typhoid, meningitis, quarantine
+Overige harde woorden (laag 5: 'Rampen en weer', 'Gezondheid', scheepsrampen, consulair): quake, aftershock, volcano, volcanic, erupts, ash cloud, flood, floods, flooding, mudslide, typhoon, tropical storm, storm, wildfire, wildfires, bushfire, forest fire, heatwave, drought, disaster, state of disaster, evacuate, evacuated, evacuates, blizzard, avalanche, monsoon, sandstorm, dam collapse, epidemic, pandemic, mpox, dengue, malaria, measles, marburg, bird flu, avian influenza, plague, yellow fever, zika, chikungunya, polio, nipah, lassa, typhoid, meningitis, quarantine, capsize, capsizes, capsized, shipwreck, sank, sinks, consulate, tourist, tourists, foreigner, foreigners, foreign nationals, dutch
 
 ## Namen die voor een land iets anders betekenen
 
@@ -56,6 +74,7 @@ missile, missiles, drone, drones, explosion, explosions, bomb, bombs, bombing, g
 - Soedan: `\bsouth sudan(ese)?\b` telt niet mee.
 - Niger: `\bniger (delta|state)\b` telt niet mee.
 - India: `\bindian ocean\b` telt niet mee.
+- Mexico: `\bnew mexico\b` telt niet mee.
 
 ## Extra namen per land
 
@@ -144,3 +163,28 @@ Naast de officiële naam: andere schrijfwijzen, bijvoeglijke vorm, hoofdstad, st
 | Zuid-Afrika | South African, Johannesburg, Cape Town, Durban, Pretoria |
 | Zuid-Korea | South Korean, Seoul, Busan |
 | Zuid-Soedan | South Sudanese, Juba |
+
+## Steden en gebieden voor het gebeurtenisland
+
+Staat een bericht bij meer landen, dan komt het volledig bij het land waar het gebeurt. Een stad of
+gebied telt als dat land. Weging: 'in/near/across/off <naam>' (4) > naam na een aanvalswoord ('strike
+on Kyiv', 3) > naam (2) > bijvoeglijke vorm ('Russian', 1). Een naam vlak voor embassy, ambassador,
+envoy of nationals telt niet. Bij gelijke weging wint het eerste land in de kop.
+
+| Land | Steden en gebieden |
+|---|---|
+| Australië | Sydney, Melbourne, Brisbane, Queensland, New South Wales |
+| Canada | Ottawa, Toronto, Montreal, Vancouver, Ontario, Quebec, British Columbia, Alberta, Windsor |
+| Griekenland | Lesbos, Thessaloniki, Corfu |
+| Indonesië | Kendari, Sulawesi, Kalimantan |
+| Italië | Lampedusa, Venice, Florence |
+| Japan | Hokkaido, Okinawa, Fukuoka, Hiroshima |
+| Mauritanië | Nouakchott, Nouadhibou |
+| Mexico | Tijuana, Zacatecas, Monterrey, Guadalajara, Baja California, Sonora, Chihuahua, Michoacan, Oaxaca |
+| Oekraïne | Kherson, Mykolaiv, Sumy, Chernihiv, Poltava, Luhansk, Zaporizhzhia |
+| Pakistan | Quetta, Rawalpindi |
+| Rusland | Kaliningrad, Rostov, Bryansk, Krasnodar, Chechnya, Dagestan, Siberia |
+| Senegal | Bargny, Saint-Louis, Ziguinchor |
+| Soedan | Blue Nile, Gedaref, Omdurman, Kassala |
+| Verenigd Koninkrijk | UK, England, Scotland, Wales, Manchester, Birmingham, Liverpool, Glasgow, Edinburgh |
+| Verenigde Staten | Alabama, Alaska, Arizona, Arkansas, Colorado, Connecticut, Delaware, Hawaii, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana, Nebraska, Nevada, New Hampshire, New Jersey, New Mexico, North Carolina, North Dakota, Ohio, Oklahoma, Oregon, Pennsylvania, Rhode Island, South Carolina, South Dakota, Tennessee, Texas, Utah, Vermont, Virginia, West Virginia, Wisconsin, Wyoming, Chicago, Houston, Miami, San Francisco, San Diego, Seattle, Boston, Atlanta, Minneapolis, Las Vegas |

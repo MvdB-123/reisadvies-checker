@@ -144,9 +144,15 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
         d = s.datum.astimezone(ZoneInfo("Europe/Amsterdam"))
         return f"**🆕 vandaag {d:%H:%M}**" if d.date() == vandaag else f"{d:%d-%m %H:%M}"
 
-    # Hetzelfde bericht bij meerdere landen (03-12-2026): één keer volledig, bij het gebeurtenisland; bij de
-    # andere landen één korte regel "zie <land>" (telt niet mee). Zelfde bericht = zelfde URL, ook in "Ook bij".
-    zie = _zie_elders({iso: [s for s in sig["nieuws"] if nieuw(s)] for iso, sig in signalen_per_land.items()})
+    # Hetzelfde bericht bij meerdere landen (03-12-2026, ronde 2): één keer volledig, bij het gebeurtenisland
+    # (ook als dat land het bericht zelf niet had, bv. 'detained in Congo'); bij de andere landen één korte regel
+    # "zie <land>" die niet meetelt. Zelfde bericht = zelfde URL (ook in "Ook bij") of dezelfde onderscheidende
+    # woorden (zie signalen.bundel).
+    zie, verhuisd = verdeel({iso: [s for s in sig["nieuws"] if nieuw(s)] for iso, sig in signalen_per_land.items()})
+
+    def nieuws_regel(s) -> str:
+        ook = ", ".join(f"[{b}]({u})" for b, u, _ in s.ook_media())
+        return f"    - {wanneer(s)} · {s.ernst}: [{s.kop}]({s.url})" + nl(s) + (f"<br>Ook bij: {ook}" if ook else "")
 
     def land_blok(iso: str) -> list[str]:
         sig = signalen_per_land.get(iso)
@@ -158,14 +164,17 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
                 uit.append(f"    - {wanneer(s)} · "
                            f"{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO'}[s.bron] }"
                            f"{' · ' + s.ernst if s.ernst else ''}: [{s.kop}]({s.url})" + nl(s))
+        volledig, verwijzing = [], []
         for s in sig["nieuws"]:
             if (iso, s.url) in zie:
                 ander = zie[(iso, s.url)]
-                uit.append(f"    - zie [{naam(ander, 'nl')}]({SITE}landen/{ander}.html): {s.kop}")
+                verwijzing.append((s.datum, f"    - zie [{naam(ander, 'nl')}]({SITE}landen/{ander}.html): {s.kop}"))
             elif nieuw(s):
-                ook = ", ".join(f"[{b}]({u})" for b, u, _ in s.ook_media())
-                uit.append(f"    - {wanneer(s)} · {s.ernst}: [{s.kop}]({s.url})" + nl(s)
-                           + (f"<br>Ook bij: {ook}" if ook else ""))
+                volledig.append((s.datum, nieuws_regel(s)))
+        # De eigen berichten zijn al maximaal 5 voorvallen (signalen.MAX_NIEUWS). Berichten die hierheen verplaatst
+        # zijn (gebeurtenisland), komen erbij: anders zou een verplaatst bericht nergens meer volledig staan.
+        volledig += [(s.datum, nieuws_regel(s)) for s in verhuisd.get(iso, [])]
+        uit += [r for _, r in sorted(volledig + verwijzing, key=lambda x: x[0], reverse=True)]
         if not uit:
             return []
         return [f"- **[{naam(iso, 'nl')}]({SITE}landen/{iso}.html)**", *uit]
@@ -211,33 +220,56 @@ def _telt(regel: str) -> bool:
     return regel.startswith("    - ") and not regel.startswith("    - zie ")
 
 
-def _zie_elders(nieuw_per_land: dict[str, list]) -> dict[tuple[str, str], str]:
-    """{(land, url): gebeurtenisland} voor berichten die bij meerdere landen staan, voor de landen waar het
-    bericht als 'zie <land>' komt."""
-    from .signalen import gebeurtenisland
+def verdeel(nieuw_per_land: dict[str, list]) -> tuple[dict[tuple[str, str], str], dict[str, list]]:
+    """Berichten die over hetzelfde gaan maar bij meerdere landen staan (zelfde URL, ook in "Ook bij", of de
+    woordregel uit signalen.bundel), en berichten die bij een ander land horen dan waar ze staan.
 
-    groepen: list[dict] = []  # {'urls': set, 'leden': [(iso, signaal)]}
-    for iso, lijst in nieuw_per_land.items():
-        for s in lijst:
-            urls = {s.url, *(u for _, u, _ in getattr(s, "ook", []))}
-            raak = [g for g in groepen if g["urls"] & urls]
-            nieuw = {"urls": set(urls), "leden": [(iso, s)]}
-            for g in raak:
-                nieuw["urls"] |= g["urls"]
-                nieuw["leden"] += g["leden"]
-                groepen.remove(g)
-            groepen.append(nieuw)
-    uit: dict[tuple[str, str], str] = {}
+    Geeft ({(land, url): gebeurtenisland} voor de "zie"-regels, {gebeurtenisland: [berichten]} voor berichten
+    die volledig getoond worden bij een land dat ze zelf niet had)."""
+    from .signalen import (MIN_ONDERSCHEIDEND_LANDEN, _vermelding, _voeg_samen_op_woorden, alle_landwoorden,
+                           gebeurtenisland, onderscheidend)
+
+    leden = [(iso, s) for iso, lijst in nieuw_per_land.items() for s in lijst]
+    # Groepen: eerst op URL, daarna op onderscheidende woorden (zonder land- en bijvoeglijke namen, minstens 3).
+    ouder = list(range(len(leden)))
+
+    def wortel(x: int) -> int:
+        while ouder[x] != x:
+            ouder[x] = ouder[ouder[x]]
+            x = ouder[x]
+        return x
+
+    eerst: dict[str, int] = {}
+    for n, (_, s) in enumerate(leden):
+        for u in {s.url, *(u for _, u, _ in getattr(s, "ook", []))}:
+            if u in eerst:
+                ouder[wortel(n)] = wortel(eerst[u])
+            else:
+                eerst[u] = n
+    per_wortel: dict[int, list[int]] = {}
+    for n in range(len(leden)):
+        per_wortel.setdefault(wortel(n), []).append(n)
+    landwoorden = alle_landwoorden()
+    # Een gebundeld bericht: de woorden van alle koppen (ook die onder "Ook bij").
+    kern = [set().union(*(onderscheidend(k, landwoorden) for k in [s.kop, *(x[2] for x in s.ook)] if k))
+            for _, s in leden]
+    groepen = _voeg_samen_op_woorden(list(per_wortel.values()), [s for _, s in leden], kern, MIN_ONDERSCHEIDEND_LANDEN)
+
+    zie: dict[tuple[str, str], str] = {}
+    verhuisd: dict[str, list] = {}
+    alle_landen = list(nieuw_per_land)
     for g in groepen:
-        landen = list(dict.fromkeys(iso for iso, _ in g["leden"]))
-        if len(landen) < 2:
-            continue
-        koppen = list(dict.fromkeys(k for _, s in g["leden"] for k in [s.kop, *(x[2] for x in getattr(s, "ook", []))]))
-        hoofd = gebeurtenisland(koppen, landen)
-        for iso, s in g["leden"]:
+        houders = list(dict.fromkeys(leden[n][0] for n in g))
+        koppen = list(dict.fromkeys(k for n in g for k in [leden[n][1].kop, *(x[2] for x in leden[n][1].ook)]))
+        genoemd = [i for i in alle_landen if i not in houders and any(_vermelding(i, k)[0] for k in koppen)]
+        hoofd = gebeurtenisland(koppen, houders, genoemd)
+        if hoofd not in houders:
+            verhuisd.setdefault(hoofd, []).append(max((leden[n][1] for n in g), key=lambda s: s.datum))
+        for n in g:
+            iso, s = leden[n]
             if iso != hoofd:
-                uit[(iso, s.url)] = hoofd
-    return uit
+                zie[(iso, s.url)] = hoofd
+    return zie, verhuisd
 
 
 def lees(pad: Path | None) -> dict:

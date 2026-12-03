@@ -312,6 +312,7 @@ def alle() -> tuple[dict[str, list[Signaal]], dict[str, str]]:
     return signalen, fouten
 
 
+@lru_cache(maxsize=1024)
 def _landnamen(iso: str, alle: bool = False) -> list[str]:
     """Genormaliseerde namen van het land: eerst de officiële (Babel), dan de extra namen uit trefwoorden.py
     (andere schrijfwijzen, bijvoeglijke vorm, hoofdstad, steden, gebieden), in die volgorde. Zonder de namen
@@ -322,29 +323,60 @@ def _landnamen(iso: str, alle: bool = False) -> list[str]:
     return namen if alle else [n for n in namen if n not in TE_BREED.get(iso, ())]
 
 
-VOORZETSELS = {"in", "near", "off", "at", "across", "outside"}
+VOORZETSELS = {"in", "near", "off", "at", "across", "outside", "on", "into"}
+# 'X strike/attack/drone … Y': Y is het gebeurtenisland.
+AANVALSWOORDEN = {"strike", "strikes", "struck", "attack", "attacks", "attacked", "drone", "drones", "missile",
+                  "missiles", "shelling", "airstrike", "airstrikes", "bombing", "raid", "raids"}
+# Een land vóór deze woorden bepaalt het gebeurtenisland niet ('German embassy in Kyiv', '15 French nationals').
+DIPLOMATIEK = {"embassy", "embassies", "ambassador", "ambassadors", "envoy", "envoys", "consulate", "diplomat",
+               "diplomats", "nationals", "citizens"}
 
 
-def gebeurtenisland(koppen: str | list[str], landen: list[str]) -> str:
-    """Bij welk land hoort een kop die bij meerdere landen staat (03-12-2026)? Per land de sterkste vermelding:
-    3 = naam met 'in/near/off/at/across/outside' ervoor; 2 = gewone land- of plaatsnaam; 1 = bijvoeglijk
-    naamwoord (Russian, Kenyan). Gelijkspel: het land dat het eerst in de kop staat. Meerdere koppen (zelfde
-    voorval bij meerdere media): per land de sterkste vermelding over alle koppen."""
-    from .trefwoorden import BIJVOEGLIJK
+@lru_cache(maxsize=200_000)
+def _vermelding(iso: str, kop: str) -> tuple[int, int]:
+    """Sterkste vermelding van een land in een kop: (gewicht, -positie); (0, …) als het land er niet in staat.
+    4 = naam met in/near/off/at/across/outside/on/into ervoor; 3 = naam ná een aanvalswoord ('Russia strikes
+    heart of Kyiv'); 2 = gewone land-, stads- of streeknaam; 1 = bijvoeglijk naamwoord (Russian, Kenyan).
+    Een naam direct vóór embassy/ambassador/envoy/nationals telt niet."""
+    from .trefwoorden import BIJVOEGLIJK, gebeurtenis_plaatsen
 
-    beste: dict[str, tuple[int, int]] = {}
-    for kop, iso in ((k, i) for k in ([koppen] if isinstance(koppen, str) else koppen) for i in landen):
-        norm = f" {zonder_andere_betekenis(iso, normaliseer(kop))} "
-        for n in _landnamen(iso):
-            for m in re.finditer(re.escape(f" {n} "), norm):
-                voor = norm[: m.start()].split()
-                gewicht = 1 if n in BIJVOEGLIJK else 3 if voor and voor[-1] in VOORZETSELS else 2
-                score = (gewicht, -m.start())
-                if score > beste.get(iso, (0, -10**6)):
-                    beste[iso] = score
-    if not beste:
-        return landen[0]
-    return max(landen, key=lambda i: beste.get(i, (0, -10**6)))
+    norm = f" {zonder_andere_betekenis(iso, normaliseer(kop))} "
+    beste = (0, -10**6)
+    for n in dict.fromkeys([*_landnamen(iso), *gebeurtenis_plaatsen(iso)]):
+        for m in re.finditer(re.escape(f" {n} "), norm):
+            na = norm[m.end() - 1:].split()[:2]
+            if any(w in DIPLOMATIEK for w in na):
+                continue
+            voor = [w for w in norm[: m.start()].split() if w != "the"]
+            if n in BIJVOEGLIJK:
+                gewicht = 1
+            elif voor and voor[-1] in VOORZETSELS:
+                gewicht = 4
+            elif any(w in AANVALSWOORDEN for w in voor):
+                gewicht = 3
+            else:
+                gewicht = 2
+            beste = max(beste, (gewicht, -m.start()))
+    return beste
+
+
+def gebeurtenisland(koppen: str | list[str], landen: list[str], ook_mogelijk: list[str] = ()) -> str:
+    """Bij welk land hoort een bericht dat bij meerdere landen staat? Het land met de sterkste vermelding
+    (zie _vermelding), over alle koppen van het voorval; bij gelijkspel het land dat het eerst in de kop staat.
+    ook_mogelijk: landen die het bericht (nog) niet hebben maar wel in de kop staan ('detained in Congo'); zo'n
+    land wint alleen bij een duidelijk sterkere vermelding dan alle landen die het bericht al hebben."""
+    koppen = [koppen] if isinstance(koppen, str) else list(koppen)
+
+    def score(iso: str) -> tuple[int, int]:
+        return max((_vermelding(iso, k) for k in koppen), default=(0, -10**6))
+
+    eigen = max(landen, key=score)
+    anders = [i for i in ook_mogelijk if i not in landen]
+    if anders:
+        beste_ander = max(anders, key=score)
+        if score(beste_ander)[0] > score(eigen)[0]:
+            return beste_ander
+    return eigen
 
 
 def noemt_land(iso: str, kop: str) -> bool:
@@ -446,7 +478,16 @@ ZELFDE_DREMPEL = 0.45  # aandeel (gewogen) gedeelde woorden; getest op koppen ui
 ZELFDE_UREN = 36
 
 
+# Woorden die voor het samenvoegen hetzelfde betekenen.
+_ZELFDE_WOORD = {"protesters": "protest", "protester": "protest", "protests": "protest", "protesting": "protest",
+                 "demonstrators": "protest", "demonstrations": "protest", "demonstration": "protest",
+                 "journalistic": "journalist", "journalists": "journalist",
+                 "riot": "unrest", "riots": "unrest", "rioting": "unrest", "rioters": "unrest", "clashes": "unrest",
+                 "clash": "unrest"}
+
+
 def _stam(w: str) -> str:
+    w = _ZELFDE_WOORD.get(w, w)
     w = _GETAL.get(w, w)
     if w.isdigit():
         return w
@@ -458,6 +499,68 @@ def _stam(w: str) -> str:
     if w.endswith("e") and len(w) > 3:
         w = w[:-1]
     return w
+
+
+# Tweede regel (ronde 2): twee koppen binnen ZELFDE_UREN die 2 of meer onderscheidende woorden delen, gaan over
+# hetzelfde voorval. Onderscheidend = alles behalve stopwoorden, de woorden hieronder (komen in heel veel koppen
+# voor) en de naam van het land zelf (officiële naam en bijvoeglijke vorm; steden en groepen tellen wél).
+GEWOON = set("""
+official officials people police government military army forces force troops security president minister
+ministry prime country state states nation national week day days year years month months hour hours 24
+report reports news world war wars attack attacks attacked kill kills killed killing dead death deaths strike
+strikes least man men woman women first second last more most warn warns warned urge urges urged call calls
+called set make take back still us uk eu un amid over after against new latest live update updates video
+photos watch could would will may should can what why how where who when injured injures injuring
+toll rise rises rising old all
+wounded hurt ambassador ambassadors summon summons summoned
+""".split())
+# Gewone trefwoorden (ronde 2): de algemene woorden over geweld tellen niet als onderscheidend. Specifieke
+# termen (cyberattack, protest, flood, ebola …) wel.
+from .trefwoorden import CATEGORIEEN as _CAT  # noqa: E402
+
+GEWOON |= {w for c in ("Gewapend geweld en oorlog", "Raketten, drones en explosieven", "Terrorisme en aanslagen",
+                       "Criminaliteit en ontvoering", "Reizen, grenzen en vervoer") for t in _CAT[c] for w in t.split()}
+MIN_ONDERSCHEIDEND = 2
+# Over landen heen (dagelijkse melding) strenger: 3 woorden, en geen enkele land- of bijvoeglijke naam telt mee
+# ('migrant boat' in Kreta en in Mauritanië; 'Russia border' in Letland en in Estland).
+MIN_ONDERSCHEIDEND_LANDEN = 3
+
+
+@lru_cache(maxsize=1)
+def alle_landwoorden() -> frozenset[str]:
+    """Woorden van alle officiële landnamen en bijvoeglijke vormen."""
+    from .trefwoorden import BIJVOEGLIJK
+
+    uit = {_stam(w) for b in BIJVOEGLIJK for w in b.split()}
+    for iso in _alle_iso():
+        uit |= _eigen_woorden(iso)
+    return frozenset(uit)
+
+
+def _alle_iso() -> list[str]:
+    from babel import Locale
+
+    return [k for k in Locale("en").territories if len(k) == 2 and k.isalpha()]
+
+
+@lru_cache(maxsize=1024)
+def _eigen_woorden(iso: str) -> frozenset[str]:
+    """Woorden van de eigen landnaam en bijvoeglijke vorm (die staan in bijna elke kop van dat land)."""
+    from .trefwoorden import BIJVOEGLIJK
+
+    try:
+        namen = [*_sleutels(iso, "en"), *(n for n in extra_namen(iso) if n in BIJVOEGLIJK)]
+    except Exception:  # noqa: BLE001 - onbekend land
+        return frozenset()
+    return frozenset(_stam(w) for n in namen for w in normaliseer(n).split())
+
+
+def onderscheidend(kop: str, eigen: set[str] = frozenset()) -> set[str]:
+    """Bijvoeglijke vormen (Israeli, Russian) zijn geen eigennamen en tellen niet."""
+    from .trefwoorden import BIJVOEGLIJK
+
+    bijv = {_stam(w) for b in BIJVOEGLIJK for w in b.split()}
+    return {w for w in _woorden(kop) if w not in _GEWOON_STAM and w not in eigen and w not in bijv}
 
 
 def _woorden(kop: str) -> set[str]:
@@ -491,6 +594,10 @@ VOORVAL_PAREN = {
 _PAAR_PATROON = {k: (re.compile(a, re.I), re.compile(b, re.I)) for k, (a, b) in VOORVAL_PAREN.items()}
 
 
+# Woorden met een vaste gelijke betekenis (_ZELFDE_WOORD: clashes = unrest) zijn niet gewoon.
+_GEWOON_STAM = {_stam(w) for w in GEWOON if w not in _ZELFDE_WOORD} | (set(GEWOON) - set(_ZELFDE_WOORD))
+
+
 def _ramp(kop: str, plekken: list[str], landnamen: list[str] = ()) -> tuple[set[str], set[str]]:
     """(soorten ramp of voorval, plekken) in een kop."""
     norm = f" {normaliseer(kop)} "
@@ -517,6 +624,16 @@ def bundel(berichten: list[Signaal]) -> list[Signaal]:
     except Exception:  # noqa: BLE001 - onbekend land (bv. in een test): dan alleen de steden en streken
         landnamen = []
     rampen = [_ramp(s.kop, plekken, landnamen) for s in berichten]
+    eigen = _eigen_woorden(berichten[0].land) if berichten else set()
+    kern = [onderscheidend(s.kop, eigen) for s in berichten]
+    # Woorden die in veel koppen van dit land staan ('Israeli', 'settler' bij de Palestijnse gebieden), zijn
+    # niet onderscheidend: meer dan een kwart van de koppen, en meer dan 6.
+    kern_df: dict[str, int] = {}
+    for t in kern:
+        for x in t:
+            kern_df[x] = kern_df.get(x, 0) + 1
+    vaak = {x for x, d in kern_df.items() if d > max(6, len(kern) / 4)}
+    kern = [t - vaak for t in kern]
     df: dict[str, int] = {}
     for t in w:
         for x in t:
@@ -545,12 +662,40 @@ def bundel(berichten: list[Signaal]) -> list[Signaal]:
             groepen[beste].append(i)
         else:
             groepen.append([i])
+    # Stap 2 (ronde 2): groepen samenvoegen als een kop uit de ene en een kop uit de andere binnen ZELFDE_UREN
+    # MIN_ONDERSCHEIDEND onderscheidende woorden delen ('Global Affairs cyberattack' en 'data stolen in cyberattack').
+    groepen = _voeg_samen_op_woorden(groepen, berichten, kern)
     uit = []
     for g in groepen:
         hoofd = berichten[g[0]]
         hoofd.ook = [(berichten[i].ernst, berichten[i].url, berichten[i].kop) for i in g[1:]]
         uit.append(hoofd)
     return uit
+
+
+def _deelt_woorden(a: Signaal, b: Signaal, ka: set[str], kb: set[str], minimum: int = MIN_ONDERSCHEIDEND) -> bool:
+    uren = abs((a.datum - b.datum).total_seconds()) / 3600
+    return uren <= ZELFDE_UREN and len(ka & kb) >= minimum
+
+
+def _voeg_samen_op_woorden(groepen: list[list[int]], berichten: list[Signaal], kern: list[set[str]],
+                           minimum: int = MIN_ONDERSCHEIDEND) -> list[list[int]]:
+    """Twee groepen samenvoegen als minstens de helft van de koppenparen (één uit elke groep) de woordregel haalt.
+    De helft, en niet één paar: anders ontstaat via tussenkoppen een keten van verschillende voorvallen."""
+    groepen = [list(g) for g in groepen]
+
+    def deel(x: list[int], y: list[int]) -> float:
+        raak = sum(_deelt_woorden(berichten[i], berichten[j], kern[i], kern[j], minimum) for i in x for j in y)
+        return raak / (len(x) * len(y))
+
+    while True:
+        beste = max(((deel(groepen[x], groepen[y]), x, y) for x in range(len(groepen))
+                     for y in range(x + 1, len(groepen))), default=(0.0, 0, 0))
+        if beste[0] < 0.5:
+            break
+        _, x, y = beste
+        groepen[x] = sorted(groepen[x] + groepen.pop(y))
+    return sorted(groepen, key=lambda g: g[0])
 
 
 def voor_land(iso: str, nu: datetime | None = None) -> dict:
