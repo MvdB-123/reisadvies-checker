@@ -83,7 +83,7 @@ def test_thailand_volledig_zie_bij_myanmar():
     md = _melding({"TH": [sig("TH", kop, url="https://k/th", bron="Khaosod English")],
                    "MM": [sig("MM", kop, url="https://k/th", bron="Khaosod English")]})
     assert f"[{kop}](https://k/th)" in _blok(md, "TH")
-    assert f"zie [Thailand]({melding.SITE}landen/TH.html): {kop}" in _blok(md, "MM")
+    assert f"{kop} -> Zie [Thailand]({melding.SITE}landen/TH.html)" in _blok(md, "MM")
 
 
 def test_storm_volledig_bij_beide_landen():
@@ -92,7 +92,7 @@ def test_storm_volledig_bij_beide_landen():
     us = sig("US", "A powerful storm hits Southern California, in photos", uren=3, url="https://ap/us", bron="AP",
              ook=[("AP", "https://ap/mx", mx.kop)])
     md = _melding({"MX": [mx], "US": [us]})
-    assert "zie [" not in md
+    assert "-> Zie [" not in md
     assert "(https://ap/mx)" in _blok(md, "MX") and "(https://ap/us)" in _blok(md, "US")
 
 
@@ -106,7 +106,7 @@ def test_journalist_in_vs_samen_en_bij_de_vs():
     assert len(b) == 2
     md = _melding({"RU": b})
     assert "[Russian State TV Journalist Detained in United States, Embassy Says]" in _blok(md, "US")
-    assert "zie [Verenigde Staten]" in _blok(md, "RU")
+    assert "-> Zie [Verenigde Staten]" in _blok(md, "RU")
 
 
 # --- Prioriteit 3: elke "zie" wijst naar een getoonde kop, één per voorval --------------------------------------
@@ -116,7 +116,7 @@ def test_zie_wijst_naar_getoonde_kop_en_eigen_kop_onder_ook_bij():
     gr = sig("GR", "Greek Jewish community condemns settler attacks on West Bank churches", uren=4,
              url="https://k/gr", bron="Kathimerini (ekathimerini)", ook=[("AP", "https://ap/ps", ps.kop)])
     md = _melding({"PS": [ps], "GR": [gr]})
-    assert f"zie [Palestijnse gebieden]({melding.SITE}landen/PS.html): {ps.kop}" in _blok(md, "GR")
+    assert f"{gr.kop} -> Zie [Palestijnse gebieden]({melding.SITE}landen/PS.html)" in _blok(md, "GR")
     assert "[Kathimerini (ekathimerini)](https://k/gr)" in _blok(md, "PS")
 
 
@@ -131,7 +131,7 @@ def test_een_zie_per_voorval():
           sig("SD", "US urges Sudan ceasefire as UAE withdraws from Quad group set up to end war", uren=4,
               bron="Al Jazeera")]
     md = _melding({"AE": ae, "SD": sd})
-    assert _blok(md, "SD").count("zie [Verenigde Arabische Emiraten]") == 1
+    assert _blok(md, "SD").count("-> Zie [Verenigde Arabische Emiraten]") == 1
 
 
 # --- Prioriteit 4: ruis ---------------------------------------------------------------------------------------

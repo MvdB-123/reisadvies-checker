@@ -25,7 +25,17 @@ from reisadvies.trefwoorden import reden_uitgesloten  # noqa: E402
 
 AMS = ZoneInfo("Europe/Amsterdam")
 LAND = re.compile(r"- \*\*\[[^\]]+\]\([^)]*landen/([A-Z-]+)\.html\)")
+# Verwijzing (vanaf 03-12-2026): "    - 02-12 07:09 · Medium: kop -> Zie [Land](…/landen/XX.html)".
+ZIE_REGEL = re.compile(r"    - (?:\*\*)?(🆕 vandaag (\d\d:\d\d)|(\d\d)-(\d\d) (\d\d:\d\d))(?:\*\*)? · ([^:]+): (.*) -> Zie \[")
 REGEL = re.compile(r"    - (?:\*\*)?(🆕 vandaag (\d\d:\d\d)|(\d\d)-(\d\d) (\d\d:\d\d))(?:\*\*)? · ([^:]+): \[(.*?)\]\((\S+?)\)(.*)")
+
+
+def _datum(m: re.Match, nu: datetime) -> datetime:
+    if m.group(2):
+        uur, minuut = map(int, m.group(2).split(":"))
+        return nu.astimezone(AMS).replace(hour=uur, minute=minuut, second=0, microsecond=0)
+    uur, minuut = map(int, m.group(5).split(":"))
+    return datetime(nu.year, int(m.group(4)), int(m.group(3)), uur, minuut, tzinfo=AMS)
 
 
 def lees(md: str, nu: datetime) -> tuple[dict[str, list[Signaal]], int, int]:
@@ -41,6 +51,12 @@ def lees(md: str, nu: datetime) -> tuple[dict[str, list[Signaal]], int, int]:
         if m := LAND.match(r):
             land = m.group(1)
             continue
+        if (m := ZIE_REGEL.match(r)) and land:
+            zie += 1
+            bron = m.group(6).replace("**", "").strip()
+            per_land.setdefault(land, []).append(
+                Signaal("nieuws", land, _datum(m, nu), m.group(7), f"zie:{land}:{abs(hash(m.group(7)))}", bron))
+            continue
         if r.startswith("    - zie "):
             zie += 1
             if land:
@@ -50,12 +66,7 @@ def lees(md: str, nu: datetime) -> tuple[dict[str, list[Signaal]], int, int]:
         if not (m and land):
             continue
         regels += 1
-        if m.group(2):
-            uur, minuut = map(int, m.group(2).split(":"))
-            datum = nu.astimezone(AMS).replace(hour=uur, minute=minuut, second=0, microsecond=0)
-        else:
-            uur, minuut = map(int, m.group(5).split(":"))
-            datum = datetime(nu.year, int(m.group(4)), int(m.group(3)), uur, minuut, tzinfo=AMS)
+        datum = _datum(m, nu)
         rest = m.group(9)
         ook = re.findall(r"\[([^\]]+)\]\((\S+?)\)", rest.split("Ook bij:", 1)[1]) if "Ook bij:" in rest else []
         bron = m.group(6).replace("**", "").strip()
@@ -110,7 +121,7 @@ def herspeel(md: str, nu: datetime) -> dict:
             plek = plek or next((f"zie {l}" for l, kop, url, _ in blokken if url == "zie" and kop == s.kop), None)
             waar.append((iso, plek or "?", f"{s.ernst}: {s.kop}"))
     return {"md": nieuw_md, "voor": voor, "voor_zie": voor_zie, "na": aantal,
-            "na_zie": nieuw_md.count("\n    - zie "), "weg": weg, "waar": waar}
+            "na_zie": nieuw_md.count(melding.ZIE), "weg": weg, "waar": waar}
 
 
 def _blokken(md: str) -> list[tuple[str, str, str, str]]:
@@ -121,6 +132,8 @@ def _blokken(md: str) -> list[tuple[str, str, str, str]]:
             land = m.group(1)
         elif r.startswith("    - zie ") and land:
             uit.append((land, r.split("): ", 1)[1], "zie", ""))
+        elif (m := ZIE_REGEL.match(r)) and land:
+            uit.append((land, m.group(7), "zie", ""))
         elif (m := REGEL.match(r)) and land:
             uit.append((land, m.group(7), m.group(8), m.group(9)))
     return uit

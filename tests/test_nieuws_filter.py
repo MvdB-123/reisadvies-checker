@@ -124,7 +124,7 @@ def test_zelfde_bericht_bij_twee_landen_een_keer_volledig():
         "SD": [Signaal("nieuws", "SD", NU, kop, "https://r/uae", "Reuters")],
     })
     assert md.count(f"[{kop}](https://r/uae)") == 1
-    assert f"zie [Verenigde Arabische Emiraten]({melding.SITE}landen/AE.html): {kop}" in md
+    assert f"{kop} -> Zie [Verenigde Arabische Emiraten]({melding.SITE}landen/AE.html)" in md
     assert "landen/SD.html" in md  # Soedan blijft in de lijst staan (regiofilter)
     assert aantal == 1
 
@@ -135,7 +135,7 @@ def test_overlap_via_ook_bij_en_gebeurtenisland_off():
     es = Signaal("nieuws", "ES", NU, "Migrant boat bound for Spain capsizes", "https://ap/1", "AP")
     _, md, aantal = _melding({"MR": [mr], "ES": [es]})
     assert f"[{kop}](https://dw/1)" in md
-    assert f"zie [Mauritanië]({melding.SITE}landen/MR.html)" in md
+    assert f"-> Zie [Mauritanië]({melding.SITE}landen/MR.html)" in md
     assert aantal == 1
 
 

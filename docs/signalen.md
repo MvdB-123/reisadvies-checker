@@ -60,7 +60,7 @@ geen extra kosten; koppen blijven letterlijk.
 - **Samenvoegen over media heen**: naast rampen nu ook grenssluitingen (border + close/shut/seal) en
   scheepsrampen (boat/ship/vessel/tanker + capsize/sink) in hetzelfde land binnen 72 uur.
 - **Hetzelfde bericht bij meerdere landen** (zelfde URL, ook in "Ook bij"): in de dagelijkse melding één
-  keer volledig, bij het gebeurtenisland; bij de andere landen één korte regel "zie <land>: <kop>" die niet
+  keer volledig, bij het gebeurtenisland; bij de andere landen een verwijzing ("<kop> -> Zie <land>", zie ronde 3) die niet
   meetelt. Gebeurtenisland: een naam met in/near/off/at/across/outside ervoor weegt het zwaarst, dan een
   gewone land- of plaatsnaam, dan een bijvoeglijk naamwoord (Russian); bij gelijkspel het land dat het eerst
   in de kop staat. Op de landpagina's staat het bericht gewoon bij elk land.
@@ -105,8 +105,10 @@ Getest door de melding van 03-12-2026 13:13 ('Nieuw sinds 02-12-2026 13:13') opn
   tellen niet ('Thai troops … gunfire from Myanmar' → Thailand). Een storm, overstroming, aardbeving, vulkaan
   of bosbrand die meerdere landen raakt, staat volledig bij elk land dat als plaats in een kop staat (Mexico
   en de VS); "zie" alleen als het in één land gebeurt.
-- **"Zie"**: de regel toont de kop die bij het andere land volledig staat (één regel per voorval). De kop
-  van dit land zelf staat daar onder "Ook bij", met het medium.
+- **"Zie"**: bij een land dat het voorval ook had, staat zijn eigen kop met tijd en medium, gevolgd door
+  "-> Zie <land>" (vorm op verzoek van de eigenaar): "02-12 07:09 · Hürriyet Daily News: Türkiye condemns
+  attacks on West Bank churches -> Zie Palestijnse gebieden". Eén regel per voorval (de nieuwste eigen kop);
+  telt niet mee. Bij het gebeurtenisland staat die kop onder "Ook bij", met het medium.
 - **Ruis**: 'where to watch', drone shows, 'military releases footage' (altijd weg); turf war … Senate,
   lecturer … drug lab, busiest airport, 'retains … title', '(3)'/'part 2'/series, naamswijzigingen,
   nieuwsbriefkoppen, fireworks, parades, defence industry. Steden erbij: Novoshakhtinsk, Belgorod, Kursk
