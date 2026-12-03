@@ -109,7 +109,7 @@ Getest door de melding van 03-12-2026 13:13 ('Nieuw sinds 02-12-2026 13:13') opn
   "-> Zie <land>" (vorm op verzoek van de eigenaar): "02-12 07:09 · Hürriyet Daily News: Türkiye condemns
   attacks on West Bank churches -> Zie Palestijnse gebieden". Eén regel per voorval (de nieuwste eigen kop);
   telt niet mee. Bij het gebeurtenisland staat die kop onder "Ook bij", met het medium.
-- **Ruis**: 'where to watch', drone shows, 'military releases footage' (altijd weg); turf war … Senate,
+- **Ruis**: 'where to watch', drone shows (altijd weg); 'military releases footage' (sinds ronde 4 niet vóór een hard woord); turf war … Senate,
   lecturer … drug lab, busiest airport, 'retains … title', '(3)'/'part 2'/series, naamswijzigingen,
   nieuwsbriefkoppen, fireworks, parades, defence industry. Steden erbij: Novoshakhtinsk, Belgorod, Kursk
   (Rusland); Donetsk, Dnipro, Cherson/Kherson, Zaporizja (Oekraïne).
@@ -128,8 +128,10 @@ verwijzingen werden 85 regels + 23 verwijzingen.
   een bijvoeglijke vorm, dus 'in Saudi Arabia' wint ('killed in Houthi attack in Saudi Arabia' →
   Saoedi-Arabië). 'Saudi military exercise' telt als plaats.
 - **Verwijzing** alleen als de eigen kop van dat land het land noemt.
-- **Ruis**: 'ambassador … responds/says/condemns', 'defence industry' (alleen een aanval of doden houdt hem),
-  'OSCE meets', 'documented in AP photos', 'name stripped' / 'renamed … airport', 'regional ECO group'.
+- **Ruis**: 'ambassador … responds/says/condemns', 'OSCE meets', 'documented in AP photos', 'name stripped' / 'renamed … airport', 'regional ECO group'.
+- **Drones blijven** (besluit eigenaar 03-12-2026): bij een aanval of in een militaire of veiligheidscontext
+  gaat 'drones' als hard woord vóór 'defence industry' en 'military releases footage'. Alleen 'drone shows'
+  (lichtshow) gaat altijd weg.
 
 ## Zelfde bericht bij meerdere media (02-12-2026)
 

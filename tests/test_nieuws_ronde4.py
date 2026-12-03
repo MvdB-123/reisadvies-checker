@@ -97,7 +97,6 @@ def test_saoedi_volledig_zie_bij_jemen_en_syrie():
 # --- Prioriteit 3 en 4: ruis ----------------------------------------------------------------------------------
 WEG = [
     "VIDEO: Ukraine's Ambassador to Australia responds to Russia's latest attacks on Kyiv",
-    "Tinder, drones and threats put Norway's defence industry on alert",
     "OSCE meets in Switzerland with future clouded by Ukraine war deadlock",
     "The Trump administration's immigration crackdown in 2026, documented in AP photos across the United States.",
     "John Wayne's name stripped from California airport over racist remarks",
@@ -111,6 +110,7 @@ BLIJFT = [
     "Indonesia faces school violence emergency",
     # Een aanval of doden houdt een kop over de defensie-industrie of een diplomaat wel staan.
     "Drone attack hits Ukrainian defence industry plant, two killed",
+    "Tinder, drones and threats put Norway's defence industry on alert",  # besluit eigenaar: drones blijven
     "German ambassador condemns missile strike that killed 25 in Kyiv",
 ]
 
