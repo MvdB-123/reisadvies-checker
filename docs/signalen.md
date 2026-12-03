@@ -133,6 +133,12 @@ verwijzingen werden 85 regels + 23 verwijzingen.
   gaat 'drones' als hard woord vóór 'defence industry' en 'military releases footage'. Alleen 'drone shows'
   (lichtshow) gaat altijd weg.
 
+### Bovenaan de melding (03-12-2026)
+
+"Gevonden sinds <tijd>. De tijd bij een kop is het moment van publicatie." (eerder "Nieuw sinds"). Een bericht
+staat in de melding als de tool het in de afgelopen 24 uur voor het eerst vond; sommige media komen via Google
+News later binnen, dus de publicatietijd kan van gisteren of eergisteren zijn (maximaal 2 dagen).
+
 ## Zelfde bericht bij meerdere media (02-12-2026)
 
 Schrijven meerdere media over hetzelfde voorval (bv. de aanval op het busstation in Charkiv bij AP,

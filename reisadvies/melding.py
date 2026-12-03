@@ -112,7 +112,9 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
     regels: list[str] = [
         f"**Bekijk het actuele overzicht op de site:** {SITE}melding.html",
         "",
-        f"Nieuw sinds {sinds.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m-%Y %H:%M}. "
+        # 'Gevonden': het moment dat de tool het bericht zag; de tijd bij een kop is de publicatietijd (03-12-2026).
+        f"Gevonden sinds {sinds.astimezone(ZoneInfo('Europe/Amsterdam')):%d-%m-%Y %H:%M}. "
+        f"De tijd bij een kop is het moment van publicatie. "
         f"Koppen letterlijk uit de bron, met Nederlandse machinevertaling (🇳🇱); de tool beoordeelt niets. "
         f"Overzicht: {SITE}",
         "",
