@@ -527,6 +527,12 @@ MIN_ONDERSCHEIDEND_LANDEN = 3
 
 
 @lru_cache(maxsize=1)
+def trefwoord_stammen() -> frozenset[str]:
+    """Alle woorden uit de trefwoorden (over landen heen geen onderscheidende woorden)."""
+    return frozenset(_stam(w) for lijst in _CAT.values() for t in lijst for w in t.split())
+
+
+@lru_cache(maxsize=1)
 def alle_landwoorden() -> frozenset[str]:
     """Woorden van alle officiële landnamen en bijvoeglijke vormen."""
     from .trefwoorden import BIJVOEGLIJK
@@ -673,9 +679,15 @@ def bundel(berichten: list[Signaal]) -> list[Signaal]:
     return uit
 
 
-def _deelt_woorden(a: Signaal, b: Signaal, ka: set[str], kb: set[str], minimum: int = MIN_ONDERSCHEIDEND) -> bool:
+def _deelt_woorden(a: Signaal, b: Signaal, ka, kb, minimum: int = MIN_ONDERSCHEIDEND) -> bool:
+    """ka en kb: de woorden van één kop (set), of per kop van een gebundeld bericht (list van sets): dan moet
+    één kop van a met één kop van b genoeg woorden delen (niet de woorden van alle koppen bij elkaar)."""
     uren = abs((a.datum - b.datum).total_seconds()) / 3600
-    return uren <= ZELFDE_UREN and len(ka & kb) >= minimum
+    if uren > ZELFDE_UREN:
+        return False
+    la = ka if isinstance(ka, list) else [ka]
+    lb = kb if isinstance(kb, list) else [kb]
+    return any(len(x & y) >= minimum for x in la for y in lb)
 
 
 def _voeg_samen_op_woorden(groepen: list[list[int]], berichten: list[Signaal], kern: list[set[str]],

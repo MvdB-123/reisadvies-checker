@@ -227,6 +227,7 @@ def verdeel(nieuw_per_land: dict[str, list]) -> tuple[dict[tuple[str, str], str]
     Geeft ({(land, url): gebeurtenisland} voor de "zie"-regels, {gebeurtenisland: [berichten]} voor berichten
     die volledig getoond worden bij een land dat ze zelf niet had)."""
     from .signalen import (MIN_ONDERSCHEIDEND_LANDEN, _vermelding, _voeg_samen_op_woorden, alle_landwoorden,
+                           trefwoord_stammen,
                            gebeurtenisland, onderscheidend)
 
     leden = [(iso, s) for iso, lijst in nieuw_per_land.items() for s in lijst]
@@ -249,10 +250,10 @@ def verdeel(nieuw_per_land: dict[str, list]) -> tuple[dict[tuple[str, str], str]
     per_wortel: dict[int, list[int]] = {}
     for n in range(len(leden)):
         per_wortel.setdefault(wortel(n), []).append(n)
-    landwoorden = alle_landwoorden()
-    # Een gebundeld bericht: de woorden van alle koppen (ook die onder "Ook bij").
-    kern = [set().union(*(onderscheidend(k, landwoorden) for k in [s.kop, *(x[2] for x in s.ook)] if k))
-            for _, s in leden]
+    # Per kop van een bericht (ook die onder "Ook bij") de onderscheidende woorden, zonder land- en bijvoeglijke
+    # namen en zonder trefwoorden ('storm', 'floods': de storm in Gaza is niet die in Californië).
+    landwoorden = alle_landwoorden() | trefwoord_stammen()
+    kern = [[onderscheidend(k, landwoorden) for k in [s.kop, *(x[2] for x in s.ook)] if k] for _, s in leden]
     groepen = _voeg_samen_op_woorden(list(per_wortel.values()), [s for _, s in leden], kern, MIN_ONDERSCHEIDEND_LANDEN)
 
     zie: dict[tuple[str, str], str] = {}

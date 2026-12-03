@@ -75,6 +75,7 @@ Overige harde woorden (laag 5: 'Rampen en weer', 'Gezondheid', scheepsrampen, co
 - Niger: `\bniger (delta|state)\b` telt niet mee.
 - India: `\bindian ocean\b` telt niet mee.
 - Mexico: `\bnew mexico\b` telt niet mee.
+- Saint Lucia: `\b(st|saint) lucia\b(?=.*\b(south africa|south african|kwazulu|zululand|isimangaliso)\b)|(?<=south africa).*\b(st|saint) lucia\b` telt niet mee.
 
 ## Extra namen per land
 
