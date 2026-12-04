@@ -222,7 +222,7 @@ STAKING = re.compile(
     r"\b(staff|nurses|doctors|workers|teachers|employees|unions?|junior doctors)\b.{0,40}\bstrike\b", re.I)
 VERVOER = re.compile(r"\b(airports?|rail|railways?|trains?|flights?|ferry|ferries|airlines?|metro|bus|buses)\b", re.I)
 _ZINNEN = [(re.compile(p, re.IGNORECASE), uitleg) for p, uitleg in NIET_RELEVANT_ZINNEN.items()]
-TERUGBLIK = re.compile(r"\b(anniversary|years after|years on|years since|years ago)\b", re.IGNORECASE)
+TERUGBLIK = re.compile(r"\b(anniversary|years after|years on|years since|years ago|years later)\b", re.IGNORECASE)
 _JAARTAL_OUD = re.compile(r"(?<!since )(?<!than )\b(19[5-9]\d|20\d\d)\b", re.IGNORECASE)
 
 ALTIJD_WEG: dict[str, str] = {
@@ -234,6 +234,14 @@ ALTIJD_WEG: dict[str, str] = {
     r"\bdrone shows?\b": "lichtshow met drones",
     # Besluit eigenaar 03-12-2026: drones bij een aanval of in een militaire of veiligheidscontext blijven staan,
     # dus 'military releases footage' en 'defence industry' gaan niet vóór een hard woord (zie hieronder).
+    # Verzoek eigenaar 04-12-2026: geen opinie en commentaar. Het medium zet er zelf 'Opinion' of 'COMMENTARY'
+    # voor (of achter); zo'n stuk gaat ook weg als er 'killed' in staat.
+    r"^\W*(opinion|commentary|comment|editorial|op-ed|column|analysis|perspective|viewpoint)\s*[|:•–—-]":
+        "opinie of commentaar (label van het medium)",
+    r"[|–—-]\s*(opinion|commentary|editorial|op-ed|analysis)\s*$": "opinie of commentaar (label van het medium)",
+    # Een vraag na de dubbele punt is een beschouwing ('…: Is it a silver bullet?', '…: A PR coup … or …?').
+    r":\s+(is|are|can|could|will|would|should|does|do|did|has|have|what|why|how|who|a|an|the)\b[^:]*\?\W*$":
+        "beschouwing (vraag na de dubbele punt)",
 }
 _ALTIJD = [(re.compile(p, re.IGNORECASE), uitleg) for p, uitleg in ALTIJD_WEG.items()]
 

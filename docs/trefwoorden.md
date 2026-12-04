@@ -40,6 +40,9 @@ Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die pas
    - `\blaunch(es|ed)?\b.{0,50}\bprogra(m|mme)\b`: nieuw programma ('launches … programme')
    - `\bwhere to watch\b`: uitgaanstip ('where to watch')
    - `\bdrone shows?\b`: lichtshow met drones
+   - `^\W*(opinion|commentary|comment|editorial|op-ed|column|analysis|perspective|viewpoint)\s*[|:•–—-]`: opinie of commentaar (label van het medium)
+   - `[|–—-]\s*(opinion|commentary|editorial|op-ed|analysis)\s*$`: opinie of commentaar (label van het medium)
+   - `:\s+(is|are|can|could|will|would|should|does|do|did|has|have|what|why|how|who|a|an|the)\b[^:]*\?\W*$`: beschouwing (vraag na de dubbele punt)
 
 3. **Harde kernwoorden** (zie onder) of een aantal doden ('at least 100 dead', 'kill 14'): de kop blijft.
 4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, olympic, olympics, world cup, fifa, round of 16, u-17, tournament, century, consolation, wicket, stokes
