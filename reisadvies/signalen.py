@@ -425,6 +425,9 @@ def _nieuws_cache_clear() -> None:
 nieuws.cache_clear = _nieuws_cache_clear  # type: ignore[attr-defined]
 
 
+STOP_NA = 3  # herkansingen die op rij mislukken: dan weigert Google nog steeds en stoppen we
+
+
 def herkans_nieuws(landen, log=print, pauze: float = 30.0) -> list[str]:
     """Landen waarvan het nieuws niet is opgehaald: na een korte pauze één keer opnieuw, langs dezelfde weg
     (geen andere route, geen andere User-Agent; docs/bronnen.md). Geeft de landen die daarna nog mislukken."""
@@ -435,12 +438,22 @@ def herkans_nieuws(landen, log=print, pauze: float = 30.0) -> list[str]:
         log(f"Nieuws {iso} niet opgehaald: {NIEUWS_FOUTMELDING.get(iso, nieuws(iso)[1])}")
     log(f"Nieuws: {len(mis)} landen over {round(pauze)} s opnieuw proberen")
     time.sleep(pauze)
-    nog = []
-    for iso in mis:
+    nog, op_rij = [], 0
+    for n, iso in enumerate(mis):
+        if op_rij >= STOP_NA:
+            # Google weigert nog steeds (04-12-2026: HTTP 503 bij alle 226 landen; één voor één opnieuw proberen
+            # duurde langer dan de 90 minuten van de ronde, die daardoor helemaal mislukte). De rest blijft
+            # 'niet opgehaald' en staat zo onderaan de melding.
+            log(f"Nieuws: {op_rij} herkansingen op rij mislukt; {len(mis) - n} landen niet opnieuw geprobeerd")
+            nog += mis[n:]
+            break
         _herkansing[iso] = _nieuws_eenmaal.__wrapped__(iso)
         if _herkansing[iso][1]:
             nog.append(iso)
+            op_rij += 1
             log(f"Nieuws {iso} ook bij de tweede poging niet opgehaald: {NIEUWS_FOUTMELDING.get(iso, '')}")
+        else:
+            op_rij = 0
     log(f"Nieuws: {len(mis) - len(nog)} van {len(mis)} alsnog opgehaald")
     return nog
 

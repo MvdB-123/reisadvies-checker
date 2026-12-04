@@ -171,3 +171,15 @@ def test_gebeurtenis_bij_zes_landen_een_keer_volledig_en_overal_een_verwijzing()
 ])
 def test_turkey_als_vogel_telt_niet_voor_turkije(kop, telt):
     assert signalen.noemt_land("TR", kop) is telt
+
+
+def test_herkansing_stopt_als_google_blijft_weigeren(nep_google):
+    """04-12-2026: alle 226 landen 503; één voor één opnieuw duurde langer dan de ronde mocht duren."""
+    landen = ["PL", "NL", "DE", "FR", "IT", "ES"]
+    for iso in landen:
+        assert signalen.nieuws(iso)[1]
+    log = []
+    assert signalen.herkans_nieuws(landen, log.append, pauze=0) == landen  # allemaal nog 'niet opgehaald'
+    assert sum("tweede poging" in r for r in log) == signalen.STOP_NA
+    assert any("niet opnieuw geprobeerd" in r for r in log)
+    assert all(signalen.nieuws(iso)[1] for iso in landen)
