@@ -91,10 +91,28 @@ _ERNST = {0: "geen", 1: "groen", 2: "geel", 3: "oranje", 4: "rood"}
 _NIET_VERGELIJKEN = {"handmatig", "fout", "n.v.t.", "niet gevonden"}  # ophaalproblemen zijn geen wijziging van het advies
 
 
+def laatst_bekend(bekend: dict, vorige: list[dict], nieuwe: list[dict]) -> tuple[list[dict], dict]:
+    """(basis om mee te vergelijken, bijgewerkt geheugen). Per land en overheid het laatst opgehaalde advies,
+    ook als die overheid bij de vorige ronde 'niet opgehaald' was: anders viel een wijziging uit die tijd tussen
+    wal en schip (04-12-2026). Eerste keer: de vorige ronde."""
+    bekend = {iso: dict(b) for iso, b in (bekend or {}).items()}
+    for r in vorige:
+        for k, b in r["bronnen"].items():
+            if b["stand"] not in _NIET_VERGELIJKEN:
+                bekend.setdefault(r["iso"], {}).setdefault(k, b)
+    basis = [{"iso": r["iso"], "naam": r["naam"], "bronnen": dict(bekend.get(r["iso"], {}))} for r in nieuwe]
+    for r in nieuwe:
+        for k, b in r["bronnen"].items():
+            if b["stand"] not in _NIET_VERGELIJKEN:
+                bekend.setdefault(r["iso"], {})[k] = {x: b.get(x) for x in
+                                                      ("kleur", "stand", "gebieden", "strengste_gebied", "gewijzigd")}
+    return basis, bekend
+
+
 def wijzigingen(vorige: list[dict], nieuwe: list[dict]) -> list[dict]:
-    """Wat er per land per overheid veranderd is sinds de vorige ronde: landelijke kleur,
-    strengste gebied en aantal gebieden. Telt alleen als ook de wijzigingsdatum van die overheid
-    veranderde. Een bron die nu of toen niet op te halen was, telt niet."""
+    """Wat er per land per overheid veranderd is sinds het laatst opgehaalde advies: landelijke kleur,
+    strengste gebied en aantal gebieden. Niet als de wijzigingsdatum van die overheid gelijk bleef.
+    Een bron die nu niet op te halen was, telt niet (en wordt de volgende keer alsnog vergeleken)."""
     oud = {r["iso"]: r for r in vorige}
     uit = []
     for r in nieuwe:
@@ -106,9 +124,11 @@ def wijzigingen(vorige: list[dict], nieuwe: list[dict]) -> list[dict]:
             a = v["bronnen"].get(sleutel)
             if not a or a["stand"] in _NIET_VERGELIJKEN or b["stand"] in _NIET_VERGELIJKEN:
                 continue
-            if a.get("gewijzigd") == b.get("gewijzigd"):
+            if a.get("gewijzigd") and a.get("gewijzigd") == b.get("gewijzigd"):
                 # De overheid heeft het advies niet aangepast; een verschil komt dan van de tool zelf
                 # (bijvoorbeeld een verbeterde herkenning) en is geen wijziging van het reisadvies.
+                # Zonder datum (Zweden bij de meeste landen) wordt wél vergeleken (besluit eigenaar 04-12-2026:
+                # liever een melding te veel dan te weinig).
                 continue
             naam_bron = BRONNEN[sleutel].naam
             if a["kleur"] != b["kleur"]:
@@ -230,10 +250,13 @@ def bouw(
             vorige_rijen = json.loads(vorige.read_text(encoding="utf-8"))
         except ValueError:
             log(f"Vorige ronde ({vorige}) niet leesbaar; geen wijzigingen getoond.")
-    gewijzigd = wijzigingen(vorige_rijen, rijen)
+    oude_geschiedenis = melding.lees(geschiedenis_pad)
+    basis, bekend = laatst_bekend(oude_geschiedenis.get("laatst_bekend"), vorige_rijen, rijen)
+    gewijzigd = wijzigingen(basis, rijen)
     # Op de startpagina: alle wijzigingen van de afgelopen 24 uur (niet alleen sinds de vorige ronde; bij
     # meerdere rondes per dag viel een wijziging anders al na één ronde weg).
-    geschiedenis = melding.werk_bij(melding.lees(geschiedenis_pad), nu, sig_per_land, gewijzigd)
+    geschiedenis = melding.werk_bij(oude_geschiedenis, nu, sig_per_land, gewijzigd)
+    geschiedenis["laatst_bekend"] = bekend
     van_24u = {}
     for w in geschiedenis["wijzigingen"]:
         if datetime.fromisoformat(w["tijd"]) >= nu - melding.VENSTER:
