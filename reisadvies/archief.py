@@ -29,16 +29,20 @@ def themas(kop: str) -> list[str]:
     return [cat for cat, p in _THEMA.items() if p.search(kop)]
 
 
-def records(sig_per_land: dict[str, dict], gezien: dict[str, str]) -> list[dict]:
-    """Alle koppen van deze ronde die door het filter kwamen, met het moment dat ze voor het eerst gezien zijn."""
+def records(sig_per_land: dict[str, dict], gezien: dict[str, str], nu: str | None = None,
+            alle_nieuws: dict[str, list] | None = None) -> list[dict]:
+    """Alle koppen van deze ronde die door het filter kwamen, met het moment dat ze voor het eerst gezien zijn.
+    Nieuws: alle voorvallen (alle_nieuws), niet alleen de 5 per land van het bord; die staan niet in 'gezien' en
+    krijgen het moment van deze ronde."""
     uit = []
     for iso, sig in sig_per_land.items():
-        for s in [*sig.get("items", []), *sig.get("nieuws", [])]:
+        nieuws = (alle_nieuws or {}).get(iso) or sig.get("nieuws", [])
+        for s in [*sig.get("items", []), *nieuws]:
             sleutel = f"{s.bron}|{s.url}"
             nieuws = s.bron == "nieuws"
             uit.append({
                 "sleutel": sleutel,
-                "eerst_gezien": gezien.get(sleutel),
+                "eerst_gezien": gezien.get(sleutel) or nu,
                 "land": iso,
                 "soort": s.bron,
                 "medium": s.ernst if nieuws else s.bron.upper(),

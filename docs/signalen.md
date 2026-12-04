@@ -46,7 +46,7 @@ volgen later.
 **Archief.** Alles wat de tool vindt, blijft bewaard op de tak `archief` van de repository, om achteraf te tellen
 hoe vaak iets voorkwam: per land, per periode, per thema.
 - Elke kop die door het filter komt één keer (sleutel medium + link), met het moment dat de tool hem voor het
-  eerst zag. Losse rondes en de knop "Ververs" geven dus geen dubbelingen.
+  eerst zag. Alle voorvallen per land, niet alleen de 5 die het bord toont. Losse rondes en de knop "Ververs" geven dus geen dubbelingen.
 - Per kop: land, medium, publicatietijd, kop, link, "Ook bij" en het thema. Thema = de categorie van de
   trefwoorden in de kop (`CATEGORIEEN` in `reisadvies/trefwoorden.py`); letterlijk, de tool beoordeelt niets.
 - Verder: de wijzigingen in reisadviezen (`wijzigingen.jsonl`) en de mail van 8:00 (`meldingen/JJJJ-MM-DD.md`).

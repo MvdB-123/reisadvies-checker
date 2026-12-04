@@ -410,6 +410,7 @@ def noemt_land(iso: str, kop: str) -> bool:
 # Ronde 4: nieuws dat niet is opgehaald, wordt na de hele ronde één keer opnieuw geprobeerd (herkans_nieuws).
 _herkansing: dict[str, tuple[list, str]] = {}
 NIEUWS_FOUTMELDING: dict[str, str] = {}  # land -> foutmelding (voor het log)
+ALLE_NIEUWS: dict[str, list] = {}  # land -> alle voorvallen van deze ronde (het bord toont er MAX_NIEUWS)
 
 
 def nieuws(iso: str) -> tuple[list[Signaal], str]:
@@ -420,6 +421,7 @@ def nieuws(iso: str) -> tuple[list[Signaal], str]:
 def _nieuws_cache_clear() -> None:
     _nieuws_eenmaal.cache_clear()
     _herkansing.clear()
+    ALLE_NIEUWS.clear()
 
 
 nieuws.cache_clear = _nieuws_cache_clear  # type: ignore[attr-defined]
@@ -539,7 +541,9 @@ def _nieuws_eenmaal(iso: str) -> tuple[list[Signaal], str]:
         link = directe_links(iso).get(_kop_sleutel(titel)) or it.find("link").get_text(strip=True)
         uit.append(Signaal("nieuws", iso, datum, titel, link, naam_bron))
     uniek = {s.kop: s for s in uit}
-    return bundel(sorted(uniek.values(), key=lambda s: s.datum, reverse=True))[:MAX_NIEUWS], ""
+    alle = bundel(sorted(uniek.values(), key=lambda s: s.datum, reverse=True))
+    ALLE_NIEUWS[iso] = alle  # voor het archief: alle voorvallen, niet alleen de 5 van het bord
+    return alle[:MAX_NIEUWS], ""
 
 
 # --- Hetzelfde bericht bij meerdere media samenvoegen ----------------------------------------------------
