@@ -149,3 +149,7 @@ cloud tonen ze "handmatig nalopen" met link; na de eerste weigering wacht de too
   De datum is de officiële "Updated" uit de live landenlijst (`/destinations`), niet `changed` uit de
   export (technisch). Lukt de export niet: landpagina's afzonderlijk; een land waarvan de live datum
   veranderde en dat niet op te halen is, staat als "niet opgehaald" (nooit het oude advies).
+- **Australië, 04-12-2026**: de live landenlijst gaf 3 keer een time-out bij de leesdienst; de tool haalde
+  toen alle landpagina's afzonderlijk op (40 minuten, 156 landen "niet opgehaald"). Nu wordt de export ook
+  zonder landenlijst gebruikt: het advies is live, alleen de "Updated"-datum ontbreekt dan. Lukt ook de export
+  niet, dan stopt de tool na 5 mislukte landpagina's op rij; de overige landen staan als "niet opgehaald".
