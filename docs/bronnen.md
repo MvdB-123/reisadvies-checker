@@ -153,3 +153,5 @@ cloud tonen ze "handmatig nalopen" met link; na de eerste weigering wacht de too
   toen alle landpagina's afzonderlijk op (40 minuten, 156 landen "niet opgehaald"). Nu wordt de export ook
   zonder landenlijst gebruikt: het advies is live, alleen de "Updated"-datum ontbreekt dan. Lukt ook de export
   niet, dan stopt de tool na 5 mislukte landpagina's op rij; de overige landen staan als "niet opgehaald".
+  De export wordt als eerste opgehaald (de live lijst is traag: na 60 seconden komt soms maar een deel binnen),
+  met 3 pogingen en een pauze ertussen; lukt het niet, dan staat de reden in het log.

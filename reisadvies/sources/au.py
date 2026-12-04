@@ -82,17 +82,32 @@ EXPORT = BASIS + "/destinations-export"  # officiële export van Smartraveller: 
 _LABELS = r"(?:Do not travel|Reconsider your need to travel|Exercise a high degree of caution|Exercise normal safety precautions)"
 
 
-@lru_cache(maxsize=1)
+_export_slot = threading.Lock()  # de ronde haalt landen parallel op: de export maar één keer tegelijk
+
+
 def _export() -> dict[str, dict]:
-    """{landpagina-url: record} uit de export. Eén verzoek voor alle landen; {} als het niet lukt."""
-    # Rechtstreeks weigert Smartraveller datacenters (en dat duurt minuten); daarom meteen via de leesdienst.
-    for haal in (lambda: http.via_lezer(EXPORT, "text"), lambda: http.via_lezer(EXPORT, "text")):
+    with _export_slot:
+        return _export_eenmaal()
+
+
+@lru_cache(maxsize=1)
+def _export_eenmaal() -> dict[str, dict]:
+    """{landpagina-url: record} uit de export. Eén verzoek voor alle landen, tot 3 pogingen; {} als het niet lukt.
+    Rechtstreeks weigert Smartraveller datacenters (en dat duurt minuten); daarom meteen via de leesdienst."""
+    reden = ""
+    for poging in range(3):
+        if poging:
+            time.sleep(20 * poging)  # leesdienst even laten afkoelen
         try:
-            data = json.loads(haal())
-            return {r["field_url"].rstrip("/"): r for r in data if r.get("field_url")}
-        except Exception:  # noqa: BLE001 - dan de landpagina's zelf
+            data = json.loads(http.via_lezer(EXPORT, "text"))
+            out = {r["field_url"].rstrip("/"): r for r in data if r.get("field_url")}
+        except Exception as e:  # noqa: BLE001 - dan opnieuw, en daarna de landpagina's zelf
+            reden = f"{type(e).__name__}: {e}"[:200]
             continue
-    print("[Australië] export niet opgehaald; landpagina's afzonderlijk", flush=True)
+        if len(out) >= MIN_LANDEN:
+            return out
+        reden = f"maar {len(out)} landen in de export"
+    print(f"[Australië] export niet opgehaald ({reden}); landpagina's afzonderlijk", flush=True)
     return {}
 
 
@@ -205,6 +220,7 @@ _pagina_mislukt = 0
 
 
 def ophalen(iso: str) -> Advies:
+    _export()  # eerst de export (snel, één verzoek); de live landenlijst is traag en geeft vaak een time-out
     try:
         url = koppel(iso, "en", index())
     except http.OphaalFout:
