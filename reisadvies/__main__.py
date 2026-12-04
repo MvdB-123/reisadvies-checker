@@ -4,6 +4,7 @@ python -m reisadvies Turkije            # overzicht naar uitvoer/TR.html (+ .jso
 python -m reisadvies TR UA --uit map/   # meerdere landen
 python -m reisadvies mapping            # MAPPING.md opnieuw genereren
 python -m reisadvies bronnen            # bronnen en hun status tonen
+python -m reisadvies archief tel <map> --land TR --van 2026-12-01 --thema Natuur   # tellen in het archief
 """
 
 from __future__ import annotations
@@ -23,6 +24,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["archief"]:
+        from .archief import main as archief_main
+
+        return archief_main(argv[1:])
     p = argparse.ArgumentParser(
         prog="reisadvies", description="Vergelijk reisadviezen van gelijkgestemde landen."
     )
@@ -33,6 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--vorige", help="data.json van de vorige ronde, om wijzigingen te tonen (alleen bij 'site')")
     p.add_argument("--geschiedenis", help="geschiedenis.json van de vorige ronde, voor de dagelijkse melding (alleen bij 'site')")
     p.add_argument("--vertalingen", help="bestand met opgeslagen DeepL-vertalingen (alleen bij 'site'; sleutel via DEEPL_API_KEY)")
+    p.add_argument("--dagelijks", action="store_true", help="dit is de dagelijkse melding van 8:00 (alleen bij 'site')")
     p.add_argument("--bron", action="append", choices=list(BRONNEN), help="alleen deze bron(nen)")
     args = p.parse_args(argv)
 
@@ -49,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         uit = Path(args.uit if args.uit != "uitvoer" else "site")
         print(
-            f"Site gebouwd: {bouw(uit, iso_lijst, vorige=Path(args.vorige) if args.vorige else None, vertalingen_pad=Path(args.vertalingen) if args.vertalingen else None, geschiedenis_pad=Path(args.geschiedenis) if args.geschiedenis else None)}"
+            f"Site gebouwd: {bouw(uit, iso_lijst, vorige=Path(args.vorige) if args.vorige else None, vertalingen_pad=Path(args.vertalingen) if args.vertalingen else None, geschiedenis_pad=Path(args.geschiedenis) if args.geschiedenis else None, dagelijks=args.dagelijks)}"
         )
         return 0
     if args.landen[0] == "ververs":

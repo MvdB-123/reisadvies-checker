@@ -104,7 +104,6 @@
   label.regio select { font-size: 15px; padding: 7px 8px; border: 2px solid var(--accent); border-radius: 4px; background: #fff; margin-left: 4px; }
   .leeg-filter { color: var(--zacht); font-style: italic; margin: 4px 0; }
   @media (max-width: 600px) { #zoek { width: 100%; } }
-  .archief { margin-top: 30px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -121,6 +120,9 @@
   <label class="regio">Regio <select id="f-regio"><option value="">Alle regio's</option>
     {% for sleutel, naam, in_ in regio_opties or [] %}<option value="{{ sleutel }}">{{ '  ' if in_ }}{{ naam }}</option>{% endfor %}
   </select></label>
+  {% if dagen and dagen|length > 1 %}<label class="regio">Dag <select id="f-dag" onchange="location.href=this.value">
+    {% for label, href, actief in dagen %}<option value="{{ href }}"{{ ' selected' if actief }}>{{ label }}</option>{% endfor %}
+  </select></label>{% endif %}
 </div>
 <article class="melding">
 {{ inhoud|safe }}
@@ -186,7 +188,6 @@
   kort();
 })();
 </script>
-{% if archief_link %}<p class="archief"><a href="{{ archief_link }}">Archief (14 dagen)</a></p>{% endif %}
 <p class="disclaimer">Interne vergelijkingstool, geen officiële publicatie van Nederland Wereldwijd of de rijksoverheid.</p>
 </main>
 </body>
