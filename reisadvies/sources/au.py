@@ -200,6 +200,10 @@ def _niet_opgehaald(iso: str, url: str, reden: str = "") -> Advies:
     return Advies("au", iso, Status.HANDMATIG, url=url, melding=NIET_OPGEHAALD + (f" ({reden})" if reden else ""))
 
 
+STOP_NA = 5  # landpagina's die op rij mislukken: dan de rest niet meer proberen
+_pagina_mislukt = 0
+
+
 def ophalen(iso: str) -> Advies:
     try:
         url = koppel(iso, "en", index())
@@ -211,19 +215,27 @@ def ophalen(iso: str) -> Advies:
     # landpagina dezelfde als bij de vorige ronde en hoeven we hem niet opnieuw op te halen. Is de datum
     # veranderd, onbekend, of kwam de live lijst niet binnen, dan altijd live ophalen (en lukt dat niet:
     # 'niet opgehaald', nooit het oude advies).
-    # 1. De officiële export (één verzoek voor alle landen) + de live datum uit de landenlijst.
-    if LIVE_DATUM.get(url) and (rec := _export().get(url.rstrip("/"))):
-        return parse_export(rec, iso, url, LIVE_DATUM[url])
+    # 1. De officiële export (één verzoek voor alle landen, live) + de live datum uit de landenlijst. Kwam de
+    # landenlijst niet binnen (04-12-2026: time-out bij de leesdienst, toen 156 landen 'niet opgehaald'), dan
+    # toch de export: het advies is live, alleen de 'Updated'-datum ontbreekt dan.
+    if rec := _export().get(url.rstrip("/")):
+        return parse_export(rec, iso, url, LIVE_DATUM.get(url))
     # 2. Anders per landpagina (met hergebruik als de live datum niet veranderde).
     vorige = VORIGE.get(url)
     if vorige and LIVE_DATUM.get(url) and vorige.get("gewijzigd_op") == LIVE_DATUM[url] and vorige.get("status") == "ok":
         adv = Advies.from_dict(vorige)
         adv.land = iso
         return adv
+    global _pagina_mislukt
+    if _pagina_mislukt >= STOP_NA:
+        # De leesdienst weigert landpagina's op rij: niet alle ~200 landen blijven proberen (dat duurde 40 minuten).
+        return _niet_opgehaald(iso, url, f"leesdienst weigerde {STOP_NA} landpagina's op rij")
     try:
         adv = parse(_route.html(url), iso, url)
     except http.OphaalFout:
+        _pagina_mislukt += 1
         return _niet_opgehaald(iso, url)
+    _pagina_mislukt = 0
     # Een pagina zonder niveau én zonder datum is geen advies (foutpagina, wachtkamer): niet tonen.
     if adv.landelijk is None and adv.gewijzigd_op is None:
         return _niet_opgehaald(iso, url, "pagina bevatte geen advies")

@@ -832,6 +832,8 @@ def test_au_alleen_opnieuw_ophalen_als_de_live_datum_veranderde(monkeypatch):
         raise http.OphaalFout("HTTP 401", 401)
 
     monkeypatch.setattr(au._route, "html", weiger)
+    monkeypatch.setattr(au, "_export", lambda: {})
+    monkeypatch.setattr(au, "_pagina_mislukt", 0)
     monkeypatch.setattr(au, "LIVE_DATUM", {url: "2026-11-01"})
     a = au.ophalen("UA")
     assert a.status == Status.OK and a.landelijk.kleur == Kleur.ROOD  # zelfde datum: vorige, zonder ophalen
@@ -851,3 +853,39 @@ def test_au_export_niveaus_per_gebied():
     assert a.landelijk.kleur == Kleur.GEEL and a.gewijzigd_op == "2026-10-26"
     assert [(g.niveau.kleur, g.omschrijving) for g in a.gebieden] == [
         (Kleur.ROOD, "Do not travel to areas within 10 kilometres of the border with Cambodia.")]
+
+
+_TH = {"field_overall_advice_level": "Exercise a high degree of caution",
+       "field_advice_levels": "Exercise a high degree of caution Exercise a high degree of caution in Thailand overall.",
+       "field_url": "https://x/asia/thailand"}
+
+
+def test_au_export_ook_zonder_live_landenlijst(monkeypatch):
+    """04-12-2026: landenlijst in een time-out; de export (live) geeft dan toch het advies, zonder datum."""
+    monkeypatch.setattr(au, "index", lambda: {"Thailand": _TH["field_url"]})
+    monkeypatch.setattr(au, "_export", lambda: {_TH["field_url"]: _TH})
+    monkeypatch.setattr(au, "LIVE_DATUM", {})
+    a = au.ophalen("TH")
+    assert a.status == Status.OK and a.landelijk.kleur == Kleur.GEEL and a.gewijzigd_op is None
+
+
+def test_au_stopt_na_landpaginas_die_op_rij_mislukken(monkeypatch):
+    from reisadvies import http
+
+    pogingen = []
+
+    def weiger(u):
+        pogingen.append(u)
+        raise http.OphaalFout("HTTP 422", 422)
+
+    landen = {f"Land {n}": f"https://x/land-{n}" for n in range(12)}
+    monkeypatch.setattr(au, "index", lambda: landen)
+    monkeypatch.setattr(au, "koppel", lambda iso, taal, idx: idx[f"Land {iso}"])
+    monkeypatch.setattr(au, "_export", lambda: {})
+    monkeypatch.setattr(au, "LIVE_DATUM", {})
+    monkeypatch.setattr(au, "VORIGE", {})
+    monkeypatch.setattr(au, "_pagina_mislukt", 0)
+    monkeypatch.setattr(au._route, "html", weiger)
+    uitslag = [au.ophalen(str(n)) for n in range(12)]
+    assert all(a.status == Status.HANDMATIG for a in uitslag)  # allemaal zichtbaar 'niet opgehaald'
+    assert len(pogingen) == au.STOP_NA
