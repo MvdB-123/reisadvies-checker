@@ -41,6 +41,20 @@ en niet alles is relevant voor reizigers; dat staat erbij. Google News is geen o
 veranderen. Persbureaus geciteerd door andere media en de lokale bronnen uit de lijst van de eigenaar
 volgen later.
 
+## Archief en terugkijken (04-12-2026, verzoek eigenaar)
+
+**Archief.** Alles wat de tool vindt, blijft bewaard op de tak `archief` van de repository, om achteraf te tellen
+hoe vaak iets voorkwam: per land, per periode, per thema.
+- Elke kop die door het filter komt één keer (sleutel medium + link), met het moment dat de tool hem voor het
+  eerst zag. Losse rondes en de knop "Ververs" geven dus geen dubbelingen.
+- Per kop: land, medium, publicatietijd, kop, link, "Ook bij" en het thema. Thema = de categorie van de
+  trefwoorden in de kop (`CATEGORIEEN` in `reisadvies/trefwoorden.py`); letterlijk, de tool beoordeelt niets.
+- Verder: de wijzigingen in reisadviezen (`wijzigingen.jsonl`) en de mail van 8:00 (`meldingen/JJJJ-MM-DD.md`).
+- Tellen: `python -m reisadvies archief tel <map> --land Turkije --van 2026-12-01 --tot 2026-12-31 --thema Natuur --zoek protest`.
+
+**Terugkijken op het bord.** Naast "Regio" staat de keuzelijst "Dag" met de meldingen van de laatste 7 dagen
+(bv. op maandag het weekend). Per dag staat de melding van 8:00 er, gelijk aan de mail.
+
 ## Wijzigingen in reisadviezen: betrouwbaarder (04-12-2026, besluit eigenaar)
 
 "Liever een melding te veel dan te weinig." Een wijziging = andere landelijke kleur, ander strengste gebied of

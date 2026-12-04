@@ -26,6 +26,7 @@ from .regios import REGIOS, opties as regio_opties, regios_van
 LAAG1 = ["TR", "EG", "MA", "MX", "TH", "ID", "US", "IL", "LB", "JO", "ZA", "KE", "TZ", "CW", "AW", "BQ", "SX", "DO", "AE"]
 BEWAAR_DAGEN = 14
 VENSTER = timedelta(hours=24)
+TERUG_DAGEN = 7  # dagen terug te kijken op het bord (keuzelijst 'Dag')
 SITE = "https://mvdb-123.github.io/reisadvies-checker/"
 EIGENAAR = "MvdB-123"  # GitHub-account dat de melding per mail krijgt
 
@@ -58,7 +59,7 @@ def werk_bij(vorige: dict, nu: datetime, signalen_per_land: dict[str, dict], gew
                 gezien.setdefault(f"{s.bron}|{url}", eerst)
     wijz = [w for w in (vorige.get("wijzigingen") or []) if datetime.fromisoformat(w["tijd"]) >= grens]
     wijz += [{"tijd": nu.isoformat(), **w} for w in gewijzigd]
-    return {"gezien": gezien, "wijzigingen": wijz}
+    return {"gezien": gezien, "wijzigingen": wijz, "meldingen": vorige.get("meldingen") or {}}
 
 
 HERKEND = {"letterlijk", "afgeleid", "geen kleur"}
@@ -349,11 +350,23 @@ def paginas(uit: Path, geschiedenis: dict) -> None:
         # Windows toont de vlag-emoji als 'NL': op de site een klein vlaggetje van CSS, vertaling subtiel eronder.
         return html.replace("🇳🇱", '<span class="vlag-nl" title="Nederlandse machinevertaling"></span>')
 
-    # Archief (meldingen/<datum>.html) staat uit op verzoek van de eigenaar (01-12-2026); de meldingen van
-    # 14 dagen blijven wel in geschiedenis.json, zodat het later zo terug kan.
-    (uit / "melding.html").write_text(
-        sjabloon.render(titel=lijst[0][1]["titel"], inhoud=html_van(lijst[0][1]), thuis="./", fonts="fonts/",
-                        archief_link=None, regio_opties=regio_opties()), encoding="utf-8")
+    # Terugkijken (verzoek eigenaar 04-12-2026, bv. op maandag na het weekend): keuzelijst 'Dag' met de meldingen
+    # van de laatste 7 dagen. Per dag de dagelijkse melding van 8:00 (zie schrijf); vandaag op melding.html.
+    dagen = lijst[:TERUG_DAGEN]
+    weekdag = ["ma", "di", "wo", "do", "vr", "za", "zo"]
+
+    def label(d: str) -> str:
+        dt = datetime.fromisoformat(d)
+        return f"{weekdag[dt.weekday()]} {dt:%d-%m}" + (" (nieuwste)" if d == dagen[0][0] else "")
+
+    (uit / "meldingen").mkdir(parents=True, exist_ok=True)
+    for i, (d, m) in enumerate(dagen):
+        hier = "" if i == 0 else "../"
+        keuze = [(label(x), f"{hier}melding.html" if j == 0 else f"{'' if i else 'meldingen/'}{x}.html", j == i)
+                 for j, (x, _) in enumerate(dagen)]
+        pagina = sjabloon.render(titel=m["titel"], inhoud=html_van(m), thuis=hier or "./", fonts=f"{hier}fonts/",
+                                 dagen=keuze, regio_opties=regio_opties())
+        (uit / ("melding.html" if i == 0 else f"meldingen/{d}.html")).write_text(pagina, encoding="utf-8")
 
 
 def _met_filtergegevens(html: str) -> str:
@@ -391,12 +404,16 @@ def voor_mail(md: str) -> str:
     return md
 
 
-def schrijf(uit: Path, geschiedenis: dict, titel: str, md: str, nu: datetime | None = None) -> None:
+def schrijf(uit: Path, geschiedenis: dict, titel: str, md: str, nu: datetime | None = None,
+            dagelijks: bool = False) -> None:
     nu = nu or datetime.now(UTC)
     dag = nu.astimezone(ZoneInfo("Europe/Amsterdam")).date()
     grens = (dag - timedelta(days=BEWAAR_DAGEN)).isoformat()
     meldingen = {d: m for d, m in (geschiedenis.get("meldingen") or {}).items() if d >= grens}
-    meldingen[dag.isoformat()] = {"titel": titel, "md": md}
+    # Per dag blijft de dagelijkse melding (8:00) staan; een losse ronde later die dag overschrijft hem niet,
+    # zodat het bord van die dag gelijk is aan de mail. Zonder dagelijkse melding: de laatste ronde.
+    if dagelijks or not meldingen.get(dag.isoformat(), {}).get("dagelijks"):
+        meldingen[dag.isoformat()] = {"titel": titel, "md": md, "dagelijks": dagelijks}
     geschiedenis["meldingen"] = meldingen
     paginas(uit, geschiedenis)
     (uit / "geschiedenis.json").write_text(json.dumps(geschiedenis, ensure_ascii=False), encoding="utf-8")

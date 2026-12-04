@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import melding
+from . import archief, melding
 from .countries import naam
 from .signalen import teksten as signaal_teksten
 from .signalen import voor_land
@@ -158,6 +158,7 @@ def bouw(
     vertalingen_pad: Path | None = None,
     deepl=None,
     geschiedenis_pad: Path | None = None,
+    dagelijks: bool = False,
 ) -> Path:
     nu = nu or datetime.now(UTC)
     landen = landen or alle_nl_landen()
@@ -301,7 +302,13 @@ def bouw(
         geschiedenis, nu, sig_per_land, vertaal=vertalingen.zoek,
         controle_regels=melding.controle(vorige_rijen, rijen, extra),
     )
-    melding.schrijf(uit, geschiedenis, titel, md, nu)
+    melding.schrijf(uit, geschiedenis, titel, md, nu, dagelijks=dagelijks)
+    # Voor het archief (tak 'archief', zie reisadvies/archief.py); de workflow haalt dit bestand uit de site.
+    (uit / "archief-ronde.json").write_text(json.dumps({
+        "tijd": nu.isoformat(),
+        "nieuws": archief.records(sig_per_land, geschiedenis["gezien"]),
+        "wijzigingen": [{"tijd": nu.isoformat(), **w} for w in gewijzigd],
+    }, ensure_ascii=False), encoding="utf-8")
     log(f"Melding: {aantal} nieuwe regels in de laatste 24 uur.")
     return uit / "index.html"
 

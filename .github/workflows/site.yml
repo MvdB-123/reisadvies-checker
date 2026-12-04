@@ -16,7 +16,7 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  contents: write  # alleen voor de tak 'archief' (stap 'Archief bijwerken')
   pages: write
   id-token: write
   issues: write
@@ -70,7 +70,7 @@ jobs:
         env:
           AU_CACHE: au-cache.json
           DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
-        run: python -m reisadvies site --uit site --vorige vorige.json --vertalingen vertalingen.json --geschiedenis geschiedenis.json
+        run: python -m reisadvies site --uit site --vorige vorige.json --vertalingen vertalingen.json --geschiedenis geschiedenis.json ${{ inputs.melding && '--dagelijks' || '' }}
 
       # Dagelijkse melding (om 8:00 gestart met melding=true): als issue, GitHub mailt dat. De vorige
       # melding wordt gesloten, zodat er steeds één open staat.
@@ -112,6 +112,31 @@ jobs:
             gh issue close "$n" --repo "$GITHUB_REPOSITORY"
           done
           gh issue create --repo "$GITHUB_REPOSITORY" --title "$(cat site/melding-titel.txt)" --body-file site/melding.md
+
+      # Archief (verzoek eigenaar 04-12-2026): alle gevonden koppen één keer, op de tak 'archief'. Mislukt dit, dan
+      # gaat de site gewoon door; de volgende ronde vult aan (koppen staan 14 dagen in geschiedenis.json).
+      - name: Archief bijwerken
+        if: ${{ !inputs.land }}
+        continue-on-error: true
+        run: |
+          mv site/archief-ronde.json /tmp/archief-ronde.json
+          git config user.name "reisadvies-checker"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin archief >/dev/null; then
+            git fetch --depth 1 origin archief
+            git worktree add /tmp/archief FETCH_HEAD
+            git -C /tmp/archief checkout -B archief
+          else
+            git worktree add --detach /tmp/archief
+            git -C /tmp/archief checkout --orphan archief
+            git -C /tmp/archief rm -rfq .
+          fi
+          melding=""
+          if [ "${{ inputs.melding }}" = "true" ]; then melding="--melding site/melding.md"; fi
+          python -m reisadvies archief bij /tmp/archief --ronde /tmp/archief-ronde.json $melding
+          git -C /tmp/archief add -A
+          git -C /tmp/archief commit -qm "Archief $(date -u "+%F %H:%M")" || echo "Niets nieuws voor het archief."
+          git -C /tmp/archief push origin archief
 
       - uses: actions/upload-pages-artifact@v3
         with:
