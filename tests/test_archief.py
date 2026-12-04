@@ -60,3 +60,12 @@ def test_bord_van_de_dag_is_de_melding_van_8_uur_en_terugkijken(tmp_path):
 def test_werk_bij_houdt_de_meldingen():
     vorige = {"gezien": {}, "wijzigingen": [], "meldingen": {"2026-12-03": {"titel": "t", "md": "m"}}}
     assert melding.werk_bij(vorige, NU, {}, [])["meldingen"] == vorige["meldingen"]
+
+
+def test_archief_krijgt_alle_voorvallen_niet_alleen_de_5_van_het_bord(tmp_path):
+    alle = [_sig("TR", f"Protest number {n} in Istanbul", f"https://a/p{n}") for n in range(8)]
+    sig = {"TR": {"items": [], "nieuws": alle[:5]}}
+    gezien = {f"nieuws|{s.url}": "2026-12-03T06:24:00+00:00" for s in alle[:5]}
+    r = archief.records(sig, gezien, NU.isoformat(), {"TR": alle})
+    assert len(r) == 8 and r[7]["eerst_gezien"] == NU.isoformat()
+    assert archief.bij(tmp_path, {"nieuws": r, "wijzigingen": []}) == (8, 0)
