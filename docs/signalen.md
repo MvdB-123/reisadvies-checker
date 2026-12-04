@@ -56,6 +56,11 @@ Verzoek eigenaar: geen commentaar en opinie in het overzicht.
   ("'What's the purpose?': Hezbollah protests divide Shiite base").
 - **Terugblik**: ook "… years later" (Pearl Harbor-telegram "Recovered 85 Years Later").
 
+**Herkansing nieuws begrensd.** Een ronde zonder mail op 04-12 mislukte helemaal: Google News gaf bij alle
+226 landen HTTP 503 en de herkansing probeerde elk land één voor één opnieuw, langer dan de 90 minuten die een
+ronde mag duren. Nu stopt de herkansing na 3 mislukte pogingen op rij; de overige landen staan onderaan de
+melding als "niet opgehaald".
+
 **Geen kop twee dagen achter elkaar.** De melding toont wat in de laatste 24 uur voor het eerst is gezien. De
 ronde van 04-12 startte 17 seconden eerder dan die van 03-12; wat de ronde van 03-12 vond, viel daardoor nog net
 binnen het venster en stond twee dagen achter elkaar in de mail (17 koppen, o.a. Erdoğan/Daily Sabah). Nu begint
