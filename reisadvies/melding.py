@@ -34,6 +34,17 @@ def _sleutel(s) -> str:
     return f"{s.bron}|{s.url}"
 
 
+def begin_venster(gezien: dict[str, str], nu: datetime) -> datetime:
+    """Begin van de melding: 24 uur terug. Is er rond dat moment (binnen 1 uur) een ronde geweest, dan begint het
+    venster ná die ronde: wat die ronde vond, stond al in de melding van gisteren. Zonder dit kwam een kop twee
+    dagen achter elkaar, omdat de ronde van vandaag een paar seconden eerder startte (fout gevonden 04-12-2026).
+    De rondes zijn af te lezen aan de vondsttijden in 'gezien' (elke ronde schrijft haar eigen starttijd)."""
+    grens = nu - VENSTER
+    rondes = {datetime.fromisoformat(t) for t in gezien.values()}
+    dichtbij = [r for r in rondes if abs(r - grens) <= timedelta(hours=1) and r < nu]
+    return min(dichtbij, key=lambda r: abs(r - grens)) if dichtbij else grens - timedelta(microseconds=1)
+
+
 def werk_bij(vorige: dict, nu: datetime, signalen_per_land: dict[str, dict], gewijzigd: list[dict]) -> dict:
     """Nieuwe geschiedenis: {'gezien': {sleutel: iso-tijd}, 'wijzigingen': [{tijd, iso, naam, regels}]}."""
     grens = nu - timedelta(days=BEWAAR_DAGEN)
@@ -94,8 +105,8 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
     """(titel, markdown, aantal) van de melding over de laatste 24 uur."""
     from .signalen import _vermelding, noemt_land
 
-    sinds = nu - VENSTER
     gezien = geschiedenis["gezien"]
+    sinds = begin_venster(gezien, nu)
 
     def nieuw(s) -> bool:
         # Voor het eerst gezien in de laatste 24 uur én zelf niet ouder dan 2 dagen: een oud bericht dat
@@ -104,7 +115,7 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
         # versies al eerder gezien was; anders komt een oud verhaal terug zodra één medium er later over schrijft.
         sleutels = [_sleutel(s), *(f"{s.bron}|{url}" for _, url, _ in getattr(s, "ook", []))]
         tijden = [gezien.get(k) for k in sleutels]
-        return (all(t is not None and datetime.fromisoformat(t) >= sinds for t in tijden)
+        return (all(t is not None and datetime.fromisoformat(t) > sinds for t in tijden)
                 and s.datum >= nu - timedelta(days=2))
 
     lokaal = nu.astimezone(ZoneInfo("Europe/Amsterdam"))
@@ -121,7 +132,7 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
     ]
     aantal = 0
 
-    wijz = [w for w in geschiedenis["wijzigingen"] if datetime.fromisoformat(w["tijd"]) >= sinds]
+    wijz = [w for w in geschiedenis["wijzigingen"] if datetime.fromisoformat(w["tijd"]) > sinds]
     regels.append("## Wijzigingen in reisadviezen van andere overheden")
     if wijz:
         for w in wijz:

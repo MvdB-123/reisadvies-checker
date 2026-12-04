@@ -41,6 +41,29 @@ en niet alles is relevant voor reizigers; dat staat erbij. Google News is geen o
 veranderen. Persbureaus geciteerd door andere media en de lokale bronnen uit de lijst van de eigenaar
 volgen later.
 
+## 04-12-2026: geen opinie en commentaar, geen kop twee dagen achter elkaar
+
+Verzoek eigenaar: geen commentaar en opinie in het overzicht.
+
+- **Opinie en commentaar** gaan altijd weg, ook met 'killed' of een ander hard woord erin. Dat geldt als het
+  medium er zelf een label voor of achter zet: Opinion, Commentary, Comment, Editorial, Op-ed, Column, Analysis,
+  Perspective of Viewpoint, gevolgd door `|`, `:` of een streepje (bv. "Opinion | Israel killed two of my
+  colleagues in Gaza. Where was the Board of Peace?", "COMMENTARY: Gulf energy giants …").
+- **Een vraag na de dubbele punt** is een beschouwing en gaat ook altijd weg: "New Ebola vaccine now being
+  tested in DRC: Is it a silver bullet?", "Salvadoran soldiers in Haiti: A PR coup for President Bukele or real
+  progress on the ground?". Een vraag zonder dubbele punt ervoor blijft ("Is Kyiv safe? Russian strike kills 5").
+- **Blijft wel staan**, liever te veel dan te weinig: een kop die met een citaat-vraag begint en over onrust gaat
+  ("'What's the purpose?': Hezbollah protests divide Shiite base").
+- **Terugblik**: ook "… years later" (Pearl Harbor-telegram "Recovered 85 Years Later").
+
+**Geen kop twee dagen achter elkaar.** De melding toont wat in de laatste 24 uur voor het eerst is gezien. De
+ronde van 04-12 startte 17 seconden eerder dan die van 03-12; wat de ronde van 03-12 vond, viel daardoor nog net
+binnen het venster en stond twee dagen achter elkaar in de mail (17 koppen, o.a. Erdoğan/Daily Sabah). Nu begint
+het venster ná de ronde van ongeveer 24 uur geleden (binnen 1 uur): wat die ronde vond, stond al in de melding
+van gisteren. Is er rond dat moment geen ronde geweest, dan blijft het gewoon 24 uur. Hetzelfde geldt voor de
+wijzigingen in reisadviezen. Een losse ronde later op de dag (zonder mail) verandert hier niets aan: wat die vond,
+komt de volgende ochtend wel in de mail.
+
 ## 03-12-2026: minder ruis, minder dubbel
 
 Aanleiding: de melding van 03-12-2026 had 182 regels, waarvan 154 uniek en ongeveer 1/3 ruis. Uitgangspunt
