@@ -41,6 +41,20 @@ en niet alles is relevant voor reizigers; dat staat erbij. Google News is geen o
 veranderen. Persbureaus geciteerd door andere media en de lokale bronnen uit de lijst van de eigenaar
 volgen later.
 
+## Wijzigingen in reisadviezen: betrouwbaarder (04-12-2026, besluit eigenaar)
+
+"Liever een melding te veel dan te weinig." Een wijziging = andere landelijke kleur, ander strengste gebied of
+ander aantal gebieden bij een overheid.
+
+- **Vergeleken met het laatst opgehaalde advies** van die overheid, niet met de vorige ronde. Was een bron een
+  ronde "niet opgehaald" (Australië op 04-12 bij 156 landen), dan wordt een wijziging uit die tijd de volgende
+  keer alsnog gemeld. Het geheugen staat in `geschiedenis.json` (`laatst_bekend`).
+- **Ook zonder datum.** Alleen bij een gelijke wijzigingsdatum van de overheid wordt niet vergeleken (dan komt
+  een verschil van de tool zelf). Geeft de overheid geen datum (Zweden bij 160 van de 226 landen, Frankrijk bij
+  36), dan wordt nu wél vergeleken; eerder kwam een Zweedse wijziging nooit in de melding.
+- **Getest op echte gegevens**: de rondes van 04-12 10:22 en 11:55 vergeleken zonder datumregel, 1984 adviezen:
+  0 verschillen. De herkenning geeft bij dezelfde pagina dus hetzelfde; vals alarm wordt niet verwacht.
+
 ## 04-12-2026: geen opinie en commentaar, geen kop twee dagen achter elkaar
 
 Verzoek eigenaar: geen commentaar en opinie in het overzicht.

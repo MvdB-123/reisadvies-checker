@@ -261,3 +261,35 @@ def test_melding_voor_mail_volledig_met_kortere_links():
     md = regel * 200
     uit = melding.voor_mail(md)
     assert len(uit) <= melding.MAX_TEKENS and uit.count("Een kop") == 200 and "news.google.com" not in uit
+
+
+def _rij(bronnen, iso="SE", naam="Zweden"):
+    return {"iso": iso, "naam": naam, "bronnen": bronnen}
+
+
+def _b(kleur, stand="letterlijk", datum=None, gebieden=0, strengste=0):
+    return {"kleur": kleur, "stand": stand, "gebieden": gebieden, "strengste_gebied": strengste, "gewijzigd": datum}
+
+
+def test_wijziging_zonder_datum_wordt_gemeld():
+    """Besluit eigenaar 04-12-2026: Zweden geeft bij de meeste landen geen datum; toch vergelijken."""
+    from reisadvies.site import wijzigingen
+
+    w = wijzigingen([_rij({"se": _b("geel")})], [_rij({"se": _b("oranje")})])
+    assert w[0]["regels"] == ["Zweden: landelijk geel → oranje"]
+    assert wijzigingen([_rij({"se": _b("geel")})], [_rij({"se": _b("geel")})]) == []
+
+
+def test_wijziging_tijdens_niet_opgehaald_wordt_alsnog_gemeld():
+    """Ronde 1 geel; ronde 2 niet opgehaald; ronde 3 oranje: de wijziging komt in ronde 3."""
+    from reisadvies.site import laatst_bekend, wijzigingen
+
+    r1 = [_rij({"au": _b("geel", datum="2026-12-01")}, "TH", "Thailand")]
+    r2 = [_rij({"au": _b(None, stand="handmatig")}, "TH", "Thailand")]
+    r3 = [_rij({"au": _b("oranje", datum="2026-12-04")}, "TH", "Thailand")]
+    basis, bekend = laatst_bekend({}, r1, r2)
+    assert wijzigingen(basis, r2) == []
+    basis, bekend = laatst_bekend(bekend, r2, r3)
+    assert wijzigingen(basis, r3)[0]["regels"] == ["Australië: landelijk geel → oranje"]
+    basis, bekend = laatst_bekend(bekend, r3, r3)
+    assert wijzigingen(basis, r3) == []  # daarna niet nog een keer
