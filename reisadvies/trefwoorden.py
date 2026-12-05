@@ -253,6 +253,10 @@ STERK_WEG_WOORDEN = [
     # Bewust níet: 'training' (training camp), 'captain' (scheepskapitein), 'ashes' (reduced to ashes).
 ]
 STERK_WEG = _patroon(STERK_WEG_WOORDEN)
+# Schorsing van een speler ('Leverkusen's Medina banned 6 games for attack on Leipzig's Gruda', 05-12-2026);
+# niet 'games' los: 'war games' is een militaire oefening.
+SPORT_SCHORSING = re.compile(r"\b(banned|suspended|ban|suspension)\b.{0,20}?\b\d+\s+(games|matches)\b"
+                             r"|\b\d+-(game|match)\s+(ban|suspension)\b", re.IGNORECASE)
 TERUGBLIK_STERK = re.compile(r"\bone of the (country|nation|region|state|island)\W?s? worst\b", re.IGNORECASE)
 PARLEMENT = re.compile(r"\b(mps|parliament|parliamentary|lawmakers)\b", re.IGNORECASE)
 # Parlementsnieuws blijft staan als het over onrust gaat ('lawmakers camp inside …, nationwide protests planned').
@@ -310,6 +314,8 @@ def reden_uitgesloten(kop: str, jaar: int) -> str:
             return f"uitgesloten zinsdeel '{m.group(0)}' ({uitleg})"
     if HARD_KERN.search(kop) or _DODEN.search(kop):
         return ""
+    if m := SPORT_SCHORSING.search(kop):
+        return f"uitgesloten zinsdeel '{m.group(0)}' (sport: schorsing)"
     if m := STERK_WEG.search(kop):
         return f"uitgesloten woord '{m.group(0).lower()}' (sport)"
     if m := TERUGBLIK_STERK.search(kop):
