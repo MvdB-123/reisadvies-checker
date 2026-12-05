@@ -79,6 +79,24 @@ def test_wijziging_uit_mail_van_gisteren_komt_niet_terug():
     ("Striker handed 3-match ban after attack on referee", True),
     ("Taiwan holds war games as China sends 20 warships", False),
     ("Thailand bans 6 foreigners after attack on Phuket bar", False),
+    ("Ntamack to partner Dupont in France team for Fiji clash", True),
+    ("Police team for border area clash with smugglers, 3 dead", False),
 ])
 def test_schorsing_in_sport(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+def test_racistische_moord_frankrijk_een_voorval():
+    """Melding 05-12-2026: drie koppen over hetzelfde voorval stonden los bij Frankrijk."""
+    from reisadvies.signalen import bundel
+
+    koppen = [
+        ("Black man killed in racially motivated murder in Paris suburbs honored at national tribute", 18, "AP"),
+        ("'Being French is not being White,' says mother of Black man killed in racist attack", 12, "Le Monde"),
+        ("French government pays tribute to victims of racist attack: 'Loving France means facing up to the "
+         "racism that kills'", 1, "Le Monde"),
+        ("Newshour | Kremlin accuses UK and France of wanting to prolong Ukraine war", 23, "BBC"),
+    ]
+    b = bundel(sorted([Signaal("nieuws", "FR", datetime(2026, 12, 4, h, tzinfo=UTC), k, f"https://x/{h}", m)
+                       for k, h, m in koppen], key=lambda s: s.datum, reverse=True))
+    assert len(b) == 2 and sorted(len(s.ook) for s in b) == [0, 2]

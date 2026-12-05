@@ -561,7 +561,11 @@ _ZELFDE_WOORD = {"protesters": "protest", "protester": "protest", "protests": "p
                  "journalistic": "journalist", "journalists": "journalist", "reporter": "journalist",
                  "reporters": "journalist", "correspondent": "journalist", "correspondents": "journalist",
                  "riot": "unrest", "riots": "unrest", "rioting": "unrest", "rioters": "unrest", "clashes": "unrest",
-                 "clash": "unrest"}
+                 "clash": "unrest",
+                 # 05-12-2026: drie koppen over dezelfde racistische moord in Frankrijk bleven los staan.
+                 "racist": "racism", "racists": "racism", "racially": "racism", "racial": "racism",
+                 "honors": "tribute", "honours": "tribute", "honored": "tribute", "honoured": "tribute",
+                 "tributes": "tribute", "homage": "tribute", "commemorates": "tribute", "commemorated": "tribute"}
 
 
 def _stam(w: str) -> str:
