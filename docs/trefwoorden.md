@@ -9,7 +9,7 @@ bronnen zijn Engelstalig, dus de woorden ook. Weggefilterde koppen staan met de 
 
 **Gewapend geweld en oorlog:** war, fighting, clash, clashes, offensive, invasion, incursion, airstrike, air strike, strike, strikes, struck, shelling, bombardment, barrage, artillery, gunfire, firefight, troops, militia, militias, rebels, insurgents, insurgency, ceasefire, truce, escalation, frontline, front line
 
-**Raketten, drones en explosieven:** missile, missiles, ballistic, rocket, rockets, drone, drones, intercept, intercepted, interceptor, air defence, air defense, bomb, bombs, bombing, car bomb, explosion, explosions, explosive, blast, blasts, grenade, grenades, landmine, landmines, mine, ied, detonated, unexploded
+**Raketten, drones en explosieven:** missile, missiles, ballistic, rocket, rockets, drone, drones, intercept, intercepted, interceptor, air defence, air defense, bomb, bombs, bombing, car bomb, explosion, explosions, explosive, blast, blasts, grenade, grenades, landmine, landmines, mine, ied, detonated, unexploded, shot down, shoots down, downed
 
 **Terrorisme en aanslagen:** terror, terrorist, terrorism, attack, attacks, attacked, attacker, suicide bomber, gunman, gunmen, shooting, mass shooting, stabbing, jihadist, isis, islamic state, al-qaeda, al-shabaab, boko haram, hostage, hostages, plot
 
@@ -21,11 +21,11 @@ bronnen zijn Engelstalig, dus de woorden ook. Weggefilterde koppen staan met de 
 
 **Gezondheid:** outbreak, epidemic, pandemic, cholera, ebola, mpox, dengue, malaria, measles, marburg, bird flu, avian influenza, plague, yellow fever, zika, chikungunya, polio, nipah, lassa, typhoid, meningitis, quarantine
 
-**Reizen, grenzen en vervoer:** airport, airports, airspace, flights cancelled, flights suspended, border, borders, border closed, border crossing, closed, shut down, blockade, lockdown, travel ban, travel warning, travel advisory, tourists, tourist, flights grounded, air traffic control, rail strike, ferry
+**Reizen, grenzen en vervoer:** airport, airports, airspace, flights cancelled, flights suspended, border, borders, border closed, border crossing, closed, shut down, blockade, lockdown, travel ban, travel warning, travel advisory, tourists, tourist, flights grounded, air traffic control, rail strike, ferry, plane crash, plane crashes, jet crash, jet crashes, helicopter crash, helicopter crashes, aircraft crash, air crash, crash-lands, crash landing, emergency landing
 
 **Consulair:** consulate, foreign nationals, foreigners, stranded
 
-**Infrastructuur en voorzieningen:** blackout, power outage, power cut, internet shutdown, cyberattack, gps jamming, looting, fuel shortage
+**Infrastructuur en voorzieningen:** blackout, power outage, power cut, internet shutdown, cyberattack, gps jamming, looting, fuel shortage, hackers, hacked, hacking, cyber attack, cyber-attack, data breach
 
 ## Uitgesloten (ruis), in lagen
 
@@ -133,7 +133,7 @@ Naast de officiële naam: andere schrijfwijzen, bijvoeglijke vorm, hoofdstad, st
 | India | Indian, New Delhi, Delhi, Mumbai, Kashmir, Manipur, Goa |
 | Indonesië | Indonesian, Jakarta, Bali, Lombok, Papua, Java, Sumatra |
 | Irak | Iraqi, Baghdad, Erbil, Basra, Mosul, Kurdistan, Kirkuk |
-| Iran | Iranian, Tehran, Isfahan, Shiraz |
+| Iran | Iranian, Tehran, Isfahan, Shiraz, Strait of Hormuz |
 | Israël | Israeli, Tel Aviv, Jerusalem, Haifa, Eilat, Golan |
 | Italië | Italian, Rome, Milan, Naples, Sicily |
 | Jamaica | Jamaican, Kingston, Montego Bay |
@@ -156,7 +156,7 @@ Naast de officiële naam: andere schrijfwijzen, bijvoeglijke vorm, hoofdstad, st
 | Noord-Korea | North Korean, Pyongyang |
 | Oeganda | Ugandan, Kampala |
 | Oekraïne | Ukrainian, Kyiv, Kiev, Kharkiv, Odesa, Odessa, Zaporizhzhia, Dnipro, Lviv, Donetsk, Crimea |
-| Oman | Omani, Muscat, Salalah |
+| Oman | Omani, Muscat, Salalah, Strait of Hormuz, Musandam |
 | Pakistan | Pakistani, Islamabad, Karachi, Lahore, Peshawar, Balochistan, Khyber Pakhtunkhwa |
 | Palestijnse gebieden | Palestinian, Palestinians, Gaza, West Bank, Ramallah, Jenin, Nablus, Hamas |
 | Peru | Peruvian, Lima, Cusco |
@@ -179,7 +179,7 @@ Naast de officiële naam: andere schrijfwijzen, bijvoeglijke vorm, hoofdstad, st
 | Venezuela | Venezuelan, Caracas |
 | Verenigd Koninkrijk | British, London, Northern Ireland |
 | Verenigde Arabische Emiraten | UAE, Emirati, Emirates, Dubai, Abu Dhabi, Sharjah |
-| Verenigde Staten | American, Washington, New York, Los Angeles, Florida, California |
+| Verenigde Staten | American, Washington, New York, Los Angeles, Florida, California, U.S. |
 | Vietnam | Vietnamese, Hanoi, Ho Chi Minh City, Saigon, Da Nang |
 | Zuid-Afrika | South African, Johannesburg, Cape Town, Durban, Pretoria |
 | Zuid-Korea | South Korean, Seoul, Busan |
