@@ -46,7 +46,7 @@ Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die pas
 
 3. **Harde kernwoorden** (zie onder) of een aantal doden ('at least 100 dead', 'kill 14'): de kop blijft.
 4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, olympic, olympics, world cup, fifa, round of 16, u-17, tournament, century, consolation, wicket, stokes
-   - Ook weg: 'one of the country's worst' (terugblik).
+   - Ook weg: 'one of the country's worst' (terugblik) en een schorsing in sport ('banned 6 games', '3-match ban'; niet 'games' los, want 'war games' is een militaire oefening).
    - Bewust níet: 'training' (training camp), 'captain' (scheepskapitein), 'ashes' (reduced to ashes).
 5. **Overige harde woorden** (zie onder): de kop blijft.
 6. **Uitgesloten woorden:** bear, bears, cub, cubs, dog, dogs, cat, cats, animal, animals, wildlife, zoo, park director, fans, goal, actor, actress, singer, celebrity, film, movie, music, concert, album, award, oscar, dies at, died aged, obituary, recipe, fashion, opinion, editorial, coach, podcast, recap, years of, stock, stocks, shares, earnings, profit, road deaths, fireworks, parades, defence industry, defense industry, nickel, stake, markets, levy, pact, carbon, tailings, crypto, sentenced, jailed, extradited, extradites, extradition, scandal, fugitives, mourn, decades, who is, songs of, toxic waste, art, unesco recognition, heritage list, heritage status

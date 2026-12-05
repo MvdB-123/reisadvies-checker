@@ -46,7 +46,8 @@ def maak() -> str:
         "",
         "3. **Harde kernwoorden** (zie onder) of een aantal doden ('at least 100 dead', 'kill 14'): de kop blijft.",
         "4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: " + ", ".join(t.STERK_WEG_WOORDEN),
-        "   - Ook weg: 'one of the country's worst' (terugblik).",
+        "   - Ook weg: 'one of the country's worst' (terugblik) en een schorsing in sport ('banned 6 games',"
+        " '3-match ban'; niet 'games' los, want 'war games' is een militaire oefening).",
         "   - Bewust níet: 'training' (training camp), 'captain' (scheepskapitein), 'ashes' (reduced to ashes).",
         "5. **Overige harde woorden** (zie onder): de kop blijft.",
         "6. **Uitgesloten woorden:** " + ", ".join(t.NIET_RELEVANT_WOORDEN),

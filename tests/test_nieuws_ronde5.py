@@ -72,3 +72,13 @@ def test_wijziging_uit_mail_van_gisteren_komt_niet_terug():
             {"tijd": MIDDAG.isoformat(), "iso": "OM", "naam": "Oman", "regels": ["Canada: nieuw"]}]
     md = melding.tekst({"gezien": gezien, "wijzigingen": wijz}, VANDAAG, {})[1]
     assert "Canada: oud" not in md and "Canada: nieuw" in md
+
+
+@pytest.mark.parametrize("kop,weg", [
+    ("Leverkusen’s Medina banned 6 games for attack on Leipzig’s Gruda", True),
+    ("Striker handed 3-match ban after attack on referee", True),
+    ("Taiwan holds war games as China sends 20 warships", False),
+    ("Thailand bans 6 foreigners after attack on Phuket bar", False),
+])
+def test_schorsing_in_sport(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
