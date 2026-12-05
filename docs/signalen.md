@@ -41,6 +41,20 @@ en niet alles is relevant voor reizigers; dat staat erbij. Google News is geen o
 veranderen. Persbureaus geciteerd door andere media en de lokale bronnen uit de lijst van de eigenaar
 volgen later.
 
+## 05-12-2026: gemist volgens Teletekst
+
+De eigenaar vergeleek met NOS Teletekst 101. Niet in het overzicht:
+- **F-16 neergestort bij de Straat van Hormuz.** Geen trefwoord ('downed', 'jet crashes') en vaak geen landnaam
+  ('…Crashes Into Strait of Hormuz'). Nu: trefwoorden 'shot down', 'shoots down', 'downed' en luchtvaartongelukken
+  ('plane crash', 'jet crashes', 'helicopter crash', 'emergency landing' …); 'Strait of Hormuz' telt als naam bij
+  Iran en Oman (ook in de zoekopdracht), 'Musandam' bij Oman.
+- **CIA en FBI gehackt door China.** Geen trefwoord ('hackers', 'hacked'), en 'U.S.' met puntjes werd niet als de VS
+  herkend. Nu: 'hackers', 'hacked', 'hacking', 'cyber attack', 'data breach' (niet 'hack' los: 'travel hack'), en
+  'U.S.' telt als naam van de VS ('us' als voornaamwoord niet).
+- **Migranten omgekomen bij Tunesië** stond er wel in.
+- **25 jaar voor 'Dexter'-moord in VK** blijft bewust weg: een rechtszaak ('jailed', 'sentenced') is geen
+  actueel veiligheidsnieuws voor reizigers.
+
 ## Archief en terugkijken (04-12-2026, verzoek eigenaar)
 
 **Archief.** Alles wat de tool vindt, blijft bewaard op de tak `archief` van de repository, om achteraf te tellen

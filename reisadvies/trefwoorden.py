@@ -22,6 +22,8 @@ CATEGORIEEN: dict[str, list[str]] = {
         "interceptor", "air defence", "air defense", "bomb", "bombs", "bombing", "car bomb", "explosion",
         "explosions", "explosive", "blast", "blasts", "grenade", "grenades", "landmine", "landmines", "mine",
         "ied", "detonated", "unexploded",
+        # 05-12-2026 (gemist: F-16 neergestort bij de Straat van Hormuz)
+        "shot down", "shoots down", "downed",
     ],
     "Terrorisme en aanslagen": [
         "terror", "terrorist", "terrorism", "attack", "attacks", "attacked", "attacker", "suicide bomber",
@@ -54,11 +56,16 @@ CATEGORIEEN: dict[str, list[str]] = {
         "border closed", "border crossing", "closed", "shut down", "blockade", "lockdown", "travel ban",
         "travel warning", "travel advisory", "tourists", "tourist", "flights grounded", "air traffic control",
         "rail strike", "ferry",
+        # 05-12-2026: luchtvaartongelukken
+        "plane crash", "plane crashes", "jet crash", "jet crashes", "helicopter crash", "helicopter crashes",
+        "aircraft crash", "air crash", "crash-lands", "crash landing", "emergency landing",
     ],
     "Consulair": ["consulate", "foreign nationals", "foreigners", "stranded"],
     "Infrastructuur en voorzieningen": [
         "blackout", "power outage", "power cut", "internet shutdown", "cyberattack", "gps jamming", "looting",
         "fuel shortage",
+        # 05-12-2026 (gemist: CIA en FBI gehackt door China). Niet 'hack' los: 'travel hack'.
+        "hackers", "hacked", "hacking", "cyber attack", "cyber-attack", "data breach",
     ],
 }
 
@@ -96,11 +103,11 @@ ALIASSEN: dict[str, str] = {
     "BH": "Bahraini, Manama",
     "IL": "Israeli, Tel Aviv, Jerusalem, Haifa, Eilat, Golan",
     "IQ": "Iraqi, Baghdad, Erbil, Basra, Mosul, Kurdistan, Kirkuk",
-    "IR": "Iranian, Tehran, Isfahan, Shiraz",
+    "IR": "Iranian, Tehran, Isfahan, Shiraz, Strait of Hormuz",
     "JO": "Jordanian, Amman, Aqaba, Petra",
     "KW": "Kuwaiti, Kuwait City",
     "LB": "Lebanese, Beirut, Hezbollah, Tyre, Sidon, Bekaa",
-    "OM": "Omani, Muscat, Salalah",
+    "OM": "Omani, Muscat, Salalah, Strait of Hormuz, Musandam",
     "PS": "Palestinian, Palestinians, Gaza, West Bank, Ramallah, Jenin, Nablus, Hamas",
     "QA": "Qatari, Doha",
     "SA": "Saudi, Riyadh, Jeddah, Mecca, Medina",
@@ -163,7 +170,7 @@ ALIASSEN: dict[str, str] = {
     "GB": "British, London, Northern Ireland",
     # Amerika
     "MX": "Mexican, Mexico City, Cancun, Tulum, Playa del Carmen, Acapulco, Sinaloa, Chiapas, Guerrero, Jalisco",
-    "US": "American, Washington, New York, Los Angeles, Florida, California",
+    "US": "American, Washington, New York, Los Angeles, Florida, California, U.S.",
     "CU": "Cuban, Havana",
     "DO": "Dominican, Santo Domingo, Punta Cana",
     "HT": "Haitian, Port-au-Prince",

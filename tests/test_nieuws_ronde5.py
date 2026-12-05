@@ -100,3 +100,23 @@ def test_racistische_moord_frankrijk_een_voorval():
     b = bundel(sorted([Signaal("nieuws", "FR", datetime(2026, 12, 4, h, tzinfo=UTC), k, f"https://x/{h}", m)
                        for k, h, m in koppen], key=lambda s: s.datum, reverse=True))
     assert len(b) == 2 and sorted(len(s.ook) for s in b) == [0, 2]
+
+
+@pytest.mark.parametrize("iso,kop", [
+    # Teletekst 101 op 05-12-2026: deze stonden niet in het overzicht.
+    ("IR", "US F-16 pilot in good condition after fighter downed near Iran, US military says"),
+    ("OM", "Air Force Pilot Rescued After F-16 Jet Crashes Into Strait of Hormuz"),
+    ("CN", "China-linked hackers used AI to breach US agencies, NYT reports"),
+    ("US", "Aided by A.I., China Is Said to Have Hacked Several U.S. Agencies"),
+])
+def test_gemist_op_05_12_komt_nu_door(iso, kop):
+    from reisadvies.signalen import noemt_land
+    from reisadvies.trefwoorden import TREFWOORDEN
+
+    assert noemt_land(iso, kop) and TREFWOORDEN.search(kop) and reden_uitgesloten(kop, 2026) == ""
+
+
+def test_us_als_voornaamwoord_telt_niet():
+    from reisadvies.signalen import noemt_land
+
+    assert not noemt_land("US", "Let us help you plan your trip")
