@@ -201,6 +201,11 @@ def extra_namen(iso: str) -> list[str]:
 #   4. HARD_EXTRA (alle ramp- en ziektewoorden, toeristen en buitenlanders): de kop blijft staan.
 #   5. Gewone uitsluitingen (NIET_RELEVANT_WOORDEN en NIET_RELEVANT_ZINNEN): weg.
 NIET_RELEVANT_ZINNEN: dict[str, str] = {
+    # 06-12-2026 (prio-landen): beschouwing, staatsbezoek, overeenkomst.
+    r"\bnational identity\b": "beschouwing ('national identity')",
+    r"\b(king|queen|prince|princess|pope|crown prince)\b.{0,30}\b(meets|visits|tours|receives)\b":
+        "bezoek van een vorst ('king meets')",
+    r"\breach(es|ed)?\s+(a\s+|an\s+)?(deal|agreement)\b": "overeenkomst ('reaches deal')",
     r"\bstrike[sd]?\b.{0,40}\b(deal|pact|agreement)\b": "zakelijke deal ('strike … deal')",
     r"\bgeorgia (tech|state)\b": "Amerikaanse sport/universiteit ('Georgia Tech/State')",
     r"\b(envoy|envoys|ambassador|ambassadors)\b.{0,40}\b(discuss|discusses|discussed|meet|meets|met)\b":
@@ -247,8 +252,13 @@ ALTIJD_WEG: dict[str, str] = {
         "opinie of commentaar (label van het medium)",
     r"[|–—-]\s*(opinion|commentary|editorial|op-ed|analysis)\s*$": "opinie of commentaar (label van het medium)",
     # Een vraag na de dubbele punt is een beschouwing ('…: Is it a silver bullet?', '…: A PR coup … or …?').
-    r":\s+(is|are|can|could|will|would|should|does|do|did|has|have|what|why|how|who|a|an|the)\b[^:]*\?\W*$":
+    r"[:;]\s+(is|are|can|could|will|would|should|does|do|did|has|have|what|why|how|who|a|an|the)\b[^:;]*\?\W*$":
         "beschouwing (vraag na de dubbele punt)",
+    # 06-12-2026: achtergrondverhaal ('The bizarre US plan to build a giant nuclear missile base …') en beeldspraak
+    # ('Israel marching toward disaster').
+    r"^\W*the (bizarre|strange|secret|untold|forgotten|incredible|surprising|curious|remarkable)\b":
+        "achtergrondverhaal",
+    r"\b(toward|towards|heading for|headed for|recipe for)\s+(a\s+)?disaster\b": "beeldspraak ('toward disaster')",
 }
 _ALTIJD = [(re.compile(p, re.IGNORECASE), uitleg) for p, uitleg in ALTIJD_WEG.items()]
 
@@ -256,7 +266,7 @@ STERK_WEG_WOORDEN = [
     # sport (ook als er 'storm' of 'drought' in staat: 'Fiji Rugby halts training due to El Niño drought')
     "football", "soccer", "cricket", "rugby", "basketball", "tennis", "golf", "f1", "formula 1", "grand prix",
     "match", "league", "olympic", "olympics", "world cup", "fifa", "round of 16", "u-17", "tournament",
-    "century", "consolation", "wicket", "stokes",
+    "century", "consolation", "wicket", "stokes", "teammate", "teammates",
     # Bewust níet: 'training' (training camp), 'captain' (scheepskapitein), 'ashes' (reduced to ashes).
 ]
 STERK_WEG = _patroon(STERK_WEG_WOORDEN)
