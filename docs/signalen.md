@@ -41,6 +41,16 @@ en niet alles is relevant voor reizigers; dat staat erbij. Google News is geen o
 veranderen. Persbureaus geciteerd door andere media en de lokale bronnen uit de lijst van de eigenaar
 volgen later.
 
+## 06-12-2026: prio-landen (verzoek eigenaar: "niet allemaal relevant")
+
+- Weg: achtergrondverhalen ("The bizarre/strange/secret ..."), beeldspraak ("toward disaster"), vragen na een
+  puntkomma ("What's next for Lebanon; could ...?"), "national identity", bezoeken van koningshuis en paus
+  ("king meets"), akkoorden ("reaches deal") en sport ("teammates").
+- Land van het voorval in plaats van het land dat reageert: "Israel condemns attack on Greek church" staat bij
+  Griekenland, niet bij Israël (ook bij condemns, welcomes, mourns e.d.). "Elephant attack at Indian temple"
+  staat bij India ("Indian" na een voorzetsel telt als plaats).
+- Melding van 06-12 opnieuw gefilterd: 73 regels en 17 verwijzingen werden 60 en 13.
+
 ## 05-12-2026: gemist volgens Teletekst
 
 De eigenaar vergeleek met NOS Teletekst 101. Niet in het overzicht:

@@ -187,7 +187,7 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
                 # Eén verwijzing per voorval (de nieuwste eigen kop): tijd, medium en kop van dit land, met
                 # "-> Zie <land>" naar waar het voorval volledig staat (verzoek eigenaar 03-12-2026).
                 ander, kop = zie[(iso, s.url)]
-                if not (noemt_land(iso, s.kop) or _vermelding(iso, s.kop)[0]):
+                if not (noemt_land(iso, s.kop, afkorting=True) or _vermelding(iso, s.kop)[0]):
                     continue  # ronde 4: alleen een verwijzing als de eigen kop dit land noemt
                 regel = (f"    - {wanneer(s)} · {s.ernst}: {s.kop} -> Zie "
                          f"[{naam(ander, 'nl')}]({SITE}landen/{ander}.html)")

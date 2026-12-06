@@ -339,6 +339,9 @@ LEGERPLEK = {"military exercise", "military exercises", "military drills", "mili
 # Ronde 3: 'gunfire from Myanmar', 'Cambodia border fence': daar gebeurt het niet.
 NIET_HIER = {"from"}
 GRENS = {"border", "borders"}
+# 06-12-2026: een land dat reageert, is niet waar het gebeurt ('Israel condemns attack on Greek church').
+REACTIE = {"condemns", "condemn", "condemned", "denounces", "denounced", "slams", "deplores", "mourns",
+           "welcomes", "welcomed", "hails", "praises"}
 GRENS_PLAATS = {"city", "cities", "town", "towns", "village", "villages", "region", "area", "areas", "state",
                 "province", "district"}
 
@@ -362,7 +365,8 @@ def _vermelding(iso: str, kop: str) -> tuple[int, int]:
         for m in re.finditer(re.escape(f" {n} "), norm):
             na = norm[m.end() - 1:].split()[:2]
             grens = na and na[0] in GRENS and not (na[1:2] and na[1] in GRENS_PLAATS)  # 'Mexico border city' telt wel
-            if na and (na[0] in DIPLOMATIEK or grens or (na[0] == "s" and na[1:2] and na[1] in DIPLOMATIEK)):
+            if na and (na[0] in DIPLOMATIEK or na[0] in REACTIE or grens
+                       or (na[0] == "s" and na[1:2] and na[1] in DIPLOMATIEK)):
                 continue
             voor = [w for w in norm[: m.start()].split() if w != "the"]
             if voor and (voor[-1] in NIET_HIER or voor[-2:] in (["ambassador", "to"], ["envoy", "to"],
@@ -371,7 +375,11 @@ def _vermelding(iso: str, kop: str) -> tuple[int, int]:
             if n in BIJVOEGLIJK or n in ACTOREN or (na and na[0] == "s"):
                 # Bijvoeglijk, een groep (Houthi) of een bezitsvorm (Syria's): geen plaats. Wel zwaarder als er
                 # een plek van het leger op volgt ('in Saudi military exercise').
-                gewicht = 3 if " ".join(na) in LEGERPLEK or (na and na[0] in LEGERPLEK) else 1
+                # 06-12-2026: ook na een voorzetsel, als er geen aanvalswoord op volgt ('at Indian temple', 'in Saudi
+                # crash'); 'in Russian attack' zegt niet waar het gebeurt.
+                gewicht = 3 if (" ".join(na) in LEGERPLEK or (na and na[0] in LEGERPLEK)
+                                or (n in BIJVOEGLIJK and voor and voor[-1] in VOORZETSELS
+                                    and not (na and na[0] in AANVALSWOORDEN))) else 1
             elif voor and voor[-1] in VOORZETSELS:
                 gewicht = 4
             elif any(w in AANVALSWOORDEN for w in voor):
@@ -401,8 +409,13 @@ def gebeurtenisland(koppen: str | list[str], landen: list[str], ook_mogelijk: li
     return eigen
 
 
-def noemt_land(iso: str, kop: str) -> bool:
-    """Staat een naam van dit land in de kop (zonder zinsdelen die voor dit land iets anders betekenen)?"""
+def noemt_land(iso: str, kop: str, afkorting: bool = False) -> bool:
+    """Staat een naam van dit land in de kop (zonder zinsdelen die voor dit land iets anders betekenen)?
+    afkorting: ook 'US' en 'UK' in hoofdletters (voor de 'Zie'-regel; bij het ophalen niet, anders komt al het
+    nieuws waarin de VS iets doen bij de VS)."""
+    if afkorting:
+        kop = re.sub(r"\bU\.?S\.?(?=\W|$)", "United States", kop)
+        kop = re.sub(r"\bU\.?K\.?(?=\W|$)", "United Kingdom", kop)
     norm = f" {zonder_andere_betekenis(iso, normaliseer(kop))} "
     return any(f" {n} " in norm for n in _landnamen(iso))
 

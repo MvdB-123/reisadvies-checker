@@ -42,16 +42,21 @@ Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die pas
    - `\bdrone shows?\b`: lichtshow met drones
    - `^\W*(opinion|commentary|comment|editorial|op-ed|column|analysis|perspective|viewpoint)\s*[|:•–—-]`: opinie of commentaar (label van het medium)
    - `[|–—-]\s*(opinion|commentary|editorial|op-ed|analysis)\s*$`: opinie of commentaar (label van het medium)
-   - `:\s+(is|are|can|could|will|would|should|does|do|did|has|have|what|why|how|who|a|an|the)\b[^:]*\?\W*$`: beschouwing (vraag na de dubbele punt)
+   - `[:;]\s+(is|are|can|could|will|would|should|does|do|did|has|have|what|why|how|who|a|an|the)\b[^:;]*\?\W*$`: beschouwing (vraag na de dubbele punt)
+   - `^\W*the (bizarre|strange|secret|untold|forgotten|incredible|surprising|curious|remarkable)\b`: achtergrondverhaal
+   - `\b(toward|towards|heading for|headed for|recipe for)\s+(a\s+)?disaster\b`: beeldspraak ('toward disaster')
 
 3. **Harde kernwoorden** (zie onder) of een aantal doden ('at least 100 dead', 'kill 14'): de kop blijft.
-4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, olympic, olympics, world cup, fifa, round of 16, u-17, tournament, century, consolation, wicket, stokes
+4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, olympic, olympics, world cup, fifa, round of 16, u-17, tournament, century, consolation, wicket, stokes, teammate, teammates
    - Ook weg: 'one of the country's worst' (terugblik) en een schorsing in sport ('banned 6 games', '3-match ban'; niet 'games' los, want 'war games' is een militaire oefening) of een opstelling ('team for Fiji clash').
    - Bewust níet: 'training' (training camp), 'captain' (scheepskapitein), 'ashes' (reduced to ashes).
 5. **Overige harde woorden** (zie onder): de kop blijft.
 6. **Uitgesloten woorden:** bear, bears, cub, cubs, dog, dogs, cat, cats, animal, animals, wildlife, zoo, park director, fans, goal, actor, actress, singer, celebrity, film, movie, music, concert, album, award, oscar, dies at, died aged, obituary, recipe, fashion, opinion, editorial, coach, podcast, recap, years of, stock, stocks, shares, earnings, profit, road deaths, fireworks, parades, defence industry, defense industry, nickel, stake, markets, levy, pact, carbon, tailings, crypto, sentenced, jailed, extradited, extradites, extradition, scandal, fugitives, mourn, decades, who is, songs of, toxic waste, art, unesco recognition, heritage list, heritage status
 7. **Uitgesloten zinsdelen:**
 
+   - `\bnational identity\b`: beschouwing ('national identity')
+   - `\b(king|queen|prince|princess|pope|crown prince)\b.{0,30}\b(meets|visits|tours|receives)\b`: bezoek van een vorst ('king meets')
+   - `\breach(es|ed)?\s+(a\s+|an\s+)?(deal|agreement)\b`: overeenkomst ('reaches deal')
    - `\bstrike[sd]?\b.{0,40}\b(deal|pact|agreement)\b`: zakelijke deal ('strike … deal')
    - `\bgeorgia (tech|state)\b`: Amerikaanse sport/universiteit ('Georgia Tech/State')
    - `\b(envoy|envoys|ambassador|ambassadors)\b.{0,40}\b(discuss|discusses|discussed|meet|meets|met)\b`: gesprek van een diplomaat ('envoy … discusses')
