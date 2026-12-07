@@ -346,7 +346,7 @@ def paginas(uit: Path, geschiedenis: dict) -> None:
         t = "\n".join(r for r in m["md"].split("\n") if not r.startswith("**Bekijk het actuele overzicht op de site:**"))
         t = t.replace(f" Overzicht: {SITE}", "")  # op de site zelf overbodig (kruimelpad en wereldbol)
         html = markdown.markdown(t.replace("cc @" + EIGENAAR, ""))
-        html = _met_filtergegevens(html)
+        html = _zie_op_deze_pagina(_met_filtergegevens(html))
         # Windows toont de vlag-emoji als 'NL': op de site een klein vlaggetje van CSS, vertaling subtiel eronder.
         return html.replace("🇳🇱", '<span class="vlag-nl" title="Nederlandse machinevertaling"></span>')
 
@@ -379,6 +379,21 @@ def _met_filtergegevens(html: str) -> str:
         return f'<li data-regio="{" ".join(regios_van(iso))}" data-zoek="{escape(zoek)}">'
 
     return re.sub(r'<li>(?=\s*<strong><a href="[^"]*landen/([A-Z-]+)\.html")', vervang, html)
+
+
+def _zie_op_deze_pagina(html: str) -> str:
+    """'-> Zie <land>' springt naar dat land op deze pagina; daar staat het voorval, niet op de landpagina
+    (verzoek eigenaar 07-12-2026). Het land krijgt een anker op zijn laatste blok (het nieuws; wijzigingen staan
+    erboven). Staat het land niet op de pagina, dan blijft de link naar de landpagina."""
+    import re
+
+    blokken = list(re.finditer(r'<li( data-regio="[^"]*" data-zoek="[^"]*")?>(?=\s*<strong><a href="[^"]*landen/([A-Z-]+)\.html")',
+                               html))
+    laatste = {m.group(2): m for m in blokken}
+    for iso, m in sorted(laatste.items(), key=lambda x: -x[1].start()):
+        html = html[:m.start()] + m.group(0)[:-1] + f' id="land-{iso}">' + html[m.end():]
+    return re.sub(r'(-&gt; Zie <a href=")[^"]*landen/([A-Z-]+)\.html"',
+                  lambda z: f'{z.group(1)}#land-{z.group(2)}"' if z.group(2) in laatste else z.group(0), html)
 
 
 def voor_mail(md: str) -> str:

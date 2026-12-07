@@ -75,3 +75,19 @@ def test_mail_te_lang_controle_blijft():
     assert len(uit) <= MAX_TEKENS
     assert uit.endswith("## Controle van de tool\n- Australië: bij 70 landen niet opgehaald.\n")
     assert "de rest staat op" in uit
+
+
+def test_zie_springt_naar_land_op_deze_pagina():
+    """Verzoek eigenaar 07-12-2026: op de landpagina staat het nieuws niet; op deze pagina wel."""
+    import markdown
+
+    from reisadvies.melding import _zie_op_deze_pagina
+
+    md = ("- **[Spanje](https://x/landen/ES.html)**: Canada: nieuw\n\n"
+          "- **[Marokko](https://x/landen/MA.html)**\n    - kop -> Zie [Spanje](https://x/landen/ES.html)\n"
+          "    - kop -> Zie [Algerije](https://x/landen/DZ.html)\n"
+          "- **[Spanje](https://x/landen/ES.html)**\n    - Moroccan man shot dead in Spain\n")
+    uit = _zie_op_deze_pagina(_met_filtergegevens(markdown.markdown(md)))
+    assert uit.count('id="land-ES"') == 1 and 'href="#land-ES"' in uit
+    assert uit.index('id="land-ES"') > uit.index("Marokko")  # het nieuwsblok, niet de wijziging erboven
+    assert 'href="https://x/landen/DZ.html"' in uit  # Algerije staat niet op de pagina
