@@ -252,12 +252,15 @@ ALTIJD_WEG: dict[str, str] = {
         "opinie of commentaar (label van het medium)",
     r"[|–—-]\s*(opinion|commentary|editorial|op-ed|analysis)\s*$": "opinie of commentaar (label van het medium)",
     # Een vraag na de dubbele punt is een beschouwing ('…: Is it a silver bullet?', '…: A PR coup … or …?').
-    r"[:;]\s+(is|are|can|could|will|would|should|does|do|did|has|have|what|why|how|who|a|an|the)\b[^:;]*\?\W*$":
+    # 08-12-2026 ook na een streep ('The Global Story | Will the Iran war derail …?').
+    r"[:;|]\s+(is|are|can|could|will|would|should|does|do|did|has|have|what|why|how|who|a|an|the)\b[^:;|]*\?\W*$":
         "beschouwing (vraag na de dubbele punt)",
     # 06-12-2026: achtergrondverhaal ('The bizarre US plan to build a giant nuclear missile base …') en beeldspraak
     # ('Israel marching toward disaster').
     r"^\W*the (bizarre|strange|secret|untold|forgotten|incredible|surprising|curious|remarkable)\b":
         "achtergrondverhaal",
+    # 08-12-2026: overzichtspagina van een medium, geen bericht ('Ukraine War | Latest News & Updates').
+    r"\|\s*latest news\s*(&|and)\s*updates\W*$": "overzichtspagina van het medium",
     r"\b(toward|towards|heading for|headed for|recipe for)\s+(a\s+)?disaster\b": "beeldspraak ('toward disaster')",
 }
 _ALTIJD = [(re.compile(p, re.IGNORECASE), uitleg) for p, uitleg in ALTIJD_WEG.items()]
@@ -267,6 +270,7 @@ STERK_WEG_WOORDEN = [
     "football", "soccer", "cricket", "rugby", "basketball", "tennis", "golf", "f1", "formula 1", "grand prix",
     "match", "league", "olympic", "olympics", "world cup", "fifa", "round of 16", "u-17", "tournament",
     "century", "consolation", "wicket", "stokes", "teammate", "teammates",
+    "judo", "grand slam",
     # Bewust níet: 'training' (training camp), 'captain' (scheepskapitein), 'ashes' (reduced to ashes).
 ]
 STERK_WEG = _patroon(STERK_WEG_WOORDEN)
