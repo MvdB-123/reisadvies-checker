@@ -42,12 +42,13 @@ Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die pas
    - `\bdrone shows?\b`: lichtshow met drones
    - `^\W*(opinion|commentary|comment|editorial|op-ed|column|analysis|perspective|viewpoint)\s*[|:•–—-]`: opinie of commentaar (label van het medium)
    - `[|–—-]\s*(opinion|commentary|editorial|op-ed|analysis)\s*$`: opinie of commentaar (label van het medium)
-   - `[:;]\s+(is|are|can|could|will|would|should|does|do|did|has|have|what|why|how|who|a|an|the)\b[^:;]*\?\W*$`: beschouwing (vraag na de dubbele punt)
+   - `[:;|]\s+(is|are|can|could|will|would|should|does|do|did|has|have|what|why|how|who|a|an|the)\b[^:;|]*\?\W*$`: beschouwing (vraag na de dubbele punt)
    - `^\W*the (bizarre|strange|secret|untold|forgotten|incredible|surprising|curious|remarkable)\b`: achtergrondverhaal
+   - `\|\s*latest news\s*(&|and)\s*updates\W*$`: overzichtspagina van het medium
    - `\b(toward|towards|heading for|headed for|recipe for)\s+(a\s+)?disaster\b`: beeldspraak ('toward disaster')
 
 3. **Harde kernwoorden** (zie onder) of een aantal doden ('at least 100 dead', 'kill 14'): de kop blijft.
-4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, olympic, olympics, world cup, fifa, round of 16, u-17, tournament, century, consolation, wicket, stokes, teammate, teammates
+4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, olympic, olympics, world cup, fifa, round of 16, u-17, tournament, century, consolation, wicket, stokes, teammate, teammates, judo, grand slam
    - Ook weg: 'one of the country's worst' (terugblik) en een schorsing in sport ('banned 6 games', '3-match ban'; niet 'games' los, want 'war games' is een militaire oefening) of een opstelling ('team for Fiji clash').
    - Bewust níet: 'training' (training camp), 'captain' (scheepskapitein), 'ashes' (reduced to ashes).
 5. **Overige harde woorden** (zie onder): de kop blijft.
