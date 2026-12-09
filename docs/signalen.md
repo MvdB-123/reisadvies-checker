@@ -41,6 +41,15 @@ en niet alles is relevant voor reizigers; dat staat erbij. Google News is geen o
 veranderen. Persbureaus geciteerd door andere media en de lokale bronnen uit de lijst van de eigenaar
 volgen later.
 
+## 09-12-2026: lokale bronnen Malediven (besluit eigenaar)
+
+Cycloon Kaani bij de Malediven stond niet op het bord: de vaste internationale media schreven erover als nieuws
+over Sri Lanka en India. Toegevoegd: SunOnline International, Edition.mv, Atoll Times en Maldives Independent.
+Getest op de laatste 14 dagen: 17 koppen, waarvan 11 over de cycloon (de eerste op 05-12) en 5 minder belangrijk
+(arrestaties, gestrande toeristen). Afspraak: in de dagelijkse controle bijhouden of lokale bronnen te vaak
+aanslaan op minder belangrijk nieuws. 'male' telt alleen nog als de hoofdstad Malé ('in Male', 'Male area'),
+niet in 'male chicks'.
+
 ## 06-12-2026: prio-landen (verzoek eigenaar: "niet allemaal relevant")
 
 - Weg: achtergrondverhalen ("The bizarre/strange/secret ..."), beeldspraak ("toward disaster"), vragen na een

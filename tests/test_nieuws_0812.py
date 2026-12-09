@@ -53,3 +53,13 @@ def test_typhoon_vliegtuig(kop, weg):
 @pytest.mark.parametrize("kop", ["Typhoon jet crash kills 2 pilots in Saudi Arabia", "Typhoon flights cancelled across Taiwan"])
 def test_typhoon_blijft(kop):
     assert reden_uitgesloten(kop, 2026) == ""
+
+
+def test_maldiven_lokaal_en_male():
+    """09-12-2026: lokale bronnen voor de Malediven; 'male chicks' is niet de hoofdstad Malé."""
+    from reisadvies.signalen import lokale_bronnen, noemt_land
+
+    assert {"english.sun.mv", "edition.mv"} <= {b["domein"] for b in lokale_bronnen()["MV"]}
+    assert not noemt_land("MV", "EU proposes cage ban for poultry, end to systematic killing of male chicks")
+    assert noemt_land("MV", "Protest turns violent in Male")
+    assert noemt_land("MV", "Bridge will be closed if wind speeds exceed 40mph in Male’ area")
