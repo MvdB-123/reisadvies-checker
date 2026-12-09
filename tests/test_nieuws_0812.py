@@ -37,3 +37,19 @@ def test_blijft(kop):
 ])
 def test_sporttermen(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # 09-12-2026: Typhoon is hier het gevechtsvliegtuig.
+    ("Turkish pilot completes first solo Typhoon flight in UK", True),
+    ("Turkey buys 20 Eurofighter jets from UK", True),
+    ("Typhoon Kalmaegi forces flight cancellations in the Philippines", False),
+    ("Typhoon kills 12 in Vietnam, flights grounded", False),
+])
+def test_typhoon_vliegtuig(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop", ["Typhoon jet crash kills 2 pilots in Saudi Arabia", "Typhoon flights cancelled across Taiwan"])
+def test_typhoon_blijft(kop):
+    assert reden_uitgesloten(kop, 2026) == ""
