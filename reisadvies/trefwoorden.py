@@ -397,6 +397,9 @@ NIET_VOOR_LAND: dict[str, str] = {
     "TR": r"\b(dead turkey|turkey (bounce|dinner|dinners|day|trot|pardon|pardons|pardoned|sandwich)|"
           r"(serves?|served|serving|carves?|carved|roast|roasted|thanksgiving|wild|frozen) (up )?turkey|turkeys)\b",
     # St Lucia in KwaZulu-Natal (Zuid-Afrika), niet het land Saint Lucia: alleen als Zuid-Afrika in de kop staat.
+    # 'male' als hoofdstad Malé alleen na in/to/from/at/capital of vóór city/area/region/atoll; niet 'male chicks'.
+    "MV": r"(?<!\bin )(?<!\bto )(?<!\bfrom )(?<!\bat )(?<!\bcapital )(?<!\bgreater )\bmale\b"
+          r"(?! (city|area|region|atoll|hulhumale|police|court|airport|harbour|harbor)\b)",
     "LC": r"\b(st|saint) lucia\b(?=.*\b(south africa|south african|kwazulu|zululand|isimangaliso)\b)"
           r"|(?<=south africa).*\b(st|saint) lucia\b",
 }

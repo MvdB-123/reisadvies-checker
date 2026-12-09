@@ -716,5 +716,31 @@
    "type": "Officiële dienst",
    "staatsgebonden": "n.v.t."
   }
+ ],
+ "MV": [
+  {
+   "naam": "SunOnline International",
+   "domein": "english.sun.mv",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Edition.mv",
+   "domein": "edition.mv",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Atoll Times",
+   "domein": "atolltimes.mv",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  },
+  {
+   "naam": "Maldives Independent",
+   "domein": "maldivesindependent.com",
+   "type": "Krant/online",
+   "staatsgebonden": "Nee"
+  }
  ]
 }
