@@ -333,6 +333,14 @@ def _nieuwsbrief(kop: str) -> bool:
     return not (TREFWOORDEN.search(delen[0]) or is_hard(delen[0]))
 
 
+# 09-12-2026: de Eurofighter Typhoon is een gevechtsvliegtuig, geen tyfoon ('Turkish pilot completes first solo
+# Typhoon flight in UK'). Na de doden-check: 'Typhoon jet crash kills 2' blijft. Niet bij hinder ('flights cancelled').
+GEVECHTSVLIEGTUIG = re.compile(r"\beurofighter\b|\btyphoon\s+(jets?|fighters?|flights?|aircraft|squadrons?|pilots?)\b",
+                               re.IGNORECASE)
+VERSTORING = re.compile(r"\b(cancel\w*|grounded|suspend\w*|disrupt\w*|delay\w*|warning|landfall|evacuat\w*)\b",
+                        re.IGNORECASE)
+
+
 def reden_uitgesloten(kop: str, jaar: int) -> str:
     """Waarom een kop niet meetelt ('' = hij telt mee). Zie de lagen hierboven. 'since 2014' en 'than 2014'
     (een vergelijking) tellen niet als terugblik."""
@@ -350,6 +358,8 @@ def reden_uitgesloten(kop: str, jaar: int) -> str:
         return f"uitgesloten woord '{m.group(0).lower()}' (sport)"
     if m := TERUGBLIK_STERK.search(kop):
         return f"terugblik ('{m.group(0)}')"
+    if (m := GEVECHTSVLIEGTUIG.search(kop)) and not VERSTORING.search(kop):
+        return f"gevechtsvliegtuig ('{m.group(0)}'), geen tyfoon"
     if HARD_EXTRA.search(kop):
         return ""
     if m := NIET_RELEVANT.search(kop):
