@@ -271,6 +271,11 @@ STERK_WEG_WOORDEN = [
     "match", "league", "olympic", "olympics", "world cup", "fifa", "round of 16", "u-17", "tournament",
     "century", "consolation", "wicket", "stokes", "teammate", "teammates",
     "judo", "grand slam",
+    # 09-12-2026 (verzoek eigenaar: sporttermen uitsluiten). Bewust níet: 'arsenal' (wapens), 'striker' (staker).
+    "socceroos", "matildas", "wallabies", "all blacks", "springboks", "real madrid", "champions league", "la liga",
+    "bundesliga", "serie a", "nba", "nfl", "mlb", "nhl", "ufc", "wimbledon", "atp", "wta", "athletics",
+    "steeplechase", "sprinter", "goalkeeper", "midfielder", "medallist", "medalist", "mbappé", "mbappe", "messi",
+    "ronaldo", "socceroo",
     # Bewust níet: 'training' (training camp), 'captain' (scheepskapitein), 'ashes' (reduced to ashes).
 ]
 STERK_WEG = _patroon(STERK_WEG_WOORDEN)
