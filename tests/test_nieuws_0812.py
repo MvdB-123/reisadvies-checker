@@ -25,3 +25,15 @@ def test_weg(kop):
 @pytest.mark.parametrize("kop", BLIJFT)
 def test_blijft(kop):
     assert reden_uitgesloten(kop, 2026) == ""
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Verzoek eigenaar 09-12-2026: sporttermen uitsluiten.
+    ("Socceroos-Argentina clash in Perth sunk amid political row", True),
+    ("Mbappé trains indoors as Real Madrid sweats his availability for Arsenal clash", True),
+    ("Ethiopian athletics mourns steeplechase medalist Frehiwot Gesese, found dead at home", True),
+    ("Rebels seize arsenal of weapons after attack on army base", False),
+    ("Striker killed as police fire on protesting miners", False),
+])
+def test_sporttermen(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
