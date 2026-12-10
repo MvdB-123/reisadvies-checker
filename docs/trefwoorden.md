@@ -102,6 +102,7 @@ Overige harde woorden (laag 5: 'Rampen en weer', 'Gezondheid', scheepsrampen, co
 - Mexico: `\bnew mexico\b` telt niet mee.
 - Turkije: `\b(dead turkey|turkey (bounce|dinner|dinners|day|trot|pardon|pardons|pardoned|sandwich)|(serves?|served|serving|carves?|carved|roast|roasted|thanksgiving|wild|frozen) (up )?turkey|turkeys)\b` telt niet mee.
 - Maldiven: `(?<!\bin )(?<!\bto )(?<!\bfrom )(?<!\bat )(?<!\bcapital )(?<!\bgreater )\bmale\b(?! (city|area|region|atoll|hulhumale|police|court|airport|harbour|harbor)\b)` telt niet mee.
+- Guinee: `\bguinea (pigs?|fowls?|worms?)\b` telt niet mee.
 - Saint Lucia: `\b(st|saint) lucia\b(?=.*\b(south africa|south african|kwazulu|zululand|isimangaliso)\b)|(?<=south africa).*\b(st|saint) lucia\b` telt niet mee.
 
 ## Extra namen per land

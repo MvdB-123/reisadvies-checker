@@ -63,3 +63,11 @@ def test_maldiven_lokaal_en_male():
     assert not noemt_land("MV", "EU proposes cage ban for poultry, end to systematic killing of male chicks")
     assert noemt_land("MV", "Protest turns violent in Male")
     assert noemt_land("MV", "Bridge will be closed if wind speeds exceed 40mph in Male’ area")
+
+
+def test_guinea_pigs_niet_guinee():
+    """10-12-2026: 'guinea pigs' (cavia's) is niet Guinee."""
+    from reisadvies.signalen import noemt_land
+
+    assert not noemt_land("GN", "St Helens murder accused's guinea pigs claim a final insult, court told")
+    assert noemt_land("GN", "Guinea junta cracks down on protests in Conakry")
