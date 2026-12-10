@@ -400,6 +400,8 @@ NIET_VOOR_LAND: dict[str, str] = {
     # 'male' als hoofdstad Malé alleen na in/to/from/at/capital of vóór city/area/region/atoll; niet 'male chicks'.
     "MV": r"(?<!\bin )(?<!\bto )(?<!\bfrom )(?<!\bat )(?<!\bcapital )(?<!\bgreater )\bmale\b"
           r"(?! (city|area|region|atoll|hulhumale|police|court|airport|harbour|harbor)\b)",
+    # 10-12-2026: cavia's en parelhoenders, niet het land ('St Helens murder accused's guinea pigs …').
+    "GN": r"\bguinea (pigs?|fowls?|worms?)\b",
     "LC": r"\b(st|saint) lucia\b(?=.*\b(south africa|south african|kwazulu|zululand|isimangaliso)\b)"
           r"|(?<=south africa).*\b(st|saint) lucia\b",
 }
