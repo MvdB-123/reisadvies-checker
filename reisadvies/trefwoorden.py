@@ -269,7 +269,7 @@ STERK_WEG_WOORDEN = [
     # sport (ook als er 'storm' of 'drought' in staat: 'Fiji Rugby halts training due to El Niño drought')
     "football", "soccer", "cricket", "rugby", "basketball", "tennis", "golf", "f1", "formula 1", "grand prix",
     "match", "league", "olympic", "olympics", "world cup", "fifa", "round of 16", "u-17", "tournament",
-    "century", "consolation", "wicket", "stokes", "teammate", "teammates",
+    "century", "consolation", "wicket", "wickets", "innings", "stokes", "starc", "teammate", "teammates",
     "judo", "grand slam",
     # 09-12-2026 (verzoek eigenaar: sporttermen uitsluiten). Bewust níet: 'arsenal' (wapens), 'striker' (staker).
     "socceroos", "matildas", "wallabies", "all blacks", "springboks", "real madrid", "champions league", "la liga",

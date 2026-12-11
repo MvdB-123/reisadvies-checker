@@ -71,3 +71,13 @@ def test_guinea_pigs_niet_guinee():
 
     assert not noemt_land("GN", "St Helens murder accused's guinea pigs claim a final insult, court told")
     assert noemt_land("GN", "Guinea junta cracks down on protests in Conakry")
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Melding 11-12-2026: cricketverslagen zonder het woord 'cricket'.
+    ("New Zealand steadies at 148-2 after Starc's first-over strike for Australia on Day 2", True),
+    ("Australia take six wickets before lunch", True),
+    ("Cyclone kills 12 in Australia's north", False),
+])
+def test_cricket_1112(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
