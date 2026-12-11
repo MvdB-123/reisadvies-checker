@@ -91,3 +91,13 @@ def test_zie_springt_naar_land_op_deze_pagina():
     assert uit.count('id="land-ES"') == 1 and 'href="#land-ES"' in uit
     assert uit.index('id="land-ES"') > uit.index("Marokko")  # het nieuwsblok, niet de wijziging erboven
     assert 'href="https://x/landen/DZ.html"' in uit  # Algerije staat niet op de pagina
+
+
+def test_exclusive_documents_show_is_geen_onderwerp():
+    # Melding 11-12-2026: een kerncentrale in Rusland en een mijnongeval in Chili werden één voorval.
+    uit = bundel([
+        _s("EXCLUSIVE: Russian nuclear plant blast killed scientists behind experimental military project, "
+           "documents show", "Reuters", 0),
+        _s("EXCLUSIVE: Chile regulator charges Codelco over mine accident, document shows", "Reuters", 6),
+    ])
+    assert len(uit) == 2

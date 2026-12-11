@@ -610,6 +610,9 @@ toll rise rises rising old all
 wounded hurt ambassador ambassadors summon summons summoned
 detained detains arrested arrests arrest
 """.split())
+# 11-12-2026: de formules 'EXCLUSIVE:', 'documents show' en 'sources say' zijn geen onderwerp (een kerncentrale in
+# Rusland en een mijnongeval in Chili werden één voorval). Alleen de vaste formule: 'air show' blijft onderscheidend.
+_FORMULE = re.compile(r"\bexclusive\b|\bdocuments? show(s|ed)?\b|\bsources? (say|says|said)\b", re.IGNORECASE)
 # Gewone trefwoorden (ronde 2): de algemene woorden over geweld tellen niet als onderscheidend. Specifieke
 # termen (cyberattack, protest, flood, ebola …) wel.
 from .trefwoorden import CATEGORIEEN as _CAT  # noqa: E402
@@ -669,7 +672,7 @@ def _woorden(kop: str) -> set[str]:
     # 'US' en 'UK' in hoofdletters zijn landen, 'us' is ook een voornaamwoord: voluit schrijven.
     kop = re.sub(r"\bU\.?S\.?(?=\W|$)", "United States", kop)
     kop = re.sub(r"\bU\.?K\.?(?=\W|$)", "United Kingdom", kop)
-    kop = kop.lower().replace("\u2019", "'").replace("'s", "")
+    kop = _FORMULE.sub(" ", kop).lower().replace("\u2019", "'").replace("'s", "")
     return {_stam(w) for w in re.findall(r"[a-z0-9]+", kop) if w not in _STOP and (len(w) > 1 or w.isdigit())}
 
 
