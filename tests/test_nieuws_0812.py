@@ -81,3 +81,13 @@ def test_guinea_pigs_niet_guinee():
 ])
 def test_cricket_1112(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Verzoek eigenaar 11-12-2026: vallende sterren (Marokko) zijn geen schietpartij.
+    ("Morocco could see up to 50 shooting stars an hour as the year’s strongest meteor shower peaks this weekend", True),
+    ("Shooting at Shooting Star bar kills 3", False),
+    ("Police shooting in Rabat leaves 2 dead", False),
+])
+def test_vallende_sterren(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg

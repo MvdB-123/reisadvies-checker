@@ -340,6 +340,10 @@ GEVECHTSVLIEGTUIG = re.compile(r"\beurofighter\b|\btyphoon\s+(jets?|fighters?|fl
 VERSTORING = re.compile(r"\b(cancel\w*|grounded|suspend\w*|disrupt\w*|delay\w*|warning|landfall|evacuat\w*)\b",
                         re.IGNORECASE)
 
+# 11-12-2026: 'shooting stars' is een meteorenregen, geen schietpartij ('Morocco could see up to 50 shooting stars an
+# hour as the year's strongest meteor shower peaks'). Weg, tenzij er zonder die woorden nog een hard woord in staat.
+STERRENKUNDE = re.compile(r"\bshooting stars?\b|\bmeteor showers?\b", re.IGNORECASE)
+
 
 def reden_uitgesloten(kop: str, jaar: int) -> str:
     """Waarom een kop niet meetelt ('' = hij telt mee). Zie de lagen hierboven. 'since 2014' en 'than 2014'
@@ -350,6 +354,10 @@ def reden_uitgesloten(kop: str, jaar: int) -> str:
     for p, uitleg in _ALTIJD:
         if m := p.search(kop):
             return f"uitgesloten zinsdeel '{m.group(0)}' ({uitleg})"
+    if m := STERRENKUNDE.search(kop):
+        rest = STERRENKUNDE.sub(" ", kop)
+        if not (HARD_KERN.search(rest) or _DODEN.search(rest) or HARD_EXTRA.search(rest)):
+            return f"sterrenkunde ('{m.group(0)}'), geen schietpartij"
     if HARD_KERN.search(kop) or _DODEN.search(kop):
         return ""
     if m := SPORT_SCHORSING.search(kop):
