@@ -3,3 +3,6 @@
 {"iso": "ET", "naam": "Ethiopië", "regels": ["Nederland: aantal afwijkende gebieden 13 → 14"], "tijd": "2026-12-07T19:44:40.664010+00:00"}
 {"iso": "NP", "naam": "Nepal", "regels": ["Canada: strengste gebied oranje → geen"], "tijd": "2026-12-07T19:44:40.664010+00:00"}
 {"iso": "CO", "naam": "Colombia", "regels": ["Nederland: aantal afwijkende gebieden 21 → 22"], "tijd": "2026-12-11T05:46:02.511928+00:00"}
+{"iso": "BB", "naam": "Barbados", "regels": ["Verenigde Staten: landelijk groen → geel"], "tijd": "2026-12-12T05:46:19.777962+00:00"}
+{"iso": "MR", "naam": "Mauritanië", "regels": ["Nederland: aantal afwijkende gebieden 6 → 8"], "tijd": "2026-12-12T05:46:19.777962+00:00"}
+{"iso": "OM", "naam": "Oman", "regels": ["Verenigde Staten: strengste gebied geen → rood"], "tijd": "2026-12-12T05:46:19.777962+00:00"}
