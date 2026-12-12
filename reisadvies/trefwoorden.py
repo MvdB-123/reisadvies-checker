@@ -271,6 +271,8 @@ STERK_WEG_WOORDEN = [
     "match", "league", "olympic", "olympics", "world cup", "fifa", "round of 16", "u-17", "tournament",
     "century", "consolation", "wicket", "wickets", "innings", "stokes", "starc", "teammate", "teammates",
     "judo", "grand slam",
+    # 12-12-2026: boksen (niet los "boxing": Boxing Day). "Anthony Joshua and Tyson Fury clash in biggest fight …".
+    "boxer", "boxers", "boxing match", "boxing history", "tyson fury", "anthony joshua",
     # 09-12-2026 (verzoek eigenaar: sporttermen uitsluiten). Bewust níet: 'arsenal' (wapens), 'striker' (staker).
     "socceroos", "matildas", "wallabies", "all blacks", "springboks", "real madrid", "champions league", "la liga",
     "bundesliga", "serie a", "nba", "nfl", "mlb", "nhl", "ufc", "wimbledon", "atp", "wta", "athletics",
