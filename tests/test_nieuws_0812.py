@@ -91,3 +91,12 @@ def test_cricket_1112(kop, weg):
 ])
 def test_vallende_sterren(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Melding 12-12-2026: boksen.
+    ("Anthony Joshua and Tyson Fury clash in biggest fight in British boxing history", True),
+    ("Boxing Day floods hit northern England", False),
+])
+def test_boksen(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
