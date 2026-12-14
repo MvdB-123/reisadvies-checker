@@ -18,6 +18,7 @@ niet mee.
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import UTC, datetime
 from functools import lru_cache
@@ -195,13 +196,34 @@ def parse(id_: str, v: dict, iso: str) -> Advies:
     return adv
 
 
+# 14-12-2026 (verzoek eigenaar: zuiniger ophalen): de details van de vorige ronde (de-cache.json). Een land
+# wordt alleen opnieuw opgehaald als 'lastModified' in de index anders is. De index zelf komt elke ronde live.
+VORIGE: dict[str, dict] = {}  # id -> details van de vorige ronde
+OPGEHAALD: dict[str, dict] = {}  # id -> details van deze ronde (voor de-cache.json)
+HERGEBRUIKT: set[str] = set()
+
+
+def laad_vorige(pad) -> None:
+    try:
+        with open(pad, encoding="utf-8") as f:
+            VORIGE.update(json.load(f))
+    except (OSError, ValueError):
+        pass
+
+
 def ophalen(iso: str) -> Advies:
     rij = index().get(iso)
     if not rij:
         return niet_gevonden("de", iso, WEB)
-    id_, _ = rij
-    # Altijd de details ophalen: afraden staat alleen in de tekst, niet in de vlaggen.
-    v = http.json(f"{API}/{id_}")["response"][id_]
+    id_, kort = rij
+    # De details zijn nodig: afraden staat alleen in de tekst, niet in de vlaggen.
+    oud = VORIGE.get(id_)
+    if oud and kort.get("lastModified") and oud.get("lastModified") == kort["lastModified"] and oud.get("content"):
+        v = oud
+        HERGEBRUIKT.add(id_)
+    else:
+        v = http.json(f"{API}/{id_}")["response"][id_]
+    OPGEHAALD[id_] = v
     return parse(id_, v, iso)
 
 
