@@ -702,11 +702,12 @@ VOORVAL_PAREN = {
 _PAAR_PATROON = {k: (re.compile(a, re.I), re.compile(b, re.I)) for k, (a, b) in VOORVAL_PAREN.items()}
 # 14-12-2026 (verzoek eigenaar): een ontploffing bij een fabriek of depot is één voorval, ook als de koppen weinig
 # woorden delen ('Serbia explosion: Death toll rises to 14' en 'Serbia blast survivors recall shock'). Telt als
-# de kop een fabriekswoord heeft of '<land> explosion/blast' (niet 'Brazil blasts …': dat is 'bekritiseert'). Niet bij een aanval (drones, raketten, bommen):
+# de kop een fabriekswoord of slachtofferwoord heeft ('death toll from blasts rises to 14') of '<land> explosion/blast' (niet 'Brazil blasts …': dat is 'bekritiseert'). Niet bij een aanval (drones, raketten, bommen):
 # in een oorlog zijn ontploffingen in hetzelfde land vaak verschillende voorvallen.
 _EXPLOSIE = re.compile(r"\b(?:explosions?|blasts?)\b", re.I)
 _EXPLOSIE_PLEK = re.compile(r"\b(?:factory|factories|plant|depot|munitions|explosives|industrial|facility|facilities"
-                            r"|warehouse|refinery)\b", re.I)
+                            r"|warehouse|refinery|defen[cs]e sites?|death toll|deadly|killed|kills|dead|injured"
+                            r"|injures|survivors|victims)\b", re.I)
 _AANVAL = re.compile(r"\b(?:drones?|strikes?|attacks?|attacked|missiles?|shelling|bombs?|bombing|rockets?|shells?"
                      r"|suicide|terror\w*|gunmen|militants?)\b", re.I)
 
