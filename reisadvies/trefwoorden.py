@@ -350,6 +350,15 @@ STERRENKUNDE = re.compile(r"\bshooting stars?\b|\bmeteor showers?\b", re.IGNOREC
 # Weg als er zonder 'Dead Sea' geen enkel trefwoord meer in de kop staat.
 PLAATS_MET_TREFWOORD = re.compile(r"\bdead sea\b", re.IGNORECASE)
 
+# 14-12-2026 (verzoek eigenaar: archeologie hoeft niet). Ook met 'storm' of 'flood' erin ('Storm Reveals Ancient
+# Marble Horse Head'); niet bij doden of een hard woord (die check gaat vóór).
+ARCHEOLOGIE = re.compile(
+    r"\barchaeolog\w*|\barcheolog\w*|\bexcavations?\b|\bfossils?\b|\bdinosaurs?\b"
+    r"|\bancient\s+(marble|statues?|ruins|tombs?|artifacts?|artefacts?|mosaics?|shipwrecks?|coins?|skeletons?"
+    r"|remains|pottery|relics?|horse head|head)\b",
+    re.IGNORECASE,
+)
+
 
 def reden_uitgesloten(kop: str, jaar: int) -> str:
     """Waarom een kop niet meetelt ('' = hij telt mee). Zie de lagen hierboven. 'since 2014' en 'than 2014'
@@ -372,6 +381,8 @@ def reden_uitgesloten(kop: str, jaar: int) -> str:
         return f"uitgesloten zinsdeel '{m.group(0)}' (sport: schorsing of opstelling)"
     if m := STERK_WEG.search(kop):
         return f"uitgesloten woord '{m.group(0).lower()}' (sport)"
+    if m := ARCHEOLOGIE.search(kop):
+        return f"archeologie ('{m.group(0)}')"
     if m := TERUGBLIK_STERK.search(kop):
         return f"terugblik ('{m.group(0)}')"
     if (m := GEVECHTSVLIEGTUIG.search(kop)) and not VERSTORING.search(kop):
