@@ -116,3 +116,14 @@ def test_bolivia_in_australie():
     from reisadvies.signalen import noemt_land
     assert not noemt_land("BO", "Bushfire | NEW ENGLAND HWY, BOLIVIA")
     assert noemt_land("BO", "Protests block roads in Bolivia")
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Verzoek eigenaar 14-12-2026: archeologie hoeft niet.
+    ("Storm Reveals Ancient Marble Horse Head", True),
+    ("Archaeologists unearth Roman villa after floods in Turkey", True),
+    ("Ancient temple collapses in storm, killing 5", False),
+    ("Floods hit Ancient city of Petra, tourists evacuated", False),
+])
+def test_archeologie(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
