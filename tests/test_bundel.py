@@ -135,3 +135,40 @@ def test_land_blasts_is_kritiek_geen_explosie():
     from reisadvies.signalen import _ramp
     soorten, _ = _ramp("Brazil blasts 'unacceptable' new US tariff proposals", [], ["brazil"])
     assert "explosie" not in soorten
+
+
+def _k(iso, koppen):
+    return [Signaal("nieuws", iso, T - timedelta(hours=u), k, f"https://x/{n}", "BBC") for n, (k, u) in enumerate(koppen)]
+
+
+def test_storm_met_naam_een_voorval():
+    # Verzoek eigenaar 14-12-2026: Cyclone Kaani stond 7 keer los bij de Malediven.
+    uit = bundel(_k("MV", [
+        ("Pakistan to send humanitarian aid to Maldives after Cyclone Kaani", 0),
+        ("Cyclone Kaani cancels 65% of Maldivian flights, disrupting travel for 2,200 passengers", 11),
+        ("MTCC drained 140,000 tonnes of floodwater from Male' during Cyclone Kaani", 14),
+        ("Cyclone Kaani: Sri Lanka prepared to aid Maldives", 19),
+        ("Cyclone Kaani: tracking the storm as it moves away from the Maldives", 56),
+        ("Cook Islands braces for Cyclone Yani", 2),
+    ]))
+    assert len(uit) == 2
+
+
+def test_aardbeving_in_land_een_voorval():
+    uit = bundel(_k("CN", [
+        ("Earthquake in northwest China kills at least 62, damages thousands of houses", 0),
+        ("China earthquake kills at least 61: Why Gansu region is so vulnerable", 6),
+        ("Scores killed as earthquake strikes mountainous Chinese region", 6),
+        ("Magnitude-5.8 earthquake kills at least 62 people in China", 12),
+        ("China to open new Xiamen airport just across from Taiwan in January", 11),
+    ]))
+    assert len(uit) == 2
+
+
+def test_zelfde_kop_altijd_samen():
+    uit = bundel(_k("CO", [
+        ("Six Colombian soldiers killed in attack near Venezuelan border", 0),
+        ("Colombia’s president declares 20 FARC rebels killed in gang camp strike", 1),
+        ("Six Colombian soldiers killed in attack near Venezuelan border", 3),
+    ]))
+    assert len(uit) == 2
