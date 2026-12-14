@@ -101,3 +101,37 @@ def test_exclusive_documents_show_is_geen_onderwerp():
         _s("EXCLUSIVE: Chile regulator charges Codelco over mine accident, document shows", "Reuters", 6),
     ])
     assert len(uit) == 2
+
+
+def test_explosie_bij_fabriek_een_voorval():
+    # Verzoek eigenaar 14-12-2026: de explosie in Servië stond 5 keer los op het bord.
+    koppen = [
+        ("Serbia increases security at military facilities following deadly blasts, acting president says", 2),
+        ("Newshour | Serbia tightens security after munitions explosion", 6),
+        ("Serbia explosion: Death toll rises to 14 as thousands still displaced", 8),
+        ("Serbia explosion: What we know about deadly blast at Prva Iska factory in Barič", 9),
+        ("‘Sheer luck we’re still alive’: Serbia blast survivors recall shock, horror", 13),
+        ("Record-low Danube flow exposes drought impact across Serbia", 40),
+    ]
+    uit = bundel([Signaal("nieuws", "RS", T - timedelta(hours=u), k, f"https://x/{u}", "BBC") for k, u in koppen])
+    assert len(uit) == 2
+
+
+def test_explosies_in_oorlog_niet_samen():
+    uit = bundel([
+        _s("Ukrainian drones hit Russian refinery, blast reported", "Reuters", 0),
+        _s("Explosion at Russian chemical plant after missile strike", "AP", 20),
+    ])
+    assert len(uit) == 2
+
+
+def test_nhk_is_geen_japan():
+    from reisadvies.signalen import noemt_land
+    assert not noemt_land("JP", "Israeli protesters rally against new government | NHK WORLD-JAPAN News")
+    assert noemt_land("JP", "Earthquake hits Japan | NHK WORLD-JAPAN News")
+
+
+def test_land_blasts_is_kritiek_geen_explosie():
+    from reisadvies.signalen import _ramp
+    soorten, _ = _ramp("Brazil blasts 'unacceptable' new US tariff proposals", [], ["brazil"])
+    assert "explosie" not in soorten
