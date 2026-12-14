@@ -127,3 +127,21 @@ def test_bolivia_in_australie():
 ])
 def test_archeologie(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Akkoord eigenaar 14-12-2026: terugblik op een decennium.
+    ("How the 1960s shaped Kenya's politics", True),
+    ("Worst floods since the 1990s hit Kenya", False),
+    ("Fewer tourists than in the 1980s", False),
+    ("Kenya plans new railway for the 2020s", False),
+    ("1990s war crimes suspect arrested, 3 killed in shootout", False),
+])
+def test_decennium(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+def test_washington_in_engeland():
+    from reisadvies.signalen import noemt_land
+    assert not noemt_land("US", "Invasive crayfish found at Washington Wetland Centre")
+    assert noemt_land("US", "Storm hits Washington state, thousands without power")

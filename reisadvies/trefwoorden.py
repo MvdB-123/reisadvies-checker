@@ -359,6 +359,11 @@ ARCHEOLOGIE = re.compile(
     re.IGNORECASE,
 )
 
+# 14-12-2026 (akkoord eigenaar): terugblik op een eerder decennium ('the 1960s'). Niet bij een vergelijking
+# ('worst floods since the 1990s', 'more than in the 1980s'), en niet bij doden of een hard woord.
+_DECENNIUM = re.compile(r"(?<!since )(?<!since the )(?<!than )(?<!than the )(?<!than in the )\b(1[89]\d0|20\d0)s\b",
+                        re.IGNORECASE)
+
 
 def reden_uitgesloten(kop: str, jaar: int) -> str:
     """Waarom een kop niet meetelt ('' = hij telt mee). Zie de lagen hierboven. 'since 2014' en 'than 2014'
@@ -381,6 +386,8 @@ def reden_uitgesloten(kop: str, jaar: int) -> str:
         return f"uitgesloten zinsdeel '{m.group(0)}' (sport: schorsing of opstelling)"
     if m := STERK_WEG.search(kop):
         return f"uitgesloten woord '{m.group(0).lower()}' (sport)"
+    if (m := _DECENNIUM.search(kop)) and int(m.group(1)) < jaar // 10 * 10:
+        return f"terugblik ('{m.group(0)}')"
     if m := ARCHEOLOGIE.search(kop):
         return f"archeologie ('{m.group(0)}')"
     if m := TERUGBLIK_STERK.search(kop):
@@ -413,7 +420,9 @@ TE_BREED: dict[str, set[str]] = {"CG": {"congo"}}
 # gezocht wordt. 'Anglo American' is een mijnbedrijf, geen Amerikaans nieuws.
 NIET_VOOR_LAND: dict[str, str] = {
     "US": r"\b(anglo|latin|south|central|north|african|somali|asian|native|arab|mexican|chinese|indian|korean"
-          r"|japanese|cuban|haitian) american\b",
+          r"|japanese|cuban|haitian) american\b"
+          # 14-12-2026: Washington in Noordoost-Engeland ('Washington Wetland Centre crayfish')
+          r"|\bwashington (wetland|wwt)\b|\bwashington,? (tyne and wear|sunderland)\b",
     "GE": r"\bgeorgia (tech|state|bulldogs)\b",
     # 14-12-2026: Bolivia is ook een plaats in New South Wales ('Bushfire | NEW ENGLAND HWY, BOLIVIA', ABC).
     "BO": r"\b(hwy|highway|rd|road)\W+bolivia\b",
