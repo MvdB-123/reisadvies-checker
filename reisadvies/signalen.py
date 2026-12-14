@@ -715,17 +715,31 @@ _AANVAL = re.compile(r"\b(?:drones?|strikes?|attacks?|attacked|missiles?|shellin
 _GEWOON_STAM = {_stam(w) for w in GEWOON if w not in _ZELFDE_WOORD} | (set(GEWOON) - set(_ZELFDE_WOORD))
 
 
+# 14-12-2026 (verzoek eigenaar: minder herhaling): een storm met een naam ('Cyclone Kaani') is één voorval, waar
+# hij ook is; bij een aardbeving telt de naam van het land ook als plek ('earthquake in northwest China').
+# Niet los 'storm': ook een werkwoord ('Militants storm Canadian-run gold mine') en 'Storm Shadow' (raket).
+_STORMNAAM = re.compile(r"\b(?i:cyclone|hurricane|typhoon|tropical storm)\s+([A-Z][a-z]{2,})\b")
+_GEEN_STORMNAAM = {"Warning", "Warnings", "Season", "Damage", "Surge", "Watch", "Death", "Deaths", "Hits", "Kills",
+                   "Leaves", "Brings", "Lashes", "Batters", "Makes", "Victims", "Relief", "Recovery", "Aid", "Toll",
+                   "Alert", "Alerts", "Shelter", "Shelters", "Center", "Centre", "Path", "Track", "Tracker", "The",
+                   "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Season"}
+
+
 def _ramp(kop: str, plekken: list[str], landnamen: list[str] = ()) -> tuple[set[str], set[str]]:
     """(soorten ramp of voorval, plekken) in een kop."""
     norm = f" {normaliseer(kop)} "
     soorten = {k for k, p in _RAMP_PATROON.items() if p.search(kop)}
+    namen = {m.group(1).lower() for m in _STORMNAAM.finditer(kop) if m.group(1) not in _GEEN_STORMNAAM}
+    if namen:
+        return {f"storm:{n}" for n in namen}, {"naam"}  # alleen de naam: Kaani en Yani zijn verschillende stormen
     paren = {k for k, (a, b) in _PAAR_PATROON.items() if a.search(kop) and b.search(kop)}
     plek = {p for p in plekken if f" {p} " in norm}
     if _EXPLOSIE.search(kop) and not _AANVAL.search(kop) and (
             _EXPLOSIE_PLEK.search(kop) or any(re.search(rf" {re.escape(n)} (?:explosions?|blast)\b", norm) for n in landnamen)):
         paren.add("explosie")
-    if paren:
-        plek |= {f"land:{n}" for n in landnamen if f" {n} " in norm}
+    if paren or "beving" in soorten:
+        # 'China' en 'Chinese' zijn hetzelfde land (bundel werkt per land)
+        plek |= {"land" for n in landnamen if f" {n} " in norm}
     return soorten | paren, plek
 
 
@@ -827,6 +841,12 @@ def bundel(berichten: list[Signaal]) -> list[Signaal]:
         # De groep waar de kop gemiddeld het meest op lijkt (gemiddeld over álle koppen in de groep, zodat een
         # groep niet via één tussenkop uitdijt naar een ander voorval).
         score, beste = max(((sum(lijkt(j) for j in g) / len(g), n) for n, g in enumerate(groepen)), default=(0.0, -1))
+        # 14-12-2026: dezelfde kop binnen ZELFDE_UREN (artikel opnieuw geplaatst) hoort altijd bij dezelfde groep.
+        gelijk = [n for n, g in enumerate(groepen) if any(
+            normaliseer(berichten[j].kop) == normaliseer(s.kop)
+            and abs((berichten[j].datum - s.datum).total_seconds()) <= ZELFDE_UREN * 3600 for j in g)]
+        if gelijk:
+            score, beste = 1.0, gelijk[0]
         if score >= ZELFDE_DREMPEL:
             groepen[beste].append(i)
         else:
