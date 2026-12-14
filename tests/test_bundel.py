@@ -181,3 +181,22 @@ def test_explosie_met_slachtoffers_een_voorval():
         ("Blast at Serbia explosives factory kills 11 and injures more than 1,700", 30),
     ]))
     assert len(uit) == 1
+
+
+def test_zelfde_kop_bij_twee_landen_een_keer_volledig():
+    from reisadvies.melding import verdeel
+    kop = "Six Colombian soldiers killed in attack near Venezuelan border"
+    a = Signaal("nieuws", "CO", T, kop, "https://aj/1", "Al Jazeera")
+    b = Signaal("nieuws", "VE", T - timedelta(hours=3), kop, "https://aj/2", "Al Jazeera")
+    zie, verhuisd, _, _ = verdeel({"CO": [a], "VE": [b]})
+    assert ("VE", "https://aj/2") in zie and zie[("VE", "https://aj/2")][0] == "CO"
+    assert not verhuisd
+
+
+def test_zelfde_kop_twee_keer_bij_een_land():
+    from reisadvies.melding import verdeel
+    kop = "Six Colombian soldiers killed in attack near Venezuelan border"
+    a = Signaal("nieuws", "CO", T, kop, "https://aj/1", "Al Jazeera")
+    b = Signaal("nieuws", "CO", T - timedelta(hours=3), kop, "https://aj/2", "Al Jazeera")
+    _, _, extra_ook, verborgen = verdeel({"CO": [a, b]})
+    assert len(verborgen) == 1 and sum(len(v) for v in extra_ook.values()) == 1
