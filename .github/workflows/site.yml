@@ -54,6 +54,7 @@ jobs:
           curl -fsSL "${{ steps.pages.outputs.base_url }}/data.json" -o vorige.json || echo "Geen vorige ronde."
           curl -fsSL "${{ steps.pages.outputs.base_url }}/geschiedenis.json" -o geschiedenis.json || echo "Geen geschiedenis."
           curl -fsSL "${{ steps.pages.outputs.base_url }}/au-cache.json" -o au-cache.json || echo "Geen au-cache."
+          curl -fsSL "${{ steps.pages.outputs.base_url }}/de-cache.json" -o de-cache.json || echo "Geen de-cache."
 
       # Opgeslagen DeepL-vertalingen (bewaard tussen de rondes, zodat alleen nieuwe of gewijzigde teksten
       # tekens kosten). De sleutel hoort bij het gratis abonnement (eindigt op :fx) en staat als geheim in
@@ -69,6 +70,7 @@ jobs:
         if: ${{ !inputs.land }}
         env:
           AU_CACHE: au-cache.json
+          DE_CACHE: de-cache.json
           DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
         run: python -m reisadvies site --uit site --vorige vorige.json --vertalingen vertalingen.json --geschiedenis geschiedenis.json ${{ inputs.melding && '--dagelijks' || '' }}
 
@@ -80,7 +82,7 @@ jobs:
         run: |
           mkdir -p site/landen
           base="${{ steps.pages.outputs.base_url }}"
-          for f in index.html data.json geschiedenis.json melding.md melding-titel.txt melding.html au-cache.json; do
+          for f in index.html data.json geschiedenis.json melding.md melding-titel.txt melding.html au-cache.json de-cache.json; do
             curl -fsSL "$base/$f" -o "site/$f" || echo "ontbreekt: $f"
           done
           for iso in $(python -c "import json; print(' '.join(r['iso'] for r in json.load(open('site/data.json'))))"); do

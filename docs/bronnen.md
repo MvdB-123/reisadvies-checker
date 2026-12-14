@@ -21,7 +21,7 @@ frontend kan de gegevens ophalen zonder zelf een server nodig te hebben.
 | Nederland | direct | eigen reisadvies, referentiepunt |
 | Verenigd Koninkrijk | direct | wijzigingsdatum machineleesbaar in de pagina |
 | Frankrijk | direct | verwijst door, doorverwijzing volgen |
-| Duitsland | direct | verwijst door, doorverwijzing volgen |
+| Duitsland | direct | open-data-API; details alleen opnieuw bij een nieuwe lastModified (zie hieronder) |
 | Denemarken | direct | |
 | Oostenrijk | direct | |
 | Canada | direct | |
@@ -29,6 +29,13 @@ frontend kan de gegevens ophalen zonder zelf een server nodig te hebben.
 | Verenigde Staten | via feed | alle landen in één bestand, zie hieronder |
 | Australië | via leesdienst (in de cloud) | weigert datacenters; zie hieronder |
 | Zweden | direct | UD's lijst van avrådan op regeringen.se |
+
+## Duitsland — zuinig ophalen (14-12-2026)
+
+Sinds 13-12-2026 stuurt het Auswärtiges Amt automatische opvragingen door naar een botcontrole
+(`/.enodia/challenge`). Die omzeilen we niet. Op verzoek van de eigenaar halen we wel zuiniger op: de index
+(`/opendata/travelwarning`) komt elke ronde live, de details per land alleen als `lastModified` anders is dan in
+de vorige ronde (`de-cache.json` op de site). Lukt de index niet, dan staat Duitsland op 'niet opgehaald'.
 
 ## Verenigde Staten — de beste bron
 

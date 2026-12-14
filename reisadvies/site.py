@@ -170,6 +170,10 @@ def bouw(
 
     if os.environ.get("AU_CACHE"):
         au_bron.laad_vorige(os.environ["AU_CACHE"])
+    from .sources import de as de_bron
+
+    if os.environ.get("DE_CACHE"):
+        de_bron.laad_vorige(os.environ["DE_CACHE"])
     shutil.copytree(Path(__file__).parent / "static" / "fonts", uit / "fonts", dirs_exist_ok=True)
     # Fase 1: alles ophalen. Fase 2: vooraf vertalen, belangrijkste landen eerst. Fase 3: de pagina's schrijven.
     # Ierland en Australië lopen (in de cloud) via de leesdienst: trager en met een tempolimiet.
@@ -284,6 +288,10 @@ def bouw(
     (uit / "au-cache.json").write_text(json.dumps(au_cache, ensure_ascii=False), encoding="utf-8")
     log(f"Australië: {sum(1 for u in au_cache if u in au_bron.LIVE_DATUM and au_bron.VORIGE.get(u, {}).get('gewijzigd_op') == au_bron.LIVE_DATUM[u])} "
         f"landen ongewijzigd volgens de live lijst (niet opnieuw opgehaald)")
+    # Duitsland: details bewaren; een volgende ronde haalt alleen landen met een nieuwe lastModified op.
+    # Mislukt het ophalen, dan blijven de details van de vorige ronde bewaard.
+    (uit / "de-cache.json").write_text(json.dumps({**de_bron.VORIGE, **de_bron.OPGEHAALD}, ensure_ascii=False), encoding="utf-8")
+    log(f"Duitsland: {len(de_bron.HERGEBRUIKT)} van {len(de_bron.OPGEHAALD)} landen ongewijzigd (niet opnieuw opgehaald)")
     # Dagelijkse melding: wat er de afgelopen 24 uur nieuw is (geschiedenis gaat mee van ronde naar ronde).
     # Controle: alleen wat er mis ging (niet opgehaald, mislukt). Alles goed: dan staat het er niet.
     extra = []
