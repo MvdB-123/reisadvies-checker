@@ -172,3 +172,12 @@ def test_zelfde_kop_altijd_samen():
         ("Six Colombian soldiers killed in attack near Venezuelan border", 3),
     ]))
     assert len(uit) == 2
+
+
+def test_explosie_met_slachtoffers_een_voorval():
+    uit = bundel(_k("RS", [
+        ("Serbia tightens security as death toll from blasts rises to 14", 0),
+        ("The deadly blast in Serbia follows fires and other incidents at European defense sites", 26),
+        ("Blast at Serbia explosives factory kills 11 and injures more than 1,700", 30),
+    ]))
+    assert len(uit) == 1
