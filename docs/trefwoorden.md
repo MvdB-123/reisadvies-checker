@@ -96,6 +96,7 @@ Overige harde woorden (laag 5: 'Rampen en weer', 'Gezondheid', scheepsrampen, co
   Brazzaville, Pointe-Noire en 'Republic of (the) Congo' zonder 'Democratic' ervoor.
 - Verenigde Staten: `\b(anglo|latin|south|central|north|african|somali|asian|native|arab|mexican|chinese|indian|korean|japanese|cuban|haitian) american\b` telt niet mee.
 - Georgië: `\bgeorgia (tech|state|bulldogs)\b` telt niet mee.
+- Bolivia: `\b(hwy|highway|rd|road)\W+bolivia\b` telt niet mee.
 - Soedan: `\bsouth sudan(ese)?\b` telt niet mee.
 - Niger: `\bniger (delta|state)\b` telt niet mee.
 - India: `\bindian ocean\b` telt niet mee.
