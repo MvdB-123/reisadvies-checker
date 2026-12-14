@@ -145,3 +145,25 @@ def test_washington_in_engeland():
     from reisadvies.signalen import noemt_land
     assert not noemt_land("US", "Invasive crayfish found at Washington Wetland Centre")
     assert noemt_land("US", "Storm hits Washington state, thousands without power")
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Verzoek eigenaar 14-12-2026: reistips.
+    ("10 child-friendly tourist spots in Indonesia for year-end holidays", True),
+    ("Bali's must-visit beaches for the holidays", True),
+    ("Tourist spots in Bali closed after volcanic eruption", False),
+    ("Tourists killed in attack at popular tourist attraction in Egypt", False),
+    ("Tourists stranded as floods hit Thailand", False),
+])
+def test_reistips(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Verzoek eigenaar 14-12-2026: bankzaken en reistips; een gijzeling bij een toeristische plek blijft.
+    ("Banks scramble to block a credit card rate cap as Washington eyes a crackdown", True),
+    ("Armed men take hostages in Cartagena, one of Colombia’s top tourist destinations", False),
+    ("Israeli raids across West Bank as crackdown widens", False),
+])
+def test_bank_en_gijzeling(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg

@@ -83,6 +83,9 @@ NIET_RELEVANT_WOORDEN = [
     "mourn", "decades", "who is", "songs of", "toxic waste",
     # ronde 2: cultuur (niet 'heritage' los: 'strike hits UNESCO heritage site' moet kunnen blijven)
     "art", "unesco recognition", "heritage list", "heritage status",
+    # 14-12-2026 (verzoek eigenaar): bankzaken ('Banks scramble to block a credit card rate cap as Washington eyes a
+    # crackdown'). Niet los 'bank(s)': West Bank, river banks.
+    "credit card", "credit cards", "rate cap", "interest rate", "interest rates",
 ]
 
 
@@ -364,6 +367,15 @@ ARCHEOLOGIE = re.compile(
 _DECENNIUM = re.compile(r"(?<!since )(?<!since the )(?<!than )(?<!than the )(?<!than in the )\b(1[89]\d0|20\d0)s\b",
                         re.IGNORECASE)
 
+# 14-12-2026 (verzoek eigenaar): reistips ('10 child-friendly tourist spots in Indonesia for year-end holidays').
+# Vóór HARD_EXTRA ('tourist' is daar een hard woord); niet als er buiten de reistip nog een trefwoord staat
+# ('Armed men take hostages in Cartagena, one of Colombia's top tourist destinations' blijft).
+REISTIPS = re.compile(
+    r"\b(tourist|tourism|holiday|travel) (spots?|attractions?|destinations?|guides?|tips)\b"
+    r"|\bplaces to (visit|see|stay)\b|\bthings to do\b|\bmust-visit\b|\bbucket list\b",
+    re.IGNORECASE,
+)
+
 
 def reden_uitgesloten(kop: str, jaar: int) -> str:
     """Waarom een kop niet meetelt ('' = hij telt mee). Zie de lagen hierboven. 'since 2014' en 'than 2014'
@@ -388,6 +400,8 @@ def reden_uitgesloten(kop: str, jaar: int) -> str:
         return f"uitgesloten woord '{m.group(0).lower()}' (sport)"
     if (m := _DECENNIUM.search(kop)) and int(m.group(1)) < jaar // 10 * 10:
         return f"terugblik ('{m.group(0)}')"
+    if (m := REISTIPS.search(kop)) and not VERSTORING.search(kop) and not TREFWOORDEN.search(REISTIPS.sub(" ", kop)):
+        return f"reistips ('{m.group(0)}')"
     if m := ARCHEOLOGIE.search(kop):
         return f"archeologie ('{m.group(0)}')"
     if m := TERUGBLIK_STERK.search(kop):
