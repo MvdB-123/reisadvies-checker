@@ -100,3 +100,19 @@ def test_vallende_sterren(kop, weg):
 ])
 def test_boksen(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Melding 14-12-2026: de Dode Zee is een plaats.
+    ("Youth Ministry Launches 'Blue Jordan' Initiative to Clean Dead Sea Beaches", True),
+    ("Two tourists found dead near Dead Sea", False),
+    ("Flash floods kill 3 near Dead Sea", False),
+])
+def test_dode_zee(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+def test_bolivia_in_australie():
+    from reisadvies.signalen import noemt_land
+    assert not noemt_land("BO", "Bushfire | NEW ENGLAND HWY, BOLIVIA")
+    assert noemt_land("BO", "Protests block roads in Bolivia")

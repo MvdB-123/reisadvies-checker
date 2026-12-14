@@ -346,6 +346,10 @@ VERSTORING = re.compile(r"\b(cancel\w*|grounded|suspend\w*|disrupt\w*|delay\w*|w
 # hour as the year's strongest meteor shower peaks'). Weg, tenzij er zonder die woorden nog een hard woord in staat.
 STERRENKUNDE = re.compile(r"\bshooting stars?\b|\bmeteor showers?\b", re.IGNORECASE)
 
+# 14-12-2026: de Dode Zee is een plaats ('Youth Ministry Launches 'Blue Jordan' Initiative to Clean Dead Sea Beaches').
+# Weg als er zonder 'Dead Sea' geen enkel trefwoord meer in de kop staat.
+PLAATS_MET_TREFWOORD = re.compile(r"\bdead sea\b", re.IGNORECASE)
+
 
 def reden_uitgesloten(kop: str, jaar: int) -> str:
     """Waarom een kop niet meetelt ('' = hij telt mee). Zie de lagen hierboven. 'since 2014' en 'than 2014'
@@ -356,6 +360,8 @@ def reden_uitgesloten(kop: str, jaar: int) -> str:
     for p, uitleg in _ALTIJD:
         if m := p.search(kop):
             return f"uitgesloten zinsdeel '{m.group(0)}' ({uitleg})"
+    if (m := PLAATS_MET_TREFWOORD.search(kop)) and not TREFWOORDEN.search(PLAATS_MET_TREFWOORD.sub(" ", kop)):
+        return f"plaatsnaam ('{m.group(0)}'), geen trefwoord"
     if m := STERRENKUNDE.search(kop):
         rest = STERRENKUNDE.sub(" ", kop)
         if not (HARD_KERN.search(rest) or _DODEN.search(rest) or HARD_EXTRA.search(rest)):
@@ -398,6 +404,8 @@ NIET_VOOR_LAND: dict[str, str] = {
     "US": r"\b(anglo|latin|south|central|north|african|somali|asian|native|arab|mexican|chinese|indian|korean"
           r"|japanese|cuban|haitian) american\b",
     "GE": r"\bgeorgia (tech|state|bulldogs)\b",
+    # 14-12-2026: Bolivia is ook een plaats in New South Wales ('Bushfire | NEW ENGLAND HWY, BOLIVIA', ABC).
+    "BO": r"\b(hwy|highway|rd|road)\W+bolivia\b",
     "SD": r"\bsouth sudan(ese)?\b",
     "NE": r"\bniger (delta|state)\b",
     "IN": r"\bindian ocean\b",
