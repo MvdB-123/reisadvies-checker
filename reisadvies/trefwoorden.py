@@ -438,6 +438,8 @@ NIET_VOOR_LAND: dict[str, str] = {
           # 14-12-2026: Washington in Noordoost-Engeland ('Washington Wetland Centre crayfish')
           r"|\bwashington (wetland|wwt)\b|\bwashington,? (tyne and wear|sunderland)\b",
     "GE": r"\bgeorgia (tech|state|bulldogs)\b",
+    # 14-12-2026: de zendernaam in de kop ('Israeli protesters rally … | NHK WORLD-JAPAN News').
+    "JP": r"\bnhk world japan( news)?\b",
     # 14-12-2026: Bolivia is ook een plaats in New South Wales ('Bushfire | NEW ENGLAND HWY, BOLIVIA', ABC).
     "BO": r"\b(hwy|highway|rd|road)\W+bolivia\b",
     "SD": r"\bsouth sudan(ese)?\b",

@@ -700,6 +700,15 @@ VOORVAL_PAREN = {
                     r"\b(?:capsize|capsizes|capsized|sink|sinks|sinking|sunk|sank)\b"),
 }
 _PAAR_PATROON = {k: (re.compile(a, re.I), re.compile(b, re.I)) for k, (a, b) in VOORVAL_PAREN.items()}
+# 14-12-2026 (verzoek eigenaar): een ontploffing bij een fabriek of depot is één voorval, ook als de koppen weinig
+# woorden delen ('Serbia explosion: Death toll rises to 14' en 'Serbia blast survivors recall shock'). Telt als
+# de kop een fabriekswoord heeft of '<land> explosion/blast' (niet 'Brazil blasts …': dat is 'bekritiseert'). Niet bij een aanval (drones, raketten, bommen):
+# in een oorlog zijn ontploffingen in hetzelfde land vaak verschillende voorvallen.
+_EXPLOSIE = re.compile(r"\b(?:explosions?|blasts?)\b", re.I)
+_EXPLOSIE_PLEK = re.compile(r"\b(?:factory|factories|plant|depot|munitions|explosives|industrial|facility|facilities"
+                            r"|warehouse|refinery)\b", re.I)
+_AANVAL = re.compile(r"\b(?:drones?|strikes?|attacks?|attacked|missiles?|shelling|bombs?|bombing|rockets?|shells?"
+                     r"|suicide|terror\w*|gunmen|militants?)\b", re.I)
 
 
 # Woorden met een vaste gelijke betekenis (_ZELFDE_WOORD: clashes = unrest) zijn niet gewoon.
@@ -712,6 +721,9 @@ def _ramp(kop: str, plekken: list[str], landnamen: list[str] = ()) -> tuple[set[
     soorten = {k for k, p in _RAMP_PATROON.items() if p.search(kop)}
     paren = {k for k, (a, b) in _PAAR_PATROON.items() if a.search(kop) and b.search(kop)}
     plek = {p for p in plekken if f" {p} " in norm}
+    if _EXPLOSIE.search(kop) and not _AANVAL.search(kop) and (
+            _EXPLOSIE_PLEK.search(kop) or any(re.search(rf" {re.escape(n)} (?:explosions?|blast)\b", norm) for n in landnamen)):
+        paren.add("explosie")
     if paren:
         plek |= {f"land:{n}" for n in landnamen if f" {n} " in norm}
     return soorten | paren, plek
