@@ -200,3 +200,15 @@ def test_zelfde_kop_twee_keer_bij_een_land():
     b = Signaal("nieuws", "CO", T - timedelta(hours=3), kop, "https://aj/2", "Al Jazeera")
     _, _, extra_ook, verborgen = verdeel({"CO": [a, b]})
     assert len(verborgen) == 1 and sum(len(v) for v in extra_ook.values()) == 1
+
+
+def test_nieuwsoverzicht_bij_elk_genoemd_land():
+    # Verzoek eigenaar 15-12-2026: 'Bali Braces for Extreme Weather' hoort ook volledig bij Indonesië.
+    from reisadvies.melding import verdeel
+    kop = "Today’s Top 3 News: Serbia Factory Explosions, Bali Braces for Extreme Weather"
+    a = Signaal("nieuws", "RS", T, kop, "https://tempo/1", "Tempo English")
+    b = Signaal("nieuws", "ID", T, kop, "https://tempo/1", "Tempo English")
+    zie, verhuisd, _, _ = verdeel({"RS": [a], "ID": [b]})
+    assert not zie
+    zie, verhuisd, _, _ = verdeel({"RS": [a], "ID": []})
+    assert "ID" in verhuisd and not zie

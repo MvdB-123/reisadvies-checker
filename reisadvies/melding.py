@@ -12,6 +12,7 @@ Wat al gezien is, staat in geschiedenis.json op de site (meegenomen van ronde na
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -254,6 +255,8 @@ def _telt(regel: str) -> bool:
 
 # Ronde 3: soorten ramp (signalen.RAMP_SOORTEN) die fysiek meerdere landen raken.
 _FYSIEK = ("weer", "beving", "vulkaan", "brand")
+_VERZAMELKOP = re.compile(r"\btop \d+ (news|stories|headlines)\b|\bnews (roundup|round-up|digest|wrap)\b"
+                          r"|\b(morning|evening|daily) (briefing|recap)\b", re.IGNORECASE)
 
 
 def verdeel(nieuw_per_land: dict[str, list]) -> tuple[dict, dict[str, list], dict, set]:
@@ -311,6 +314,11 @@ def verdeel(nieuw_per_land: dict[str, list]) -> tuple[dict, dict[str, list], dic
         # land dat als plaats in een kop staat (niet alleen als 'from <land>' of bijvoeglijk).
         fysiek = any(_RAMP_PATROON[k].search(kop) for kop in koppen for k in _FYSIEK)
         ook_volledig = {i for i in houders if fysiek and max(_vermelding(i, k)[0] for k in koppen) >= 2}
+        # 15-12-2026 (verzoek eigenaar): een nieuwsoverzicht ('Today's Top 3 News: Serbia Factory Explosions, Bali
+        # Braces for Extreme Weather') gaat over meer voorvallen: volledig bij elk land dat erin genoemd wordt.
+        verzameling = any(_VERZAMELKOP.search(k) for k in koppen)
+        if verzameling:
+            ook_volledig |= {i for i in houders if any(_vermelding(i, k)[0] >= 2 for k in koppen)}
         bij_hoofd = [leden[n][1] for n in g if leden[n][0] == hoofd]
         getoond = kies_hoofd(bij_hoofd or [leden[n][1] for n in g])
         # De koppen van de andere landen komen onder "Ook bij" van de getoonde kop (met hun medium), zodat
@@ -323,6 +331,10 @@ def verdeel(nieuw_per_land: dict[str, list]) -> tuple[dict, dict[str, list], dic
             if iso == hoofd and s is not getoond and hoofd in houders:
                 verborgen.add((iso, s.url))
                 erbij.append((s.ernst, s.url, s.kop))
+        if verzameling:
+            for i in genoemd:
+                if i != hoofd and any(_vermelding(i, k)[0] >= 2 for k in koppen):
+                    verhuisd.setdefault(i, []).append(getoond)
         if hoofd not in houders:
             verhuisd.setdefault(hoofd, []).append(replace(getoond, ook=[*getoond.ook, *erbij]))
         elif erbij:
