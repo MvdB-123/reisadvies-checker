@@ -376,6 +376,9 @@ REISTIPS = re.compile(
     re.IGNORECASE,
 )
 
+# 15-12-2026: 'Japanese choose 'storm' as nation's word of the year' (het woord zelf is geen voorval).
+WOORD_VAN_HET_JAAR = re.compile(r"\bwords? of the year\b", re.IGNORECASE)
+
 
 def reden_uitgesloten(kop: str, jaar: int) -> str:
     """Waarom een kop niet meetelt ('' = hij telt mee). Zie de lagen hierboven. 'since 2014' en 'than 2014'
@@ -400,6 +403,8 @@ def reden_uitgesloten(kop: str, jaar: int) -> str:
         return f"uitgesloten woord '{m.group(0).lower()}' (sport)"
     if (m := _DECENNIUM.search(kop)) and int(m.group(1)) < jaar // 10 * 10:
         return f"terugblik ('{m.group(0)}')"
+    if m := WOORD_VAN_HET_JAAR.search(kop):
+        return f"woord van het jaar ('{m.group(0)}')"
     if (m := REISTIPS.search(kop)) and not VERSTORING.search(kop) and not TREFWOORDEN.search(REISTIPS.sub(" ", kop)):
         return f"reistips ('{m.group(0)}')"
     if m := ARCHEOLOGIE.search(kop):
