@@ -158,9 +158,30 @@
       melding.hidden = !bl.length || bl.some(li => !li.hidden);
     });
     sessionStorage.setItem('melding-filter', JSON.stringify({q: zoek.value, r}));
+    // Het filter ook in het adres, zodat een gedeelde link of bladwijzer hetzelfde filter toont.
+    const u = new URL(location.href);
+    r ? u.searchParams.set('regio', r) : u.searchParams.delete('regio');
+    zoek.value.trim() ? u.searchParams.set('q', zoek.value.trim()) : u.searchParams.delete('q');
+    if (u.href !== location.href) history.replaceState(null, '', u.href);
   }
   try { const v = JSON.parse(sessionStorage.getItem('melding-filter') || '{}'); zoek.value = v.q || ''; regio.value = v.r || ''; } catch (e) {}
+  // Een filter in de link (?regio=midden-oosten&q=...) gaat voor het onthouden filter.
+  const p = new URLSearchParams(location.search);
+  if (p.has('regio') || p.has('q')) {
+    zoek.value = p.get('q') || '';
+    regio.value = p.get('regio') || '';
+    if (regio.value !== (p.get('regio') || '')) regio.value = '';   // onbekende regio: alles tonen
+  }
   [zoek, regio].forEach(e => e.addEventListener('input', filter));
+  // "Zie <land>": staat dat land buiten het filter, zet het filter dan uit zodat je bij het bericht uitkomt.
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest('a[href^="#"]');
+    const doel = a && document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+    const li = doel && doel.closest('li[data-regio]');
+    if (li && (li.hidden || li.closest('[hidden]'))) {
+      zoek.value = ''; regio.value = ''; filter(); kort();
+    }
+  });
 
   // Lange (Engelse) koppen: na één regel (mobiel: twee) afbreken met '…'; de hele kop staat in de tooltip en
   // achter de link. De Nederlandse vertaling eronder blijft helemaal staan.
