@@ -299,6 +299,11 @@ def bouw(
         mis = sorted(naam(iso) for iso in landen for a in alle[iso]
                      if a.bron == b.sleutel and a.status in (Status.HANDMATIG, Status.FOUT))
         if mis:
+            # 15-12-2026: de eerste foutmelding in het log, zodat de oorzaak achteraf te zien is.
+            eerste = next((a.melding for iso in landen for a in alle[iso]
+                           if a.bron == b.sleutel and a.status == Status.FOUT and a.melding), "")
+            if eerste:
+                log(f"{b.naam}: {len(mis)} niet opgehaald, bv. {eerste[:300]}")
             extra.append(f"{b.naam}: bij {len(mis)} {'land' if len(mis) == 1 else 'landen'} niet opgehaald"
                          + (f" ({', '.join(mis)})" if len(mis) <= 10 else "")
                          + ". Daar staat 'niet opgehaald'; controleer die handmatig via de bron.")
