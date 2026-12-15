@@ -167,3 +167,8 @@ def test_reistips(kop, weg):
 ])
 def test_bank_en_gijzeling(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+def test_woord_van_het_jaar():
+    # Proefmelding 15-12-2026.
+    assert reden_uitgesloten("Japanese choose 'storm' as nation's word of the year", 2026)
