@@ -72,7 +72,7 @@ def test_fr_turkije_laagste_kleur_is_afgeleid():
     assert a.landelijk.kleur == Kleur.GEEL
     assert a.landelijk.soort == Soort.AFGELEID  # rest van het land staat alleen op de kaart
     assert kleuren(a) == ["oranje", "rood"]
-    assert a.gewijzigd_op == "2026-03-23"
+    assert a.gewijzigd_op == "2026-09-15"  # pagina; de kaartdatum staat in het label
 
 
 def test_fr_oekraine_kop_zonder_kaartkleur():
@@ -889,3 +889,14 @@ def test_au_stopt_na_landpaginas_die_op_rij_mislukken(monkeypatch):
     uitslag = [au.ophalen(str(n)) for n in range(12)]
     assert all(a.status == Status.HANDMATIG for a in uitslag)  # allemaal zichtbaar 'niet opgehaald'
     assert len(pogingen) == au.STOP_NA
+
+
+def test_fr_koeweit_strenger_gebied_in_volgende_zin():
+    # 'Déconseillé sauf raison impérative' voor het land, en in de zin daarna 'formellement déconseillé' voor
+    # de grensstrook met Irak en twee eilanden: dat gebied is rood (melding redactie 15-12-2026).
+    a = fr.parse(lees("fr_KW.html"), "KW", "u")
+    assert a.landelijk.kleur == Kleur.ORANJE
+    assert kleuren(a) == ["rood"]
+    assert "frontière avec l’Irak" in a.gebieden[0].omschrijving
+    assert a.gewijzigd_op == "2026-11-17"  # 'Date de mise à jour', niet de oudere kaartdatum
+    assert "kaart: 17-07-2026" in a.gewijzigd_label

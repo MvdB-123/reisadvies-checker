@@ -220,15 +220,19 @@ def parse(
     """kaart/aandelen: uitkomst van kaartkleur() voor de kaartafbeelding, als die er is."""
     s = soep(html)
     adv = Advies("fr", iso, Status.OK, url=url)
-    m = re.search(r"Dernière actualisation le\s*([\d/]+)", html)
-    if m:
-        adv.gewijzigd_op = datum(m.group(1))
+    # Datum: 'Date de mise à jour' (de pagina) is de laatste wijziging van het advies; de kaart heeft een eigen,
+    # vaak oudere datum ('Dernière actualisation'), die zetten we erbij.
+    pagina = re.search(r"Date de mise à jour le\s*:\s*([^<]+)", html)
+    kaartdatum = re.search(r"Dernière actualisation le\s*([\d/]+)", html)
+    pagina_d = datum(pagina.group(1)) if pagina else None
+    kaart_d = datum(kaartdatum.group(1)) if kaartdatum else None
+    if pagina_d:
+        adv.gewijzigd_op = pagina_d
+        adv.gewijzigd_label = "Date de mise à jour" + (
+            f" (kaart: {kaart_d[8:10]}-{kaart_d[5:7]}-{kaart_d[:4]})" if kaart_d and kaart_d != pagina_d else "")
+    elif kaart_d:
+        adv.gewijzigd_op = kaart_d
         adv.gewijzigd_label = "Zones de vigilance: dernière actualisation"
-    else:
-        m = re.search(r"Date de mise à jour le\s*:\s*([^<]+)", html)
-        if m:
-            adv.gewijzigd_op = datum(m.group(1))
-            adv.gewijzigd_label = "Date de mise à jour (hele pagina)"
 
     elementen = _zone_elementen(s)
     adv.brontekst = " ".join(tekst(e) for e in elementen if tekst(e))
@@ -243,15 +247,21 @@ def parse(
         if kandidaten:
             adv.brontekst = " ".join(tekst(p) for p in kandidaten)
     uitzonderingen: list[tuple[str, str, str]] = []  # (kleur, gebied, zin)
-    for e in kandidaten:
-        if e.name not in ("p", "ul"):
-            continue
-        for zin in re.split(r"(?<=[.!?])\s+", tekst(e)):
-            if kleur := _kleur_heel_land(zin, iso):
-                adv.landelijk = niveau("fr", kleur)
-                uitzonderingen.extend(_uitzonderingen(zin, kleur))
-                break
-        if adv.landelijk:
+    zinnen = [zin for e in kandidaten if e.name in ("p", "ul") for zin in re.split(r"(?<=[.!?])\s+", tekst(e))]
+    for n, zin in enumerate(zinnen):
+        if kleur := _kleur_heel_land(zin, iso):
+            adv.landelijk = niveau("fr", kleur)
+            uitzonderingen.extend(_uitzonderingen(zin, kleur))
+            # Zinnen daarna die een gebied strenger noemen ('En outre, il est formellement déconseillé de se
+            # rendre dans une zone de 5 km ... à la frontière avec l'Irak ...'): dat gebied in die kleur.
+            for verder in zinnen[n + 1:]:
+                k = _kleur_van(verder)
+                if k and _ERNST[k] > _ERNST[kleur] and not _kleur_heel_land(verder, iso):
+                    # Alleen een zin die een plek noemt ('se rendre dans …'), niet bv. 'les accès par le
+                    # continent étant formellement déconseillés' (een route, geen gebied).
+                    m = re.search(r"se rendre\s+(?:dans|à|en|au|aux|sur)\s+(.+?)\s*(?:,\s*qui\b.*)?[.!?]?$", verder)
+                    if m:
+                        uitzonderingen.append((k, m.group(1)[:300], verder))
             break
 
     # 2. Koppen per kleur ('Zones formellement déconseillées (rouge sur la carte)'), soms met per gebied
