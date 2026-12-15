@@ -900,3 +900,16 @@ def test_fr_koeweit_strenger_gebied_in_volgende_zin():
     assert "frontière avec l’Irak" in a.gebieden[0].omschrijving
     assert a.gewijzigd_op == "2026-11-17"  # 'Date de mise à jour', niet de oudere kaartdatum
     assert "kaart: 17-07-2026" in a.gewijzigd_label
+
+
+def test_us_koeweit_tips_onder_risicokop_zijn_geen_gebied():
+    # Onder 'Crime' en 'Landmines' staan tips ('Do not travel to areas that are off the beaten path'),
+    # geen gebiedsadvies: de VS geven Koeweit alleen Level 3 (melding redactie 15-12-2026).
+    a = us.parse(ET.fromstring(lees("us_KW.xml")), "KW")
+    assert a.landelijk.kleur == Kleur.ORANJE
+    assert a.gebieden == []
+
+
+def test_us_israel_gebieden_in_samenvatting_blijven():
+    a = us.parse(ET.fromstring(lees("us_IL.xml")), "IL")
+    assert any("Route 85" in g.omschrijving for g in a.gebieden)

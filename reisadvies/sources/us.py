@@ -108,6 +108,11 @@ def parse(item: ET.Element, iso: str) -> Advies:
                 if naam_:
                     adv.gebieden.append(Gebied(naam_, niveau("us", sleutel), brontekst=f"{zin} {tekst_}"))
             continue
+        # Een opsomming onder een risicokop ('Crime', 'Landmines') geeft tips, geen gebiedsadvies ('Do not travel
+        # to areas that are off the beaten path', Koeweit): een lijst direct onder zo'n kop slaan we over.
+        if el.name == "li" and el.parent is not None and (v := el.parent.find_previous_sibling()) is not None \
+                and v.name in ("h2", "h3", "h4", "h5", "h6"):
+            continue
         g = _GEBIED.match(zin)
         if g and g.group(2).lower() not in ("the country", "this country"):
             sleutel = _NIVEAU_VAN_ZIN[g.group(1).lower()]
