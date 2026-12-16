@@ -6,3 +6,6 @@
 {"iso": "BB", "naam": "Barbados", "regels": ["Verenigde Staten: landelijk groen → geel"], "tijd": "2026-12-12T05:46:19.777962+00:00"}
 {"iso": "MR", "naam": "Mauritanië", "regels": ["Nederland: aantal afwijkende gebieden 6 → 8"], "tijd": "2026-12-12T05:46:19.777962+00:00"}
 {"iso": "OM", "naam": "Oman", "regels": ["Verenigde Staten: strengste gebied geen → rood"], "tijd": "2026-12-12T05:46:19.777962+00:00"}
+{"iso": "IL", "naam": "Israël", "regels": ["Frankrijk: strengste gebied geen → rood"], "tijd": "2026-12-16T05:46:13.624258+00:00"}
+{"iso": "KW", "naam": "Koeweit", "regels": ["Frankrijk: strengste gebied geen → rood"], "tijd": "2026-12-16T05:46:13.624258+00:00"}
+{"iso": "MX", "naam": "Mexico", "regels": ["Frankrijk: aantal afwijkende gebieden 2 → 3"], "tijd": "2026-12-16T05:46:13.624258+00:00"}
