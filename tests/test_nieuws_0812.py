@@ -172,3 +172,14 @@ def test_bank_en_gijzeling(kop, weg):
 def test_woord_van_het_jaar():
     # Proefmelding 15-12-2026.
     assert reden_uitgesloten("Japanese choose 'storm' as nation's word of the year", 2026)
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Dagelijkse controle 16-12-2026.
+    ("'Storm' chosen as Japan's kanji of the year | NHK WORLD-JAPAN News", True),
+    ("Ecuador's Jambato toad returned from the dead, now a highway threatens its second extinction", True),
+    ("Typhoon kills 12 in Japan", False),
+    ("Bodies of the dead returned to families after Gaza strike", False),
+])
+def test_kanji_en_beeldspraak_dood(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
