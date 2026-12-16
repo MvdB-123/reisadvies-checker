@@ -351,7 +351,10 @@ STERRENKUNDE = re.compile(r"\bshooting stars?\b|\bmeteor showers?\b", re.IGNOREC
 
 # 14-12-2026: de Dode Zee is een plaats ('Youth Ministry Launches 'Blue Jordan' Initiative to Clean Dead Sea Beaches').
 # Weg als er zonder 'Dead Sea' geen enkel trefwoord meer in de kop staat.
-PLAATS_MET_TREFWOORD = re.compile(r"\bdead sea\b", re.IGNORECASE)
+# 16-12-2026: 'back/returned from the dead' is beeldspraak ('Ecuador's Jambato toad returned from the dead, now a
+# highway threatens its second extinction'). Zelfde regel: weg als er zonder die woorden geen trefwoord meer staat.
+PLAATS_MET_TREFWOORD = re.compile(
+    r"\bdead sea\b|\b(?:back|returns?|returned|rises?|rose|risen|raised) from the dead\b", re.IGNORECASE)
 
 # 14-12-2026 (verzoek eigenaar: archeologie hoeft niet). Ook met 'storm' of 'flood' erin ('Storm Reveals Ancient
 # Marble Horse Head'); niet bij doden of een hard woord (die check gaat vóór).
@@ -377,7 +380,8 @@ REISTIPS = re.compile(
 )
 
 # 15-12-2026: 'Japanese choose 'storm' as nation's word of the year' (het woord zelf is geen voorval).
-WOORD_VAN_HET_JAAR = re.compile(r"\bwords? of the year\b", re.IGNORECASE)
+# 16-12-2026: ook "'Storm' chosen as Japan's kanji of the year".
+WOORD_VAN_HET_JAAR = re.compile(r"\b(?:words?|kanji) of the year\b", re.IGNORECASE)
 
 
 def reden_uitgesloten(kop: str, jaar: int) -> str:
@@ -390,7 +394,7 @@ def reden_uitgesloten(kop: str, jaar: int) -> str:
         if m := p.search(kop):
             return f"uitgesloten zinsdeel '{m.group(0)}' ({uitleg})"
     if (m := PLAATS_MET_TREFWOORD.search(kop)) and not TREFWOORDEN.search(PLAATS_MET_TREFWOORD.sub(" ", kop)):
-        return f"plaatsnaam ('{m.group(0)}'), geen trefwoord"
+        return f"plaatsnaam of beeldspraak ('{m.group(0)}'), geen trefwoord"
     if m := STERRENKUNDE.search(kop):
         rest = STERRENKUNDE.sub(" ", kop)
         if not (HARD_KERN.search(rest) or _DODEN.search(rest) or HARD_EXTRA.search(rest)):
