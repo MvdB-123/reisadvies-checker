@@ -353,8 +353,10 @@ STERRENKUNDE = re.compile(r"\bshooting stars?\b|\bmeteor showers?\b", re.IGNOREC
 # Weg als er zonder 'Dead Sea' geen enkel trefwoord meer in de kop staat.
 # 16-12-2026: 'back/returned from the dead' is beeldspraak ('Ecuador's Jambato toad returned from the dead, now a
 # highway threatens its second extinction'). Zelfde regel: weg als er zonder die woorden geen trefwoord meer staat.
+# 17-12-2026: 'runs riot' is beeldspraak (cricket: 'Rohit runs riot against Sri Lanka as India roar back').
 PLAATS_MET_TREFWOORD = re.compile(
-    r"\bdead sea\b|\b(?:back|returns?|returned|rises?|rose|risen|raised) from the dead\b", re.IGNORECASE)
+    r"\bdead sea\b|\b(?:back|returns?|returned|rises?|rose|risen|raised) from the dead\b"
+    r"|\b(?:runs?|ran|running) riot\b", re.IGNORECASE)
 
 # 14-12-2026 (verzoek eigenaar: archeologie hoeft niet). Ook met 'storm' of 'flood' erin ('Storm Reveals Ancient
 # Marble Horse Head'); niet bij doden of een hard woord (die check gaat vóór).
