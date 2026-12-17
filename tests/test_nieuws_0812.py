@@ -183,3 +183,13 @@ def test_woord_van_het_jaar():
 ])
 def test_kanji_en_beeldspraak_dood(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Dagelijkse controle 17-12-2026.
+    ("Rohit runs riot against Sri Lanka as India roar back to level series", True),
+    ("Riot police clash with protesters in Colombo", False),
+    ("Looters run riot after deadly protest in Nairobi", False),
+])
+def test_runs_riot(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
