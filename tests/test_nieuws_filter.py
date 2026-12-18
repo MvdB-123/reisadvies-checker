@@ -63,7 +63,7 @@ def test_congo_brazzaville_met_eigen_naam(monkeypatch):
 
 
 def test_sport_weg_met_reden_in_logboek(monkeypatch):
-    kop = "Morocco vs Brazil: How & When to Watch the 2026 FIFA U-17 World Cup Round of 16 Clash"
+    kop = "Morocco vs Brazil: How & When to Watch the FIFA U-17 World Cup Round of 16 Clash"
     assert _nieuws(monkeypatch, "MA", [kop]) == []
     assert any(u["kop"] == kop and u["land"] == "MA" and "fifa" in u["reden"] for u in signalen.UITGEFILTERD)
 
