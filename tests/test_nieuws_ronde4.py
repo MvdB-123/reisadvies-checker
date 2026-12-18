@@ -33,7 +33,7 @@ def _blok(md, iso):
 # --- Prioriteit 1: nieuws dat niet is opgehaald, één keer opnieuw ----------------------------------------------
 def _rss(kop):
     return (f"<rss><channel><item><title>{kop}</title><link>https://x/1</link>"
-            f"<pubDate>{NU.strftime('%a, %d %b %Y %H:%M:%S +0000')}</pubDate>"
+            f"<pubDate>{datetime.now(UTC).strftime('%a, %d %b %Y %H:%M:%S +0000')}</pubDate>"
             f'<source url="https://www.reuters.com">Reuters</source></item></channel></rss>')
 
 
