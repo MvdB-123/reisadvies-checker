@@ -193,3 +193,15 @@ def test_kanji_en_beeldspraak_dood(kop, weg):
 ])
 def test_runs_riot(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Dagelijkse controle 18-12-2026.
+    ("Pakistan v Ireland: Tourists name squad for historic tour of Pakistan", True),
+    ("Why chip gaps and a price war with the United States threaten China's AI push", True),
+    ("Death squad kills 12 in Haiti", False),
+    ("Bomb squad called to Dublin airport after suspicious package found", False),
+    ("Price war turns violent as traders clash with police in Lagos market", False),
+])
+def test_squad_en_prijzenoorlog(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg

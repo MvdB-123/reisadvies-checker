@@ -290,7 +290,9 @@ STERK_WEG = _patroon(STERK_WEG_WOORDEN)
 SPORT_SCHORSING = re.compile(r"\b(banned|suspended|ban|suspension)\b.{0,20}?\b\d+\s+(games|matches)\b"
                              r"|\b\d+-(game|match)\s+(ban|suspension)\b"
                              # Opstelling voor een wedstrijd ('Ntamack to partner Dupont in France team for Fiji clash')
-                             r"|\b(team|squad|side|line-?up)\s+(for|against)\b.{0,30}\b(clash|match|game|fixture|test)\b",
+                             r"|\b(team|squad|side|line-?up)\s+(for|against)\b.{0,30}\b(clash|match|game|fixture|test)\b"
+                             # 18-12-2026: 'Pakistan v Ireland: Tourists name squad for historic tour of Pakistan'
+                             r"|\b(names?|named|naming|announces?|announced|unveils?|unveiled)\s+(\w+\s+)?squad\b",
                              re.IGNORECASE)
 TERUGBLIK_STERK = re.compile(r"\bone of the (country|nation|region|state|island)\W?s? worst\b", re.IGNORECASE)
 PARLEMENT = re.compile(r"\b(mps|parliament|parliamentary|lawmakers)\b", re.IGNORECASE)
@@ -356,7 +358,10 @@ STERRENKUNDE = re.compile(r"\bshooting stars?\b|\bmeteor showers?\b", re.IGNOREC
 # 17-12-2026: 'runs riot' is beeldspraak (cricket: 'Rohit runs riot against Sri Lanka as India roar back').
 PLAATS_MET_TREFWOORD = re.compile(
     r"\bdead sea\b|\b(?:back|returns?|returned|rises?|rose|risen|raised) from the dead\b"
-    r"|\b(?:runs?|ran|running) riot\b", re.IGNORECASE)
+    r"|\b(?:runs?|ran|running) riot\b"
+    # 18-12-2026: een prijzenoorlog is geen oorlog ('Why chip gaps and a price war with the United States threaten
+    # China's AI push').
+    r"|\bprice wars?\b", re.IGNORECASE)
 
 # 14-12-2026 (verzoek eigenaar: archeologie hoeft niet). Ook met 'storm' of 'flood' erin ('Storm Reveals Ancient
 # Marble Horse Head'); niet bij doden of een hard woord (die check gaat vóór).
