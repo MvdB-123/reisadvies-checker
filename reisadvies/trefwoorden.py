@@ -361,7 +361,9 @@ PLAATS_MET_TREFWOORD = re.compile(
     r"|\b(?:runs?|ran|running) riot\b"
     # 18-12-2026: een prijzenoorlog is geen oorlog ('Why chip gaps and a price war with the United States threaten
     # China's AI push').
-    r"|\bprice wars?\b", re.IGNORECASE)
+    r"|\bprice wars?\b"
+    # 19-12-2026: 'Marseille handed suspended European ban, ordered to play behind closed doors'
+    r"|\bbehind closed doors\b", re.IGNORECASE)
 
 # 14-12-2026 (verzoek eigenaar: archeologie hoeft niet). Ook met 'storm' of 'flood' erin ('Storm Reveals Ancient
 # Marble Horse Head'); niet bij doden of een hard woord (die check gaat vóór).

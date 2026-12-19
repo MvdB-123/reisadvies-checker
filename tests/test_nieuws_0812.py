@@ -205,3 +205,12 @@ def test_runs_riot(kop, weg):
 ])
 def test_squad_en_prijzenoorlog(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+def test_behind_closed_doors():
+    from reisadvies.trefwoorden import reden_uitgesloten
+    assert reden_uitgesloten("Marseille handed suspended European ban, ordered to play behind closed doors", 2026)
+    # met een ander trefwoord blijft het staan
+    assert reden_uitgesloten("UEFA orders Marseille to play behind closed doors amid Levski violence probe", 2026)
+    assert not reden_uitgesloten("Talks behind closed doors as protesters killed in capital", 2026)
+    assert not reden_uitgesloten("Airport closed after storm", 2026)
