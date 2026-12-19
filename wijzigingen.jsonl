@@ -10,3 +10,7 @@
 {"iso": "KW", "naam": "Koeweit", "regels": ["Frankrijk: strengste gebied geen → rood"], "tijd": "2026-12-16T05:46:13.624258+00:00"}
 {"iso": "MX", "naam": "Mexico", "regels": ["Frankrijk: aantal afwijkende gebieden 2 → 3"], "tijd": "2026-12-16T05:46:13.624258+00:00"}
 {"iso": "BJ", "naam": "Benin", "regels": ["Zweden: aantal afwijkende gebieden 2 → 3"], "tijd": "2026-12-18T05:17:25.209732+00:00"}
+{"iso": "CO", "naam": "Colombia", "regels": ["Verenigd Koninkrijk: landelijk geen kleur → groen", "Verenigd Koninkrijk: aantal afwijkende gebieden 6 → 7"], "tijd": "2026-12-19T05:16:13.277051+00:00"}
+{"iso": "ET", "naam": "Ethiopië", "regels": ["Frankrijk: aantal afwijkende gebieden 5 → 6"], "tijd": "2026-12-19T05:16:13.277051+00:00"}
+{"iso": "UZ", "naam": "Oezbekistan", "regels": ["Australië: landelijk geel → groen"], "tijd": "2026-12-19T05:16:13.277051+00:00"}
+{"iso": "TT", "naam": "Trinidad en Tobago", "regels": ["Verenigde Staten: landelijk oranje → geel"], "tijd": "2026-12-19T05:16:13.277051+00:00"}
