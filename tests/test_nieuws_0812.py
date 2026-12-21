@@ -214,3 +214,12 @@ def test_behind_closed_doors():
     assert reden_uitgesloten("UEFA orders Marseille to play behind closed doors amid Levski violence probe", 2026)
     assert not reden_uitgesloten("Talks behind closed doors as protesters killed in capital", 2026)
     assert not reden_uitgesloten("Airport closed after storm", 2026)
+
+
+def test_sportstatistiek_en_droogte_als_beeldspraak():
+    from reisadvies.trefwoorden import reden_uitgesloten
+    assert reden_uitgesloten("Marcus Millender scores 20 on 7-of-10 shooting, Georgia beats Gardner-Webb 71-50", 2026)
+    assert reden_uitgesloten("New Zealand eye drought-breaking victory in second test against Australia", 2026)
+    # echte schietpartij en echte droogte blijven
+    assert not reden_uitgesloten("Mass shooting at mall in Georgia kills 3", 2026)
+    assert not reden_uitgesloten("Drought-hit Fiji extends state of disaster by 30 days", 2026)

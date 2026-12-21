@@ -363,7 +363,10 @@ PLAATS_MET_TREFWOORD = re.compile(
     # China's AI push').
     r"|\bprice wars?\b"
     # 19-12-2026: 'Marseille handed suspended European ban, ordered to play behind closed doors'
-    r"|\bbehind closed doors\b", re.IGNORECASE)
+    r"|\bbehind closed doors\b"
+    # 21-12-2026: sportstatistiek en sporttaal ('Marcus Millender scores 20 on 7-of-10 shooting, Georgia beats
+    # Gardner-Webb 71-50'; 'New Zealand eye drought-breaking victory in second test against Australia').
+    r"|\b\d+-(?:of|for)-\d+ shooting\b|\bdrought-(?:breaking|ending) (?:wins?|victory|victories|title)\b", re.IGNORECASE)
 
 # 14-12-2026 (verzoek eigenaar: archeologie hoeft niet). Ook met 'storm' of 'flood' erin ('Storm Reveals Ancient
 # Marble Horse Head'); niet bij doden of een hard woord (die check gaat vóór).
