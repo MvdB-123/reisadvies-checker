@@ -254,3 +254,10 @@ Op de pagina "Signalen van vandaag" (melding.html) kun je filteren op land en re
   109 bronnen): alleen bronnen met Engels als taal, want de trefwoorden zijn Engels (44 overgeslagen).
   Eén extra zoekopdracht per land; ook hier moeten landnaam en veiligheidswoord in de kop staan.
   Staatsgebonden bronnen staan er met "(staatsgebonden)" achter.
+
+## Euronews (22-12-2026)
+
+- Euronews toegevoegd aan de internationale lijst, op akkoord van de eigenaar. Aanleiding: storm Diane in
+  Noord-Spanje (Gijón) werd gemist. Geen van de andere media had een Engelse kop met Spanje en een
+  veiligheidswoord; Euronews wel ("Storm Diane batters western Europe as Spain braces for 12-metre waves",
+  19-12). Net als bij de andere media moeten landnaam en veiligheidswoord in de kop staan.
