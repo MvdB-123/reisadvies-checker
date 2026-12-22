@@ -365,7 +365,7 @@
     {% if s.tekst %}
     <details class="citaten" data-vertaalblok data-taal="en"><summary>Meer uit de bron</summary>
       <div class="citaat"><div class="citaat-inhoud"><div class="vertaal-tekst">“{{ s.tekst }}”</div>{{ vooraf('en', s.tekst) }}</div></div>
-      {{ vertaalbalk('en', deepl(s.kop ~ '\n' ~ s.tekst, 'en')) }}
+      {{ vertaalbalk(s.taal, deepl(s.kop ~ '\n' ~ s.tekst, s.taal)) }}
     </details>
     {% endif %}
   </li>

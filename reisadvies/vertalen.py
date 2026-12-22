@@ -19,7 +19,7 @@ from pathlib import Path
 import requests
 
 ADRES = "https://api-free.deepl.com/v2"
-TAALCODES = {"en": "EN", "fr": "FR", "de": "DE", "da": "DA", "sv": "SV"}
+TAALCODES = {"en": "EN", "fr": "FR", "de": "DE", "da": "DA", "sv": "SV", "es": "ES"}
 MARGE = 0.90  # gebruik nooit meer dan 90% van de maandlimiet
 MAX_PER_RONDE = 120_000  # tekens per ronde: er loopt er meer dan één per dag, en het vult zich geleidelijk
 BATCH = 40  # teksten per verzoek (DeepL staat er 50 toe)

@@ -243,6 +243,7 @@ class Signaal:
     ernst: str = ""  # bv. 'oranje', 'rood', 'M 6.4'
     tekst: str = ""  # korte letterlijke tekst uit de bron (intro), Engels
     ook: list = field(default_factory=list)  # zelfde bericht bij andere media: [(bron, url, kop), ...]
+    taal: str = "en"  # taal van de kop (voor DeepL); de weerdienst van Ecuador schrijft Spaans
 
     def ook_media(self) -> list[tuple[str, str, str]]:
         """'Ook bij': elk ander medium één keer (niet het medium van de getoonde kop zelf)."""
@@ -339,7 +340,8 @@ def _cap_waarschuwing(tekst: str) -> dict | None:
     return {"soort": soort, "kop": (_cap_velden(info, "headline") or [soort])[0] or soort,
             "gebieden": _cap_velden(info, "areaDesc"),
             "datum": datetime.fromisoformat(verzonden.replace("Z", "+00:00")),
-            "dag": ((_cap_velden(info, "onset") or [verzonden])[0] or verzonden)[:10]}
+            "dag": ((_cap_velden(info, "onset") or [verzonden])[0] or verzonden)[:10],
+            "taal": ((_cap_velden(info, "language") or ["en"])[0] or "en")[:2].lower()}
 
 
 def _cap_links(tekst: str, grens: datetime) -> list[str]:
@@ -371,7 +373,8 @@ def _weerdienst_groepen(land: str, waarschuwingen: list[tuple[str, dict]]) -> li
         url, eerste = items[0]
         gebieden = list(dict.fromkeys(g for _, w in items for g in w["gebieden"] if g))
         uit.append(Signaal("weerdienst", land, eerste["datum"], eerste["kop"], url, "hoogste ernst",
-                           _kort(f"Areas: {', '.join(gebieden)}.") if gebieden else ""))
+                           _kort(f"Areas: {', '.join(gebieden)}.") if gebieden else "",
+                           taal=eerste.get("taal", "en") if eerste.get("taal") in ("en", "es", "fr") else "en"))
     return uit
 
 
@@ -471,7 +474,7 @@ def teksten(iso: str, nu: datetime | None = None) -> list[tuple[str, str]]:
     uit = []
     r = voor_land(iso, nu)
     for s in [*r["items"], *r["nieuws"]]:
-        uit.append(("en", s.kop))
+        uit.append((s.taal, s.kop))
         if s.tekst:
             uit.append(("en", s.tekst))
     return uit
