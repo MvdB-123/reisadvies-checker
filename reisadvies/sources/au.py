@@ -111,6 +111,18 @@ def _export_eenmaal() -> dict[str, dict]:
     return {}
 
 
+def herkans_export() -> bool:
+    """22-12-2026 (afspraak eigenaar): kwam de export aan het begin van de ronde niet binnen, dan aan het eind
+    nog één keer proberen (gewoon opnieuw, langs dezelfde weg). True als hij nu binnen is."""
+    global _pagina_mislukt
+    with _export_slot:
+        if _export_eenmaal():
+            return False  # was er al: niets te herkansen
+        _export_eenmaal.cache_clear()
+        _pagina_mislukt = 0
+        return bool(_export_eenmaal())
+
+
 def parse_export(r: dict, iso: str, url: str, bijgewerkt: str | None) -> Advies:
     """Advies uit één record van de export: letterlijk het algemene niveau en per gebied de zin.
 
