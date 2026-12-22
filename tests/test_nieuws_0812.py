@@ -235,3 +235,16 @@ def test_sportstatistiek_en_droogte_als_beeldspraak():
 def test_dronesport():
     assert reden_uitgesloten("Video. French pilot Killian Rousseau wins Drone Racing World Cup in Macau", 2026)
     assert not reden_uitgesloten("Drone attack hits Macau casino, three killed", 2026)
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Verzoek eigenaar 22-12-2026.
+    ("Morocco's Airports Handle More Than 36 Million Passengers by End-November 2026", True),
+    ("Morocco joins 38-country airport operation that seizes 1.36 tonnes of drugs", True),
+    ("20 million liters of waste from tequila production have spilled into a Jalisco stream, killing fish", True),
+    ("Morocco-Spain ferry disruptions continue after Storm Diane generates 21-meter waves off Galicia", False),
+    ("Airport handled 2 million passengers before strike shut terminals", False),
+    ("Police seize 2 tonnes of cocaine at airport after shootout kills 3", False),
+])
+def test_passagiers_drugsvangst_vissterfte(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
