@@ -457,7 +457,9 @@ NIET_VOOR_LAND: dict[str, str] = {
     "US": r"\b(anglo|latin|south|central|north|african|somali|asian|native|arab|mexican|chinese|indian|korean"
           r"|japanese|cuban|haitian) american\b"
           # 14-12-2026: Washington in Noordoost-Engeland ('Washington Wetland Centre crayfish')
-          r"|\bwashington (wetland|wwt)\b|\bwashington,? (tyne and wear|sunderland)\b",
+          r"|\bwashington (wetland|wwt)\b|\bwashington,? (tyne and wear|sunderland)\b"
+          # 22-12-2026: San Francisco in Chili ('… into Chile's San Francisco estuary', Reuters)
+          r"|\bchile\W{0,2}s san francisco\b",
     "GE": r"\bgeorgia (tech|state|bulldogs)\b",
     # 14-12-2026: de zendernaam in de kop ('Israeli protesters rally … | NHK WORLD-JAPAN News').
     "JP": r"\bnhk world japan( news)?\b",

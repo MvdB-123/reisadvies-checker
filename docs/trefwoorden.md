@@ -94,7 +94,7 @@ Overige harde woorden (laag 5: 'Rampen en weer', 'Gezondheid', scheepsrampen, co
 
 - Congo-Brazzaville: 'Congo' zonder toevoeging telt niet (dat is vrijwel altijd DR Congo); wel
   Brazzaville, Pointe-Noire en 'Republic of (the) Congo' zonder 'Democratic' ervoor.
-- Verenigde Staten: `\b(anglo|latin|south|central|north|african|somali|asian|native|arab|mexican|chinese|indian|korean|japanese|cuban|haitian) american\b|\bwashington (wetland|wwt)\b|\bwashington,? (tyne and wear|sunderland)\b` telt niet mee.
+- Verenigde Staten: `\b(anglo|latin|south|central|north|african|somali|asian|native|arab|mexican|chinese|indian|korean|japanese|cuban|haitian) american\b|\bwashington (wetland|wwt)\b|\bwashington,? (tyne and wear|sunderland)\b|\bchile\W{0,2}s san francisco\b` telt niet mee.
 - Georgië: `\bgeorgia (tech|state|bulldogs)\b` telt niet mee.
 - Japan: `\bnhk world japan( news)?\b` telt niet mee.
 - Bolivia: `\b(hwy|highway|rd|road)\W+bolivia\b` telt niet mee.
