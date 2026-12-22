@@ -26,6 +26,29 @@ def maak() -> str:
         "bronnen zijn Engelstalig, dus de woorden ook. Weggefilterde koppen staan met de reden in",
         "`uitgefilterd.json` op de site (voor steekproeven).",
         "",
+        "## Bronnen",
+        "",
+        "**Officiële signalen** (geen trefwoorden nodig):",
+        "",
+    ]
+    from reisadvies.signalen import BRONNEN, NIEUWS_SITES, lokale_bronnen  # noqa: PLC0415
+
+    for _, (bron, url, wat) in BRONNEN.items():
+        r.append(f"- {bron} ({url}): {wat}")
+    r += [
+        "",
+        "**Internationale media** (alle landen; landnaam en trefwoord in de kop): "
+        + ", ".join(f"{n} ({d})" for d, n in NIEUWS_SITES.items()),
+        "",
+        "**Lokale media** (per land; landnaam en trefwoord in de kop; alleen Engelstalige koppen):",
+        "",
+    ]
+    for iso, bronnen in sorted(lokale_bronnen().items(), key=lambda x: naam(x[0])):
+        lijst = ", ".join(f"{b['naam']} ({b['domein']}){' (staatsgebonden)' if b.get('staatsgebonden') == 'Ja' else ''}"
+                          for b in bronnen)
+        r.append(f"- {naam(iso)}: {lijst}")
+    r += [
+        "",
         "## Trefwoorden per categorie",
         "",
     ]

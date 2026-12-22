@@ -5,6 +5,53 @@ Een kop telt mee als hij een naam van het land bevat én een trefwoord, en niet 
 bronnen zijn Engelstalig, dus de woorden ook. Weggefilterde koppen staan met de reden in
 `uitgefilterd.json` op de site (voor steekproeven).
 
+## Bronnen
+
+**Officiële signalen** (geen trefwoorden nodig):
+
+- GDACS (VN/EU) (https://www.gdacs.org): natuurrampen met alarm oranje of rood
+- USGS (https://earthquake.usgs.gov): aardbevingen vanaf kracht 6
+- WHO (https://www.who.int/emergencies/disease-outbreak-news): uitbraken van ziekten
+- Meteoalarm (https://meteoalarm.org): weerwaarschuwingen code rood van de Europese weerdiensten
+
+**Internationale media** (alle landen; landnaam en trefwoord in de kop): AP (apnews.com), Reuters (reuters.com), AFP (afp.com), France 24 (france24.com), BBC (bbc.com), Al Jazeera (aljazeera.com), DW (dw.com), RNZ (rnz.co.nz), ABC (Australië) (abc.net.au), Euronews (euronews.com)
+
+**Lokale media** (per land; landnaam en trefwoord in de kop; alleen Engelstalige koppen):
+
+- Australië: ABC News (abc.net.au), The Sydney Morning Herald (smh.com.au)
+- Canada: CBC News (cbc.ca), The Globe and Mail (theglobeandmail.com)
+- Curaçao: Curaçao Chronicle (curacaochronicle.com), Meteorologische Dienst Curaçao (meteo.cw)
+- Dominicaanse Republiek: Dominican Today (dominicantoday.com)
+- Duitsland: dpa (dpa.com), Tagesschau (tagesschau.de), Deutsche Welle (dw.com), Der Spiegel (spiegel.de)
+- Egypte: MENA (Middle East News Agency) (mena.org.eg) (staatsgebonden), Ahram Online (english.ahram.org.eg) (staatsgebonden), Egypt Independent (egyptindependent.com), Mada Masr (madamasr.com), Egyptian Streets (egyptianstreets.com)
+- Frankrijk: AFP (afp.com), Le Monde (lemonde.fr)
+- Griekenland: ANA-MPA (amna.gr) (staatsgebonden), ERT (ertnews.gr), Kathimerini (ekathimerini) (ekathimerini.com), Greek Reporter (greekreporter.com), Civil Protection (Burgerbescherming) (civilprotection.gov.gr)
+- Haïti: The Haitian Times (haitiantimes.com)
+- Indonesië: Antara (antaranews.com) (staatsgebonden), The Jakarta Post (thejakartapost.com), Tempo English (en.tempo.co), BMKG (bmkg.go.id), PVMBG / MAGMA Indonesia (magma.esdm.go.id)
+- Israël: The Times of Israel (timesofisrael.com), Haaretz (haaretz.com), Ynetnews (ynetnews.com), Home Front Command (oref.org.il)
+- Italië: ANSA (ansa.it), INGV (ingv.it)
+- Japan: Kyodo News (english.kyodonews.net), NHK World (www3.nhk.or.jp), The Japan Times (japantimes.co.jp), Japan Meteorological Agency (JMA) (jma.go.jp), The Asahi Shimbun (asahi.com)
+- Jordanië: Petra (Jordan News Agency) (petra.gov.jo) (staatsgebonden), The Jordan Times (jordantimes.com), Roya News (en.royanews.tv)
+- Kenia: Daily Nation (nation.africa), The Standard (standardmedia.co.ke), The Star (the-star.co.ke), Kenya News Agency (kenyanews.go.ke) (staatsgebonden), Kenya Meteorological Department (meteo.go.ke)
+- Kroatië: HINA (hina.hr) (staatsgebonden), DHMZ (meteo.hr)
+- Libanon: L'Orient Today (today.lorientlejour.com), Naharnet (naharnet.com), National News Agency (NNA) (nna-leb.gov.lb) (staatsgebonden)
+- Maldiven: SunOnline International (english.sun.mv), Edition.mv (edition.mv), Atoll Times (atolltimes.mv), Maldives Independent (maldivesindependent.com)
+- Marokko: MAP (Maghreb Arabe Presse) (mapexpress.ma) (staatsgebonden), Morocco World News (moroccoworldnews.com), Hespress English (en.hespress.com)
+- Mexico: Mexico News Daily (mexiconewsdaily.com)
+- Myanmar (Birma): The Irrawaddy (irrawaddy.com), Myanmar Now (myanmar-now.org)
+- Oekraïne: Kyiv Independent (kyivindependent.com), Ukrinform (ukrinform.net) (staatsgebonden)
+- Portugal: Lusa (lusa.pt), Público (publico.pt), IPMA (ipma.pt)
+- Rusland: Meduza (meduza.io), The Moscow Times (themoscowtimes.com), TASS (tass.com) (staatsgebonden)
+- Soedan: Sudan Tribune (sudantribune.com), Radio Dabanga (dabangasudan.org)
+- Spanje: EFE (efe.com), El País (elpais.com), AEMET (aemet.es)
+- Tanzania: The Citizen (thecitizen.co.tz), Daily News Tanzania (dailynews.co.tz) (staatsgebonden)
+- Thailand: Bangkok Post (bangkokpost.com), The Nation Thailand (nationthailand.com), Thai PBS World (world.thaipbs.or.th), Khaosod English (khaosodenglish.com), Prachatai English (prachatai.com), Thai Meteorological Department (tmd.go.th)
+- Turkije: Anadolu Ajansı (aa.com.tr) (staatsgebonden), Hürriyet Daily News (hurriyetdailynews.com), Daily Sabah (dailysabah.com), Bianet (BIA News Desk) (bianet.org), Turkish Minute (turkishminute.com), AFAD (afad.gov.tr), Kandilli Observatorium (KOERI) (koeri.boun.edu.tr)
+- Verenigd Koninkrijk: BBC News (bbc.com), The Guardian (theguardian.com)
+- Verenigde Arabische Emiraten: WAM (Emirates News Agency) (wam.ae) (staatsgebonden), The National (thenationalnews.com), Gulf News (gulfnews.com), Khaleej Times (khaleejtimes.com), National Center of Meteorology (NCM) (ncm.gov.ae)
+- Verenigde Staten: Associated Press (apnews.com), NPR (npr.org), The New York Times (nytimes.com), The Washington Post (washingtonpost.com), Miami Herald (miamiherald.com), Los Angeles Times (latimes.com), National Weather Service (NWS) (weather.gov), National Hurricane Center (NHC) (nhc.noaa.gov), USGS Earthquake Hazards (earthquake.usgs.gov), FEMA (fema.gov)
+- Zuid-Afrika: SABC News (sabcnews.com), News24 (news24.com), Daily Maverick (dailymaverick.co.za), Mail & Guardian (mg.co.za), South African Weather Service (weathersa.co.za)
+
 ## Trefwoorden per categorie
 
 **Gewapend geweld en oorlog:** war, fighting, clash, clashes, offensive, invasion, incursion, airstrike, air strike, strike, strikes, struck, shelling, bombardment, barrage, artillery, gunfire, firefight, troops, militia, militias, rebels, insurgents, insurgency, ceasefire, truce, escalation, frontline, front line
