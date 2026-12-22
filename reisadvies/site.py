@@ -200,6 +200,17 @@ def bouw(
             per_bron = {a.bron: a for a in alle[iso]}
             per_bron.update({b: later[(iso, b)].result() for b in traag})
             alle[iso] = [per_bron[b] for b in BRONNEN]
+        # 22-12-2026: Australië niet (volledig) binnen omdat de export mislukte? Aan het eind nog één keer.
+        if "au" in traag and any(a.bron == "au" and a.status.value != "ok" for iso in landen for a in alle[iso]):
+            from .sources import au as _au
+
+            if _au.herkans_export():
+                opnieuw = [iso for iso in landen for a in alle[iso] if a.bron == "au" and a.status.value != "ok"]
+                for iso in opnieuw:
+                    alle[iso] = [BRONNEN["au"].haal(iso) if a.bron == "au" else a for a in alle[iso]]
+                log(f"Australië: export bij de tweede poging binnen; {len(opnieuw)} landen opnieuw verwerkt")
+            else:
+                log("Australië: export ook bij de tweede poging niet binnen")
         log(f"Ierland en Australië: {sum(a.status.value == 'ok' for iso in landen for a in alle[iso] if a.bron in traag)} van {len(landen) * len(traag)} opgehaald")
     log(f"Reisadviezen opgehaald in {round((time.monotonic() - t0) / 60)} min")
     for f in [*feeds_klaar, *nieuws_klaar]:
