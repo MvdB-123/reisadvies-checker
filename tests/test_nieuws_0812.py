@@ -147,6 +147,13 @@ def test_washington_in_engeland():
     assert noemt_land("US", "Storm hits Washington state, thousands without power")
 
 
+def test_san_francisco_in_chili():
+    from reisadvies.signalen import _vermelding, noemt_land
+    k = "Anglo American halts discharges from Los Bronces mine into Chile's San Francisco estuary"
+    assert _vermelding("US", k)[0] == 0 and not noemt_land("US", k)
+    assert noemt_land("CL", k)
+
+
 @pytest.mark.parametrize("kop,weg", [
     # Verzoek eigenaar 14-12-2026: reistips.
     ("10 child-friendly tourist spots in Indonesia for year-end holidays", True),
