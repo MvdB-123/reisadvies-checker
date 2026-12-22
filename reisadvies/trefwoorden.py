@@ -366,6 +366,14 @@ PLAATS_MET_TREFWOORD = re.compile(
     r"|\bbehind closed doors\b"
     # 22-12-2026: dronesport ('French pilot Killian Rousseau wins Drone Racing World Cup in Macau', Euronews)
     r"|\bdrone rac(?:ing|es?|ers?)\b"
+    # 22-12-2026 (verzoek eigenaar): passagierscijfers ('Morocco's Airports Handle More Than 36 Million Passengers'),
+    # drugsvangsten ('airport operation that seizes 1.36 tonnes of drugs') en vissterfte ('spilled into a stream,
+    # killing fish'). Staat er nog een ander trefwoord in, dan blijft de kop staan.
+    r"|\b(?:airports?|airlines?|ferr(?:y|ies)|ports?)\b[^,;:]{0,25}\b(?:handle[sd]?|handling|carr(?:y|ies|ied)"
+    r"|welcome[sd]?|record(?:s|ed)?|serve[sd]?)\b[^,;:]{0,30}\bmillion (?:passengers|travell?ers|visitors|tourists)\b"
+    r"|\b(?:airports?|ports?)\b[^,;:]{0,30}\bseiz(?:e|es|ed|ure|ing)\b[^,;:]{0,25}\b(?:tonnes?|tons?|kg|kilos?"
+    r"|kilograms?) of (?:drugs|cocaine|cannabis|heroin|hashish|methamphetamine)\b"
+    r"|\bkilling (?:thousands of |hundreds of )?fish\b|\bfish kills?\b"
     # 21-12-2026: sportstatistiek en sporttaal ('Marcus Millender scores 20 on 7-of-10 shooting, Georgia beats
     # Gardner-Webb 71-50'; 'New Zealand eye drought-breaking victory in second test against Australia').
     r"|\b\d+-(?:of|for)-\d+ shooting\b|\bdrought-(?:breaking|ending) (?:wins?|victory|victories|title)\b", re.IGNORECASE)
