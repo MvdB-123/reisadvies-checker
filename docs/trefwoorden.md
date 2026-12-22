@@ -12,7 +12,8 @@ bronnen zijn Engelstalig, dus de woorden ook. Weggefilterde koppen staan met de 
 - GDACS (VN/EU) (https://www.gdacs.org): natuurrampen met alarm oranje of rood
 - USGS (https://earthquake.usgs.gov): aardbevingen vanaf kracht 6
 - WHO (https://www.who.int/emergencies/disease-outbreak-news): uitbraken van ziekten
-- Meteoalarm (https://meteoalarm.org): weerwaarschuwingen code rood van de Europese weerdiensten
+- Meteoalarm (https://meteoalarm.org): weerwaarschuwingen code rood van de Europese weerdiensten (België, Bosnië en Herzegovina, Bulgarije, Cyprus, Denemarken, Duitsland, Estland, Finland, Frankrijk, Griekenland, Hongarije, IJsland, Ierland, Israël, Italië, Kroatië, Letland, Litouwen, Luxemburg, Malta, Moldavië, Montenegro, Nederland, Noord-Macedonië, Noorwegen, Oekraïne, Oostenrijk, Polen, Portugal, Roemenië, Servië, Slovenië, Slowakije, Spanje, Tsjechië, Verenigd Koninkrijk, Zweden, Zwitserland)
+- Weerdiensten buiten Europa (WMO-register) (https://alertingauthority.wmo.int): waarschuwingen met de hoogste ernst ('Extreme') van officiële weerdiensten (Argentinië, Chili, Costa Rica, Ecuador, Egypte, India, Indonesië, Jordanië, Kenia, Maldiven, Mauritius, Nieuw-Zeeland, Seychellen, Sri Lanka, Tanzania, Thailand, Tunesië, Zuid-Korea)
 
 **Internationale media** (alle landen; landnaam en trefwoord in de kop): AP (apnews.com), Reuters (reuters.com), AFP (afp.com), France 24 (france24.com), BBC (bbc.com), Al Jazeera (aljazeera.com), DW (dw.com), RNZ (rnz.co.nz), ABC (Australië) (abc.net.au), Euronews (euronews.com)
 

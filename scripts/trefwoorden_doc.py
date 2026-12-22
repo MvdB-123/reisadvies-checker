@@ -31,10 +31,15 @@ def maak() -> str:
         "**Officiële signalen** (geen trefwoorden nodig):",
         "",
     ]
-    from reisadvies.signalen import BRONNEN, NIEUWS_SITES, lokale_bronnen  # noqa: PLC0415
+    from reisadvies.signalen import BRONNEN, METEOALARM_LANDEN, NIEUWS_SITES, WEERDIENSTEN, lokale_bronnen  # noqa: PLC0415
+    from reisadvies.countries import alle_landen, koppel  # noqa: PLC0415
 
-    for _, (bron, url, wat) in BRONNEN.items():
-        r.append(f"- {bron} ({url}): {wat}")
+    def nl(engels: str) -> str:
+        return next((naam(i) for i in alle_landen() if koppel(i, "en", {engels: True})), engels)
+
+    for sleutel, (bron, url, wat) in BRONNEN.items():
+        landen = {"meteoalarm": METEOALARM_LANDEN.values(), "weerdienst": WEERDIENSTEN}.get(sleutel)
+        r.append(f"- {bron} ({url}): {wat}" + (f" ({', '.join(sorted(nl(x) for x in landen))})" if landen else ""))
     r += [
         "",
         "**Internationale media** (alle landen; landnaam en trefwoord in de kop): "

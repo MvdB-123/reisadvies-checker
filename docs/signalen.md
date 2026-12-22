@@ -22,6 +22,7 @@ De redactie beslist of het reisadvies moet veranderen.
 | USGS, `4.5_month.geojson` | aardbevingen | kracht 6 of meer; dezelfde beving als bij GDACS (binnen een uur) één keer |
 | WHO Disease Outbreak News (API) | uitbraken | land uit de kop ("Ziekte – Land") |
 | Meteoalarm (Europese weerdiensten), `feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-<land>` | weerwaarschuwingen in 38 Europese landen | alleen code rood; per land, soort weer en dag één signaal, met de gebieden (sinds 22-12-2026) |
+| Weerdiensten buiten Europa (WMO-register van alarmerende instanties), CAP-feeds per land | weerwaarschuwingen in 18 landen buiten Europa | alleen de hoogste ernst ('Extreme'); per land, soort weer en dag één signaal (sinds 22-12-2026) |
 
 Afgevallen: de "Security Alert"-feeds van Amerikaanse ambassades (`<land>.usembassy.gov/category/alert/feed/`)
 weigeren geautomatiseerde verzoeken (403); die omzeilen we niet.
@@ -270,3 +271,16 @@ Op de pagina "Signalen van vandaag" (melding.html) kun je filteren op land en re
   gebieden op oranje en geen op rood. Code rood per land, soort weer en dag is één signaal; de kop is die van
   het eerste gebied, letterlijk, met de andere gebieden in de tekst. Een feed die niet opgehaald wordt, staat
   als 'niet opgehaald' met de namen van de landen.
+
+## Weerdiensten buiten Europa (22-12-2026)
+
+- Op akkoord van de eigenaar: de officiële waarschuwingen (CAP) van weerdiensten buiten Europa die in het
+  WMO-register een feed hebben: Argentinië, Chili, Costa Rica, Ecuador, Egypte, India, Indonesië, Jordanië,
+  Kenia, Malediven, Mauritius, Nieuw-Zeeland, Seychellen, Sri Lanka, Tanzania, Thailand, Tunesië en Zuid-Korea.
+- Alleen de hoogste ernst ('Extreme', vergelijkbaar met code rood). Per land, soort weer en dag één signaal; de
+  kop is die van de eerste waarschuwing, letterlijk (soms Spaans), met de gebieden in de tekst. Alleen
+  berichten van de laatste 3 dagen worden geopend, hoogstens 60 per land.
+- Niet opgenomen: de VS (de nationale weerdienst geeft 'Extreme' ook voor lokale sneeuwstormen en tornado's;
+  orkanen komen via GDACS). Zuid-Afrika, de Filipijnen, Brazilië en China gaven bij het testen geen antwoord.
+  Geen feed in het register: o.a. Turkije, Marokko, Japan, Maleisië, Suriname.
+- Een land dat niet opgehaald is, staat als 'niet opgehaald' bij dat land en in 'Controle van de tool'.
