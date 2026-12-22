@@ -360,7 +360,7 @@
 <ul class="sig-lijst">
   {% for s in signalen['items'] %}
   <li class="sig{{ ' sig-' ~ s.ernst if s.ernst in ('oranje', 'rood') else '' }}">
-    <div class="sig-meta">{% if amsterdam(s.datum)[:10] == vandaag %}<span class="sig-vandaag">vandaag</span> {% endif %}{{ amsterdam(s.datum) }} · {{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO'}[s.bron] }}{% if s.ernst %} · {% if s.ernst in ('oranje', 'rood') %}alarm {{ s.ernst }}{% else %}{{ s.ernst }}{% endif %}{% endif %}</div>
+    <div class="sig-meta">{% if amsterdam(s.datum)[:10] == vandaag %}<span class="sig-vandaag">vandaag</span> {% endif %}{{ amsterdam(s.datum) }} · {{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO', 'meteoalarm': 'Meteoalarm'}[s.bron] }}{% if s.ernst %} · {% if s.ernst in ('oranje', 'rood') %}alarm {{ s.ernst }}{% else %}{{ s.ernst }}{% endif %}{% endif %}</div>
     <div class="sig-kop"><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.kop }}</a></div>
     {% if s.tekst %}
     <details class="citaten" data-vertaalblok data-taal="en"><summary>Meer uit de bron</summary>

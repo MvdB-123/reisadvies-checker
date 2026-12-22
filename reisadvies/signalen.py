@@ -15,6 +15,7 @@ Alles wordt één keer per ronde opgehaald (drie verzoeken in totaal) en daarna 
 
 from __future__ import annotations
 
+import html
 import re
 from dataclasses import dataclass, field
 import math
@@ -47,7 +48,26 @@ BRONNEN = {
     "gdacs": ("GDACS (VN/EU)", "https://www.gdacs.org", "natuurrampen met alarm oranje of rood"),
     "usgs": ("USGS", "https://earthquake.usgs.gov", "aardbevingen vanaf kracht 6"),
     "who": ("WHO", "https://www.who.int/emergencies/disease-outbreak-news", "uitbraken van ziekten"),
+    "meteoalarm": ("Meteoalarm", "https://meteoalarm.org", "weerwaarschuwingen code rood van de Europese weerdiensten"),
 }
+
+# 22-12-2026 (akkoord eigenaar): Meteoalarm, de officiële weerwaarschuwingen van de nationale weerdiensten in
+# Europa. Alleen code rood ('Extreme'), zodat het bord rustig blijft. Per land, soort weer en dag één signaal,
+# met de gebieden in de tekst. Aanleiding: storm Diane in Noord-Spanje (Gijón) werd gemist.
+METEOALARM = "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-{}"
+METEOALARM_LANDEN = {
+    "austria": "Austria", "belgium": "Belgium", "bosnia-herzegovina": "Bosnia and Herzegovina",
+    "bulgaria": "Bulgaria", "croatia": "Croatia", "cyprus": "Cyprus", "czechia": "Czechia", "denmark": "Denmark",
+    "estonia": "Estonia", "finland": "Finland", "france": "France", "germany": "Germany", "greece": "Greece",
+    "hungary": "Hungary", "iceland": "Iceland", "ireland": "Ireland", "israel": "Israel", "italy": "Italy",
+    "latvia": "Latvia", "lithuania": "Lithuania", "luxembourg": "Luxembourg", "malta": "Malta",
+    "moldova": "Moldova", "montenegro": "Montenegro", "netherlands": "Netherlands",
+    "republic-of-north-macedonia": "North Macedonia", "norway": "Norway", "poland": "Poland",
+    "portugal": "Portugal", "romania": "Romania", "serbia": "Serbia", "slovakia": "Slovakia",
+    "slovenia": "Slovenia", "spain": "Spain", "sweden": "Sweden", "switzerland": "Switzerland",
+    "ukraine": "Ukraine", "united-kingdom": "United Kingdom",
+}
+_METEOALARM_FOUTEN: list[str] = []
 
 
 # --- Nieuws (versie 2a): persbureaus en internationale media via Google News --------------------
@@ -230,6 +250,45 @@ def _gdacs() -> list[Signaal]:
     return uit
 
 
+def _meteoalarm_feed(tekst: str, land: str) -> list[Signaal]:
+    """Code rood uit één Meteoalarm-feed (Atom): één signaal per soort weer en dag, de gebieden in de tekst."""
+    groepen: dict[tuple[str, str], list[dict]] = {}
+    for e in re.findall(r"<entry>(.*?)</entry>", tekst, re.S):
+        veld = {k: html.unescape(v.strip()) for k, v in re.findall(r"<cap:(\w+)>([^<]*)</cap:\1>", e)}
+        if veld.get("severity") != "Extreme" or veld.get("status", "Actual") != "Actual":
+            continue
+        titel = re.search(r"<title>([^<]*)</title>", e)
+        gebied = re.search(r'<link title="[^"]*" href="([^"]+)"', e)
+        if not titel or not veld.get("sent"):
+            continue
+        item = {"kop": html.unescape(titel.group(1).strip()), "gebied": veld.get("areaDesc", ""),
+                "url": html.unescape(gebied.group(1)) if gebied else "https://meteoalarm.org",
+                "datum": datetime.fromisoformat(veld["sent"].replace("Z", "+00:00"))}
+        dag = (veld.get("onset") or veld["sent"])[:10]
+        groepen.setdefault((veld.get("event", ""), dag), []).append(item)
+    uit = []
+    for (soort, dag), items in groepen.items():
+        items.sort(key=lambda x: x["datum"])
+        gebieden = list(dict.fromkeys(x["gebied"] for x in items if x["gebied"]))
+        uit.append(Signaal("meteoalarm", land, items[0]["datum"], items[0]["kop"],
+                           f"{items[0]['url']}&onset={dag}&event={quote(soort)}", "rood",
+                           _kort(f"Areas: {', '.join(gebieden)}.") if gebieden else ""))
+    return uit
+
+
+def _meteoalarm() -> list[Signaal]:
+    _METEOALARM_FOUTEN.clear()
+    uit = []
+    for slug, land in METEOALARM_LANDEN.items():
+        try:
+            uit += _meteoalarm_feed(http.text(METEOALARM.format(slug)), land)
+        except Exception:  # noqa: BLE001 - per land; de ontbrekende landen worden gemeld
+            _METEOALARM_FOUTEN.append(land)
+    if len(_METEOALARM_FOUTEN) == len(METEOALARM_LANDEN):
+        raise RuntimeError("geen enkele feed opgehaald")
+    return uit
+
+
 def _usgs() -> list[Signaal]:
     uit = []
     for f in http.json(USGS).get("features", []):
@@ -306,12 +365,14 @@ def teksten(iso: str, nu: datetime | None = None) -> list[tuple[str, str]]:
 def alle() -> tuple[dict[str, list[Signaal]], dict[str, str]]:
     """({bron: signalen}, {bron: foutmelding}). Eén keer per ronde."""
     signalen, fouten = {}, {}
-    for sleutel, functie in (("gdacs", _gdacs), ("usgs", _usgs), ("who", _who)):
+    for sleutel, functie in (("gdacs", _gdacs), ("usgs", _usgs), ("who", _who), ("meteoalarm", _meteoalarm)):
         try:
             signalen[sleutel] = functie()
         except Exception as e:  # noqa: BLE001 - een bron die faalt, tonen we als 'niet opgehaald'
             signalen[sleutel] = []
             fouten[sleutel] = f"{type(e).__name__}"
+    if _METEOALARM_FOUTEN and "meteoalarm" not in fouten:
+        fouten["meteoalarm"] = "niet opgehaald voor " + ", ".join(_METEOALARM_FOUTEN)
     return signalen, fouten
 
 

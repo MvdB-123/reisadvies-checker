@@ -21,6 +21,7 @@ De redactie beslist of het reisadvies moet veranderen.
 | GDACS (VN/EU), `gdacs.org/xml/rss.xml` | aardbevingen, cyclonen, overstromingen, vulkanen, droogte, bosbranden | alleen alarm oranje of rood |
 | USGS, `4.5_month.geojson` | aardbevingen | kracht 6 of meer; dezelfde beving als bij GDACS (binnen een uur) één keer |
 | WHO Disease Outbreak News (API) | uitbraken | land uit de kop ("Ziekte – Land") |
+| Meteoalarm (Europese weerdiensten), `feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-<land>` | weerwaarschuwingen in 38 Europese landen | alleen code rood; per land, soort weer en dag één signaal, met de gebieden (sinds 22-12-2026) |
 
 Afgevallen: de "Security Alert"-feeds van Amerikaanse ambassades (`<land>.usembassy.gov/category/alert/feed/`)
 weigeren geautomatiseerde verzoeken (403); die omzeilen we niet.
@@ -261,3 +262,11 @@ Op de pagina "Signalen van vandaag" (melding.html) kun je filteren op land en re
   Noord-Spanje (Gijón) werd gemist. Geen van de andere media had een Engelse kop met Spanje en een
   veiligheidswoord; Euronews wel ("Storm Diane batters western Europe as Spain braces for 12-metre waves",
   19-12). Net als bij de andere media moeten landnaam en veiligheidswoord in de kop staan.
+
+## Meteoalarm (22-12-2026)
+
+- De officiële weerwaarschuwingen van de nationale weerdiensten in Europa (zoals AEMET in Spanje), op akkoord
+  van de eigenaar. Alleen code rood, zodat het bord rustig blijft: op 22-12 stonden er in de 38 feeds 159
+  gebieden op oranje en geen op rood. Code rood per land, soort weer en dag is één signaal; de kop is die van
+  het eerste gebied, letterlijk, met de andere gebieden in de tekst. Een feed die niet opgehaald wordt, staat
+  als 'niet opgehaald' met de namen van de landen.
