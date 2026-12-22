@@ -311,6 +311,11 @@ def bouw(
     if nieuws_fout:
         extra.append(f"Nieuws: bij {len(nieuws_fout)} {'land' if len(nieuws_fout) == 1 else 'landen'} niet opgehaald"
                      + (f" ({', '.join(nieuws_fout)})" if len(nieuws_fout) <= 10 else "") + ".")
+    # 22-12-2026: een signaalbron (GDACS, Meteoalarm, weerdiensten …) die (deels) niet opgehaald is.
+    from . import signalen as _sig
+
+    for sleutel, fout in _sig.alle()[1].items():
+        extra.append(f"Signalen, {_sig.BRONNEN[sleutel][0]}: {fout if fout.startswith('niet opgehaald') else 'niet opgehaald (' + fout + ')'}.")
     titel, md, aantal = melding.tekst(
         geschiedenis, nu, sig_per_land, vertaal=vertalingen.zoek,
         controle_regels=melding.controle(vorige_rijen, rijen, extra),

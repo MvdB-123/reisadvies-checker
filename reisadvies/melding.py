@@ -181,7 +181,7 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
         for s in sig["items"]:
             if nieuw(s):
                 uit.append(f"    - {wanneer(s)} · "
-                           f"{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO', 'meteoalarm': 'Meteoalarm'}[s.bron] }"
+                           f"{ {'gdacs': 'GDACS', 'usgs': 'USGS', 'who': 'WHO', 'meteoalarm': 'Meteoalarm', 'weerdienst': 'Weerdienst'}[s.bron] }"
                            f"{' · ' + s.ernst if s.ernst else ''}: [{s.kop}]({s.url})" + nl(s))
         volledig, verwijzing = [], {}
         for s in sig["nieuws"]:

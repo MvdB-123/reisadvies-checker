@@ -49,7 +49,37 @@ BRONNEN = {
     "usgs": ("USGS", "https://earthquake.usgs.gov", "aardbevingen vanaf kracht 6"),
     "who": ("WHO", "https://www.who.int/emergencies/disease-outbreak-news", "uitbraken van ziekten"),
     "meteoalarm": ("Meteoalarm", "https://meteoalarm.org", "weerwaarschuwingen code rood van de Europese weerdiensten"),
+    "weerdienst": ("Weerdiensten buiten Europa (WMO-register)", "https://alertingauthority.wmo.int",
+                   "waarschuwingen met de hoogste ernst ('Extreme') van officiële weerdiensten"),
 }
+
+# 22-12-2026 (akkoord eigenaar): officiële waarschuwingen van weerdiensten buiten Europa, uit het WMO-register
+# van alarmerende instanties (CAP-feeds). Alleen de hoogste ernst ('Extreme', vergelijkbaar met code rood); per
+# land, soort weer en dag één signaal. Niet: de VS (de nationale weerdienst geeft 'Extreme' ook voor lokale
+# sneeuwstormen en tornado's; orkanen komen via GDACS). Zonder feed: o.a. Turkije, Marokko, Japan.
+WEERDIENSTEN = {
+    "Egypt": "https://cap-sources.s3.amazonaws.com/eg-ema-en/rss.xml",
+    "Tunisia": "https://cap-sources.s3.amazonaws.com/tn-meteo-en/rss.xml",
+    "India": "https://cap-sources.s3.amazonaws.com/in-imd-en/rss.xml",
+    "Tanzania": "https://cap-sources.s3.amazonaws.com/tz-tma-en/rss.xml",
+    "Mauritius": "https://cap-sources.s3.amazonaws.com/mu-mms-en/rss.xml",
+    "Costa Rica": "https://cap-sources.s3.amazonaws.com/cr-imn-en/rss.xml",
+    "Jordan": "https://cap-sources.s3.amazonaws.com/jo-meteo-en/rss.xml",
+    "Ecuador": "https://cap-sources.s3.amazonaws.com/ec-inamhi-es/rss.xml",
+    "Sri Lanka": "https://was.meteo.gov.lk/cap/en/rss.xml",
+    "Kenya": "https://meteo.go.ke/api/cap/rss.xml",
+    "Seychelles": "https://www.meteo.sc/api/cap/rss.xml",
+    "Maldives": "https://cap.meteorology.gov.mv/rss/alerts/",
+    "Thailand": "https://www.tmd.go.th/en/api/xml/CAP",
+    "Indonesia": "https://www.bmkg.go.id/alerts/nowcast/en",
+    "Chile": "https://archivos.meteochile.gob.cl/portaldmc/rss/rss.php",
+    "Argentina": "https://ssl.smn.gob.ar/CAP/AR.php",
+    "New Zealand": "https://alerts.metservice.com/cap/rss",
+    "South Korea": "https://www.weather.go.kr/w/rss/cap/warning.do",
+}
+WEERDIENST_DAGEN = 3  # alleen berichten van de laatste dagen openen
+WEERDIENST_MAX = 60  # per feed hoogstens zoveel waarschuwingen openen
+_WEERDIENST_FOUTEN: list[str] = []
 
 # 22-12-2026 (akkoord eigenaar): Meteoalarm, de officiële weerwaarschuwingen van de nationale weerdiensten in
 # Europa. Alleen code rood ('Extreme'), zodat het bord rustig blijft. Per land, soort weer en dag één signaal,
@@ -68,6 +98,7 @@ METEOALARM_LANDEN = {
     "ukraine": "Ukraine", "united-kingdom": "United Kingdom",
 }
 _METEOALARM_FOUTEN: list[str] = []
+_PER_LAND_FOUTEN = {"meteoalarm": _METEOALARM_FOUTEN, "weerdienst": _WEERDIENST_FOUTEN}
 
 
 # --- Nieuws (versie 2a): persbureaus en internationale media via Google News --------------------
@@ -289,6 +320,91 @@ def _meteoalarm() -> list[Signaal]:
     return uit
 
 
+def _cap_velden(tekst: str, naam: str) -> list[str]:
+    return [html.unescape(x.strip()) for x in re.findall(rf"<(?:\w+:)?{naam}>([^<]*)</(?:\w+:)?{naam}>", tekst)]
+
+
+def _cap_waarschuwing(tekst: str) -> dict | None:
+    """Een CAP-bericht: de Engelse <info> als die er is, anders de eerste. None als het geen actuele 'Extreme' is."""
+    if (_cap_velden(tekst, "status") or ["Actual"])[0] != "Actual" or "Cancel" in _cap_velden(tekst, "msgType"):
+        return None
+    infos = re.findall(r"<(?:\w+:)?info>(.*?)</(?:\w+:)?info>", tekst, re.S) or [tekst]
+    info = next((i for i in infos if (_cap_velden(i, "language") or [""])[0].lower().startswith("en")), infos[0])
+    if (_cap_velden(info, "severity") or [""])[0] != "Extreme":
+        return None
+    verzonden = (_cap_velden(tekst, "sent") or [""])[0]
+    if not verzonden:
+        return None
+    soort = (_cap_velden(info, "event") or [""])[0]
+    return {"soort": soort, "kop": (_cap_velden(info, "headline") or [soort])[0] or soort,
+            "gebieden": _cap_velden(info, "areaDesc"),
+            "datum": datetime.fromisoformat(verzonden.replace("Z", "+00:00")),
+            "dag": ((_cap_velden(info, "onset") or [verzonden])[0] or verzonden)[:10]}
+
+
+def _cap_links(tekst: str, grens: datetime) -> list[str]:
+    """Links naar de CAP-berichten in een RSS- of Atom-feed, alleen van na grens (zonder datum: wel)."""
+    uit = []
+    for _, it in re.findall(r"<(item|entry)\b[^>]*>(.*?)</\1>", tekst, re.S):
+        link = re.search(r"<link>([^<]+)</link>", it) or re.search(r'<link[^>]*href="([^"]+)"', it)
+        datum = re.search(r"<(?:pubDate|updated)>([^<]+)</", it)
+        try:
+            d = parsedate_to_datetime(datum.group(1)) if datum else None
+        except (TypeError, ValueError):
+            try:
+                d = datetime.fromisoformat(datum.group(1).strip().replace("Z", "+00:00"))
+            except ValueError:
+                d = None
+        if link and (d is None or d >= grens):
+            uit.append(html.unescape(link.group(1).strip()))
+    return list(dict.fromkeys(uit))[:WEERDIENST_MAX]
+
+
+def _weerdienst_groepen(land: str, waarschuwingen: list[tuple[str, dict]]) -> list[Signaal]:
+    """Per soort weer en dag één signaal: de kop van de eerste waarschuwing letterlijk, de gebieden in de tekst."""
+    groepen: dict[tuple[str, str], list[tuple[str, dict]]] = {}
+    for url, w in waarschuwingen:
+        groepen.setdefault((w["soort"].lower(), w["dag"]), []).append((url, w))
+    uit = []
+    for items in groepen.values():
+        items.sort(key=lambda x: x[1]["datum"])
+        url, eerste = items[0]
+        gebieden = list(dict.fromkeys(g for _, w in items for g in w["gebieden"] if g))
+        uit.append(Signaal("weerdienst", land, eerste["datum"], eerste["kop"], url, "hoogste ernst",
+                           _kort(f"Areas: {', '.join(gebieden)}.") if gebieden else ""))
+    return uit
+
+
+def _weerdiensten() -> list[Signaal]:
+    from concurrent.futures import ThreadPoolExecutor
+
+    _WEERDIENST_FOUTEN.clear()
+    grens = datetime.now(UTC) - timedelta(days=WEERDIENST_DAGEN)
+
+    def een_land(land_url: tuple[str, str]) -> list[Signaal]:
+        land, feed = land_url
+        try:
+            links = _cap_links(http.text(feed), grens)
+        except Exception:  # noqa: BLE001 - per land; de ontbrekende landen worden gemeld
+            _WEERDIENST_FOUTEN.append(land)
+            return []
+        gevonden = []
+        for url in links:
+            try:
+                w = _cap_waarschuwing(http.text(url))
+            except Exception:  # noqa: BLE001 - één bericht dat niet opent, slaan we over
+                continue
+            if w:
+                gevonden.append((url, w))
+        return _weerdienst_groepen(land, gevonden)
+
+    with ThreadPoolExecutor(6) as pool:
+        uit = [s for lijst in pool.map(een_land, WEERDIENSTEN.items()) for s in lijst]
+    if len(_WEERDIENST_FOUTEN) == len(WEERDIENSTEN):
+        raise RuntimeError("geen enkele feed opgehaald")
+    return uit
+
+
 def _usgs() -> list[Signaal]:
     uit = []
     for f in http.json(USGS).get("features", []):
@@ -365,7 +481,8 @@ def teksten(iso: str, nu: datetime | None = None) -> list[tuple[str, str]]:
 def alle() -> tuple[dict[str, list[Signaal]], dict[str, str]]:
     """({bron: signalen}, {bron: foutmelding}). Eén keer per ronde."""
     signalen, fouten = {}, {}
-    for sleutel, functie in (("gdacs", _gdacs), ("usgs", _usgs), ("who", _who), ("meteoalarm", _meteoalarm)):
+    for sleutel, functie in (("gdacs", _gdacs), ("usgs", _usgs), ("who", _who), ("meteoalarm", _meteoalarm),
+                             ("weerdienst", _weerdiensten)):
         try:
             signalen[sleutel] = functie()
         except Exception as e:  # noqa: BLE001 - een bron die faalt, tonen we als 'niet opgehaald'
@@ -373,6 +490,8 @@ def alle() -> tuple[dict[str, list[Signaal]], dict[str, str]]:
             fouten[sleutel] = f"{type(e).__name__}"
     if _METEOALARM_FOUTEN and "meteoalarm" not in fouten:
         fouten["meteoalarm"] = "niet opgehaald voor " + ", ".join(_METEOALARM_FOUTEN)
+    if _WEERDIENST_FOUTEN and "weerdienst" not in fouten:
+        fouten["weerdienst"] = "niet opgehaald voor " + ", ".join(sorted(_WEERDIENST_FOUTEN))
     return signalen, fouten
 
 
@@ -987,7 +1106,10 @@ def voor_land(iso: str, nu: datetime | None = None) -> dict:
         "nieuws_bronnen": sorted(set(NIEUWS_SITES.values())),
         "nieuws_lokaal": [b["naam"] for b in lokale_bronnen().get(iso, [])],
         "bronnen": [{"sleutel": k, "naam": n, "url": u, "wat": w} for k, (n, u, w) in BRONNEN.items()],
-        "fouten": {BRONNEN[k][0]: v for k, v in fouten.items()},
+        # Meteoalarm en de weerdiensten per land: een land dat niet opgehaald is, alleen bij dat land melden.
+        "fouten": {BRONNEN[k][0]: v for k, v in fouten.items()
+                   if not (k in _PER_LAND_FOUTEN and v.startswith("niet opgehaald voor ")
+                           and not any(koppel(iso, "en", {n: True}) for n in _PER_LAND_FOUTEN[k]))},
         "dagen": DAGEN,
         "alles": "\n\n".join(f"{s.kop}\n{s.tekst}".strip() for s in items),
     }
