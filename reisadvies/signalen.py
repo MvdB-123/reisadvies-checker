@@ -57,6 +57,9 @@ NIEUWS_SITES = {
     "apnews.com": "AP", "reuters.com": "Reuters", "afp.com": "AFP", "france24.com": "France 24",
     "bbc.com": "BBC", "aljazeera.com": "Al Jazeera", "dw.com": "DW",
     "rnz.co.nz": "RNZ", "abc.net.au": "ABC (Australië)",
+    # 22-12-2026 (akkoord eigenaar): Euronews bericht veel over Europees weer en noemt het land in de kop
+    # ("Storm Diane batters western Europe as Spain braces for 12-metre waves").
+    "euronews.com": "Euronews",
 }
 
 
