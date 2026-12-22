@@ -49,3 +49,9 @@ def test_links_uit_feed_alleen_recent():
     </channel></rss>"""
     links = _cap_links(feed, datetime(2026, 12, 19, tzinfo=UTC))
     assert links == ["https://x/nieuw.xml", "https://x/zonder.xml"]
+
+
+def test_taal_van_de_kop_voor_deepl():
+    w = _cap_waarschuwing(_cap())
+    s = _weerdienst_groepen("Ecuador", [("https://x/a.xml", w)])[0]
+    assert s.taal == "es"

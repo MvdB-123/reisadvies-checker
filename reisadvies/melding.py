@@ -149,7 +149,7 @@ def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], 
     def nl(s) -> str:
         """Nederlandse vertaling (DeepL, vooraf gemaakt) van kop en korte tekst, achter de regel."""
         uit = ""
-        if (v := vertaal("en", s.kop)):
+        if (v := vertaal(getattr(s, "taal", "en"), s.kop)):
             uit += f"<br>🇳🇱 _{v}_"
         if s.tekst:
             v = vertaal("en", s.tekst)
