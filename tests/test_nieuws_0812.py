@@ -230,3 +230,8 @@ def test_sportstatistiek_en_droogte_als_beeldspraak():
     # echte schietpartij en echte droogte blijven
     assert not reden_uitgesloten("Mass shooting at mall in Georgia kills 3", 2026)
     assert not reden_uitgesloten("Drought-hit Fiji extends state of disaster by 30 days", 2026)
+
+
+def test_dronesport():
+    assert reden_uitgesloten("Video. French pilot Killian Rousseau wins Drone Racing World Cup in Macau", 2026)
+    assert not reden_uitgesloten("Drone attack hits Macau casino, three killed", 2026)

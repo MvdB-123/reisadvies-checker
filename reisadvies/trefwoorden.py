@@ -364,6 +364,8 @@ PLAATS_MET_TREFWOORD = re.compile(
     r"|\bprice wars?\b"
     # 19-12-2026: 'Marseille handed suspended European ban, ordered to play behind closed doors'
     r"|\bbehind closed doors\b"
+    # 22-12-2026: dronesport ('French pilot Killian Rousseau wins Drone Racing World Cup in Macau', Euronews)
+    r"|\bdrone rac(?:ing|es?|ers?)\b"
     # 21-12-2026: sportstatistiek en sporttaal ('Marcus Millender scores 20 on 7-of-10 shooting, Georgia beats
     # Gardner-Webb 71-50'; 'New Zealand eye drought-breaking victory in second test against Australia').
     r"|\b\d+-(?:of|for)-\d+ shooting\b|\bdrought-(?:breaking|ending) (?:wins?|victory|victories|title)\b", re.IGNORECASE)
