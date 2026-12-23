@@ -256,3 +256,15 @@ def test_passagiers_drugsvangst_vissterfte(kop, weg):
 ])
 def test_dollardroogte(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Verzoek eigenaar 23-12-2026.
+    ("Afghans top list of irregular migrants intercepted in Türkiye", True),
+    ("Türkiye intercepts 240 irregular migrants off Aegean coast", True),
+    ("Irregular migrants detained after clashes at border, 3 killed", False),
+    ("Tunisia: At least 23 people dead after migrant boat capsizes", False),
+    ("Dominican Migration authorities detain 2,668 foreigners in 48 hours", False),
+])
+def test_onderschepte_migranten(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
