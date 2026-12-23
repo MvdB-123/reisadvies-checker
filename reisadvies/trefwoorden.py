@@ -374,6 +374,8 @@ PLAATS_MET_TREFWOORD = re.compile(
     r"|\b(?:airports?|ports?)\b[^,;:]{0,30}\bseiz(?:e|es|ed|ure|ing)\b[^,;:]{0,25}\b(?:tonnes?|tons?|kg|kilos?"
     r"|kilograms?) of (?:drugs|cocaine|cannabis|heroin|hashish|methamphetamine)\b"
     r"|\bkilling (?:thousands of |hundreds of )?fish\b|\bfish kills?\b"
+    # 23-12-2026: beeldspraak ('Malawi's muddy gold rush offers a glint of hope in dollar drought').
+    r"|\bdollar drought\b"
     # 21-12-2026: sportstatistiek en sporttaal ('Marcus Millender scores 20 on 7-of-10 shooting, Georgia beats
     # Gardner-Webb 71-50'; 'New Zealand eye drought-breaking victory in second test against Australia').
     r"|\b\d+-(?:of|for)-\d+ shooting\b|\bdrought-(?:breaking|ending) (?:wins?|victory|victories|title)\b", re.IGNORECASE)

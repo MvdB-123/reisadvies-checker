@@ -248,3 +248,11 @@ def test_dronesport():
 ])
 def test_passagiers_drugsvangst_vissterfte(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    ("Malawi's muddy gold rush offers a glint of hope in dollar drought", True),
+    ("Drought forces Malawi to declare state of disaster", False),
+])
+def test_dollardroogte(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
