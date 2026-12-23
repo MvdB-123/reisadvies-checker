@@ -376,6 +376,12 @@ PLAATS_MET_TREFWOORD = re.compile(
     r"|\bkilling (?:thousands of |hundreds of )?fish\b|\bfish kills?\b"
     # 23-12-2026: beeldspraak ('Malawi's muddy gold rush offers a glint of hope in dollar drought').
     r"|\bdollar drought\b"
+    # 23-12-2026 (verzoek eigenaar): onderschepte of aangehouden irreguliere migranten ('Afghans top list of irregular
+    # migrants intercepted in Türkiye'). Met doden, een schipbreuk of een ander trefwoord blijft de kop staan.
+    r"|\b(?:irregular|illegal|undocumented) (?:im)?migrants?\b[^,;:]{0,30}"
+    r"\b(?:intercepted|detained|caught|held|arrested|apprehended)\b"
+    r"|\b(?:intercept|detain|catch|arrest|apprehend)(?:s|es|ed)?\b[^,;:]{0,30}"
+    r"\b(?:irregular|illegal|undocumented) (?:im)?migrants?\b"
     # 21-12-2026: sportstatistiek en sporttaal ('Marcus Millender scores 20 on 7-of-10 shooting, Georgia beats
     # Gardner-Webb 71-50'; 'New Zealand eye drought-breaking victory in second test against Australia').
     r"|\b\d+-(?:of|for)-\d+ shooting\b|\bdrought-(?:breaking|ending) (?:wins?|victory|victories|title)\b", re.IGNORECASE)
