@@ -382,6 +382,11 @@ PLAATS_MET_TREFWOORD = re.compile(
     r"\b(?:intercepted|detained|caught|held|arrested|apprehended)\b"
     r"|\b(?:intercept|detain|catch|arrest|apprehend)(?:s|es|ed)?\b[^,;:]{0,30}"
     r"\b(?:irregular|illegal|undocumented) (?:im)?migrants?\b"
+    # 24-12-2026: 'Commuting returns to pre-pandemic levels in Japan'; 'Takaichi's LDP landslide election win';
+    # '40 years after the Lake Nyos disaster in Cameroon' (herdenking; alleen als er verder niets in de kop staat).
+    r"|\bpre[- ]pandemic\b"
+    r"|\blandslide (?:election |electoral )?(?:win|wins|victory|victories|defeat|defeats)\b"
+    r"|^\d\d years after the [^,;:]{0,30}\bdisaster(?: in [\w' -]{1,30})?$"
     # 21-12-2026: sportstatistiek en sporttaal ('Marcus Millender scores 20 on 7-of-10 shooting, Georgia beats
     # Gardner-Webb 71-50'; 'New Zealand eye drought-breaking victory in second test against Australia').
     r"|\b\d+-(?:of|for)-\d+ shooting\b|\bdrought-(?:breaking|ending) (?:wins?|victory|victories|title)\b", re.IGNORECASE)
