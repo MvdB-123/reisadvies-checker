@@ -268,3 +268,18 @@ def test_dollardroogte(kop, weg):
 ])
 def test_onderschepte_migranten(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Dagelijkse controle 24-12-2026.
+    ("Commuting returns to pre-pandemic levels in Japan | NHK WORLD-JAPAN News", True),
+    ("Takaichi's LDP landslide election win is Japan's top news story of 2026", True),
+    ("Australia’s Labor suffers landslide defeat in Victoria state election", True),
+    ("40 years after the Lake Nyos disaster in Cameroon", True),
+    ("Protests erupt after landslide election win in Uganda", False),
+    ("Death toll from landslide in southern Peru climbs to 54", False),
+    ("10 years after the mine disaster, new collapse kills 4", False),
+    ("New pandemic fears as Marburg spreads in Tanzania", False),
+])
+def test_controle_2412(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
