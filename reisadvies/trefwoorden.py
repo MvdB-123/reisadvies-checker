@@ -171,6 +171,9 @@ ALIASSEN: dict[str, str] = {
     "IT": "Italian, Rome, Milan, Naples, Sicily",
     "DE": "German, Berlin, Munich",
     "GB": "British, London, Northern Ireland",
+    # Oceanië (25-12-2026, gemist: natuurbrand en noodtoestand in Christchurch en Selwyn). RNZ noemt het eigen land
+    # bijna nooit in de kop.
+    "NZ": "Christchurch, Canterbury, Auckland, Queenstown, Wellington, Rotorua, Selwyn",
     # Amerika
     "MX": "Mexican, Mexico City, Cancun, Tulum, Playa del Carmen, Acapulco, Sinaloa, Chiapas, Guerrero, Jalisco",
     "US": "American, Washington, New York, Los Angeles, Florida, California, U.S.",
@@ -277,7 +280,7 @@ STERK_WEG_WOORDEN = [
     # 12-12-2026: boksen (niet los "boxing": Boxing Day). "Anthony Joshua and Tyson Fury clash in biggest fight …".
     "boxer", "boxers", "boxing match", "boxing history", "tyson fury", "anthony joshua",
     # 09-12-2026 (verzoek eigenaar: sporttermen uitsluiten). Bewust níet: 'arsenal' (wapens), 'striker' (staker).
-    "socceroos", "matildas", "wallabies", "all blacks", "springboks", "real madrid", "champions league", "la liga",
+    "socceroos", "matildas", "wallabies", "all blacks", "black caps", "springboks", "real madrid", "champions league", "la liga",
     "bundesliga", "serie a", "nba", "nfl", "mlb", "nhl", "ufc", "wimbledon", "atp", "wta", "athletics",
     "steeplechase", "sprinter", "goalkeeper", "midfielder", "medallist", "medalist", "mbappé", "mbappe", "messi",
     "ronaldo", "socceroo",

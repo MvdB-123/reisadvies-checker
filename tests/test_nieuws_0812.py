@@ -292,3 +292,39 @@ def test_denmark_in_west_australie_en_whisky_war():
     assert noemt_land("DK", "Drones over Denmark: airport closed")
     assert reden_uitgesloten("The Arctic island that sparked Canada and Denmark’s ‘whisky war’", 2026)
     assert not reden_uitgesloten("Denmark warns of war as drones close airport", 2026)
+
+
+def test_nieuw_zeeland_natuurbrand(monkeypatch):
+    """25-12-2026: de noodtoestand in Christchurch werd gemist (geen plaatsnamen, geen eigen zoekopdracht voor RNZ)."""
+    from datetime import UTC, datetime
+    from email.utils import format_datetime
+
+    from reisadvies import signalen
+    nu = format_datetime(datetime.now(UTC))
+    rnz = "Christchurch and Selwyn under local state of emergency, as fires still uncontrolled"
+    bbc = "Canterbury stabbing: Man arrested after attack in city centre"
+    bbc_nz = "New Zealand wildfire: Homes evacuated near Christchurch"
+
+    def feed(url):
+        def item(kop, naam, site):
+            return (f"<item><title>{kop} - {naam}</title><link>https://x/{len(kop)}</link><pubDate>{nu}</pubDate>"
+                    f'<source url="https://www.{site}">{naam}</source></item>')
+        if "news.google.com" not in url:
+            raise OSError("geen feed")
+        if "bbc.com" in url:
+            inhoud = item(bbc, "BBC", "bbc.com") + item(bbc_nz, "BBC", "bbc.com")
+        elif "rnz.co.nz" in url:
+            inhoud = item(rnz, "RNZ", "rnz.co.nz")
+        else:
+            inhoud = ""
+        return f"<rss><channel>{inhoud}</channel></rss>"
+    monkeypatch.setattr(signalen.http, "text", feed)
+    monkeypatch.setattr(signalen, "directe_links", lambda iso: {})
+    monkeypatch.setattr(signalen, "ALLE_NIEUWS", {})
+    signalen._nieuws_cache_clear()
+    try:
+        koppen = {s.kop for s in signalen.nieuws("NZ")[0]}
+    finally:
+        signalen._nieuws_cache_clear()
+    assert koppen == {rnz, bbc_nz}
+    assert reden_uitgesloten("Black Caps' unlikely attack puts New Zealand in front", 2026)

@@ -742,5 +742,13 @@
    "type": "Krant/online",
    "staatsgebonden": "Nee"
   }
+ ],
+ "NZ": [
+  {
+   "naam": "RNZ",
+   "domein": "rnz.co.nz",
+   "type": "Omroep",
+   "staatsgebonden": "Nee"
+  }
  ]
 }
