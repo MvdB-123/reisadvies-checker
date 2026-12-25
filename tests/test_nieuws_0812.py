@@ -283,3 +283,12 @@ def test_onderschepte_migranten(kop, weg):
 ])
 def test_controle_2412(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+def test_denmark_in_west_australie_en_whisky_war():
+    from reisadvies.signalen import _vermelding, noemt_land
+    k = "Bushfire (KORDABUP, SHIRE OF DENMARK, GREAT SOUTHERN, CAD-ID: 836871)"
+    assert not noemt_land("DK", k) and _vermelding("DK", k)[0] == 0
+    assert noemt_land("DK", "Drones over Denmark: airport closed")
+    assert reden_uitgesloten("The Arctic island that sparked Canada and Denmark’s ‘whisky war’", 2026)
+    assert not reden_uitgesloten("Denmark warns of war as drones close airport", 2026)

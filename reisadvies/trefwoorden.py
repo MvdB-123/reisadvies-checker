@@ -384,6 +384,8 @@ PLAATS_MET_TREFWOORD = re.compile(
     r"\b(?:irregular|illegal|undocumented) (?:im)?migrants?\b"
     # 24-12-2026: 'Commuting returns to pre-pandemic levels in Japan'; 'Takaichi's LDP landslide election win';
     # '40 years after the Lake Nyos disaster in Cameroon' (herdenking; alleen als er verder niets in de kop staat).
+    # 25-12-2026: 'The Arctic island that sparked Canada and Denmark's 'whisky war''
+    r"|\bwhisk(?:e)?y wars?\b"
     r"|\bpre[- ]pandemic\b"
     r"|\blandslide (?:election |electoral )?(?:win|wins|victory|victories|defeat|defeats)\b"
     r"|^\d\d years after the [^,;:]{0,30}\bdisaster(?: in [\w' -]{1,30})?$"
@@ -484,6 +486,8 @@ NIET_VOOR_LAND: dict[str, str] = {
           # 22-12-2026: San Francisco in Chili ('… into Chile's San Francisco estuary', Reuters)
           r"|\bchile\W{0,2}s san francisco\b",
     "GE": r"\bgeorgia (tech|state|bulldogs)\b",
+    # 25-12-2026: Denmark is ook een plaats in West-Australië ('Bushfire (KORDABUP, SHIRE OF DENMARK, …)', ABC).
+    "DK": r"\bshire of denmark\b|\bdenmark,? (western australia|wa)\b",
     # 14-12-2026: de zendernaam in de kop ('Israeli protesters rally … | NHK WORLD-JAPAN News').
     "JP": r"\bnhk world japan( news)?\b",
     # 14-12-2026: Bolivia is ook een plaats in New South Wales ('Bushfire | NEW ENGLAND HWY, BOLIVIA', ABC).
