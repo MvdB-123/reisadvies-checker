@@ -606,6 +606,15 @@ def noemt_land(iso: str, kop: str, afkorting: bool = False) -> bool:
     return any(f" {n} " in norm for n in _landnamen(iso))
 
 
+# 25-12-2026: bij de BBC gaat 'Canterbury' of 'Christchurch' meestal over Engeland. Daar telt alleen de landnaam zelf.
+BRITSE_PLAATSNAMEN = {"NZ": ("bbc.com", "bbc.co.uk")}
+
+
+def _noemt_officieel(iso: str, kop: str) -> bool:
+    norm = f" {normaliseer(kop)} "
+    return any(f" {n} " in norm for n in _sleutels(iso, "en") if len(n) > 3)
+
+
 # Ronde 4: nieuws dat niet is opgehaald, wordt na de hele ronde één keer opnieuw geprobeerd (herkans_nieuws).
 _herkansing: dict[str, tuple[list, str]] = {}
 NIEUWS_FOUTMELDING: dict[str, str] = {}  # land -> foutmelding (voor het log)
@@ -726,6 +735,8 @@ def _nieuws_eenmaal(iso: str) -> tuple[list[Signaal], str]:
             continue
         if not (naam_bron and datum >= grens and NIEUWS_WOORDEN.search(titel)):
             continue
+        if domein in BRITSE_PLAATSNAMEN.get(iso, ()) and not _noemt_officieel(iso, titel):
+            continue  # Canterbury, Christchurch en Wellington liggen ook in Engeland
         reden = ""
         if not noemt_land(iso, titel):
             if not any(f" {n} " in f" {normaliseer(titel)} " for n in _landnamen(iso, alle=True)):

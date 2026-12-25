@@ -40,6 +40,7 @@ bronnen zijn Engelstalig, dus de woorden ook. Weggefilterde koppen staan met de 
 - Marokko: MAP (Maghreb Arabe Presse) (mapexpress.ma) (staatsgebonden), Morocco World News (moroccoworldnews.com), Hespress English (en.hespress.com)
 - Mexico: Mexico News Daily (mexiconewsdaily.com)
 - Myanmar (Birma): The Irrawaddy (irrawaddy.com), Myanmar Now (myanmar-now.org)
+- Nieuw-Zeeland: RNZ (rnz.co.nz)
 - Oekraïne: Kyiv Independent (kyivindependent.com), Ukrinform (ukrinform.net) (staatsgebonden)
 - Portugal: Lusa (lusa.pt), Público (publico.pt), IPMA (ipma.pt)
 - Rusland: Meduza (meduza.io), The Moscow Times (themoscowtimes.com), TASS (tass.com) (staatsgebonden)
@@ -96,7 +97,7 @@ Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die pas
    - `\b(toward|towards|heading for|headed for|recipe for)\s+(a\s+)?disaster\b`: beeldspraak ('toward disaster')
 
 3. **Harde kernwoorden** (zie onder) of een aantal doden ('at least 100 dead', 'kill 14'): de kop blijft.
-4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, olympic, olympics, world cup, fifa, round of 16, u-17, tournament, century, consolation, wicket, wickets, innings, stokes, starc, teammate, teammates, judo, grand slam, boxer, boxers, boxing match, boxing history, tyson fury, anthony joshua, socceroos, matildas, wallabies, all blacks, springboks, real madrid, champions league, la liga, bundesliga, serie a, nba, nfl, mlb, nhl, ufc, wimbledon, atp, wta, athletics, steeplechase, sprinter, goalkeeper, midfielder, medallist, medalist, mbappé, mbappe, messi, ronaldo, socceroo
+4. **Sterk uitgesloten** (sport), ook met een hard woord uit laag 5: football, soccer, cricket, rugby, basketball, tennis, golf, f1, formula 1, grand prix, match, league, olympic, olympics, world cup, fifa, round of 16, u-17, tournament, century, consolation, wicket, wickets, innings, stokes, starc, teammate, teammates, judo, grand slam, boxer, boxers, boxing match, boxing history, tyson fury, anthony joshua, socceroos, matildas, wallabies, all blacks, black caps, springboks, real madrid, champions league, la liga, bundesliga, serie a, nba, nfl, mlb, nhl, ufc, wimbledon, atp, wta, athletics, steeplechase, sprinter, goalkeeper, midfielder, medallist, medalist, mbappé, mbappe, messi, ronaldo, socceroo
    - Ook weg: 'one of the country's worst' (terugblik) en een schorsing in sport ('banned 6 games', '3-match ban'; niet 'games' los, want 'war games' is een militaire oefening) of een opstelling ('team for Fiji clash').
    - Bewust níet: 'training' (training camp), 'captain' (scheepskapitein), 'ashes' (reduced to ashes).
 5. **Overige harde woorden** (zie onder): de kop blijft.
@@ -211,6 +212,7 @@ Naast de officiële naam: andere schrijfwijzen, bijvoeglijke vorm, hoofdstad, st
 | Mozambique | Mozambican, Maputo, Cabo Delgado |
 | Myanmar (Birma) | Myanmar, Burmese, Yangon, Naypyidaw, Rakhine, Shan |
 | Nepal | Nepalese, Nepali, Kathmandu, Pokhara |
+| Nieuw-Zeeland | Christchurch, Canterbury, Auckland, Queenstown, Wellington, Rotorua, Selwyn |
 | Nigeria | Nigerian, Lagos, Abuja, Borno |
 | Noord-Korea | North Korean, Pyongyang |
 | Oeganda | Ugandan, Kampala |
