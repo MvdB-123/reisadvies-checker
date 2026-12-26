@@ -389,6 +389,10 @@ PLAATS_MET_TREFWOORD = re.compile(
     # '40 years after the Lake Nyos disaster in Cameroon' (herdenking; alleen als er verder niets in de kop staat).
     # 25-12-2026: 'The Arctic island that sparked Canada and Denmark's 'whisky war''
     r"|\bwhisk(?:e)?y wars?\b"
+    # 26-12-2026: 'British invasion sweeps Brazil's carnival groups' (popmuziek); 'German prisoner of war forged lasting
+    # friendship on Worcestershire farm' (Tweede Wereldoorlog).
+    r"|\bbritish invasion\b"
+    r"|\bprisoners? of war forged? (?:an? )?(?:lasting |unlikely )?friendships?\b"
     r"|\bpre[- ]pandemic\b"
     r"|\blandslide (?:election |electoral )?(?:win|wins|victory|victories|defeat|defeats)\b"
     r"|^\d\d years after the [^,;:]{0,30}\bdisaster(?: in [\w' -]{1,30})?$"
