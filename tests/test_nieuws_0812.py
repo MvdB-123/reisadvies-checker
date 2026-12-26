@@ -328,3 +328,15 @@ def test_nieuw_zeeland_natuurbrand(monkeypatch):
         signalen._nieuws_cache_clear()
     assert koppen == {rnz, bbc_nz}
     assert reden_uitgesloten("Black Caps' unlikely attack puts New Zealand in front", 2026)
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Dagelijkse controle 26-12-2026.
+    ("Queen, Bowie and the Beatles: British invasion sweeps Brazil’s carnival groups", True),
+    ("German prisoner of war forged lasting friendship on Worcestershire farm", True),
+    ("Two killed at British invasion tribute concert in Brazil", False),
+    ("Ukrainian prisoner of war killed in Russian camp", False),
+    ("Russian invasion of Ukraine enters fifth year", False),
+])
+def test_controle_2612(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
