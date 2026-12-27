@@ -294,6 +294,8 @@ SPORT_SCHORSING = re.compile(r"\b(banned|suspended|ban|suspension)\b.{0,20}?\b\d
                              r"|\b\d+-(game|match)\s+(ban|suspension)\b"
                              # Opstelling voor een wedstrijd ('Ntamack to partner Dupont in France team for Fiji clash')
                              r"|\b(team|squad|side|line-?up)\s+(for|against)\b.{0,30}\b(clash|match|game|fixture|test)\b"
+                             # 27-12-2026: cricket rond kerst ('Temba Bavuma holds up tourists in Boxing Day Test')
+                             r"|\bboxing day test\b|\brain-hit \w+ test\b|\btop-order (fizzer|collapse|batters?|batting)\b"
                              # 18-12-2026: 'Pakistan v Ireland: Tourists name squad for historic tour of Pakistan'
                              r"|\b(names?|named|naming|announces?|announced|unveils?|unveiled)\s+(\w+\s+)?squad\b",
                              re.IGNORECASE)
@@ -392,6 +394,10 @@ PLAATS_MET_TREFWOORD = re.compile(
     # 26-12-2026: 'British invasion sweeps Brazil's carnival groups' (popmuziek); 'German prisoner of war forged lasting
     # friendship on Worcestershire farm' (Tweede Wereldoorlog).
     r"|\bbritish invasion\b"
+    # 27-12-2026: beeldspraak ('10 Greek Food Exports Taking the World by Storm'; 'Hundreds flood streets of London for
+    # Critical Mass Christmas Day bike ride'). Alleen met mensen als onderwerp: 'Heavy rains flood streets' blijft.
+    r"|\b(?:tak(?:e|es|en|ing)|took) (?:the )?(?:world|internet|social media) by storm\b"
+    r"|\b(?:hundreds|thousands|crowds|santas|cyclists|fans|revell?ers) flood(?:s|ed|ing)? (?:the )?streets\b"
     r"|\bprisoners? of war forged? (?:an? )?(?:lasting |unlikely )?friendships?\b"
     r"|\bpre[- ]pandemic\b"
     r"|\blandslide (?:election |electoral )?(?:win|wins|victory|victories|defeat|defeats)\b"
@@ -492,7 +498,9 @@ NIET_VOOR_LAND: dict[str, str] = {
           r"|\bwashington (wetland|wwt)\b|\bwashington,? (tyne and wear|sunderland)\b"
           # 22-12-2026: San Francisco in Chili ('… into Chile's San Francisco estuary', Reuters)
           r"|\bchile\W{0,2}s san francisco\b",
-    "GE": r"\bgeorgia (tech|state|bulldogs)\b",
+    "GE": r"\bgeorgia (tech|state|bulldogs)\b"
+          # 27-12-2026: American football, positie vóór de naam ('Georgia S Rasean Dinkins arrested on speeding charge')
+          r"|\bgeorgia (s|de|qb|rb|wr|lb|cb|dt|te|ol|dl|db) (?=[a-z]+ [a-z]+ (arrested|charged|suspended)\b)",
     # 25-12-2026: Denmark is ook een plaats in West-Australië ('Bushfire (KORDABUP, SHIRE OF DENMARK, …)', ABC).
     "DK": r"\bshire of denmark\b|\bdenmark,? (western australia|wa)\b",
     # 14-12-2026: de zendernaam in de kop ('Israeli protesters rally … | NHK WORLD-JAPAN News').

@@ -340,3 +340,27 @@ def test_nieuw_zeeland_natuurbrand(monkeypatch):
 ])
 def test_controle_2612(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Dagelijkse controle 27-12-2026.
+    ("South Africa vs England: Temba Bavuma holds up tourists in Boxing Day Test", True),
+    ("Australia avoid a Boxing Day financial disaster, but can’t prevent another top-order fizzer", True),
+    ("New Zealand strike early as Australia take shelter in rain-hit Melbourne test", True),
+    ("10 Greek Food Exports Taking the World by Storm in 2026", True),
+    ("Hundreds flood streets of London for Critical Mass Christmas Day bike ride – in pictures", True),
+    ("Heavy rains flood streets and main square in northern Peru", False),
+    ("Thousands flood streets of Belgrade as protest turns violent", False),
+    ("Rebels take Goma by storm", False),
+    ("Boxing Day storm leaves thousands without power in Ireland", False),
+])
+def test_controle_2712(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+def test_georgia_football_is_niet_georgie():
+    from reisadvies.signalen import noemt_land
+    assert not noemt_land("GE", "Georgia S Rasean Dinkins arrested on speeding charge")
+    assert not noemt_land("GE", "Georgia DE Gabe Harris arrested for DUI, speeding")
+    assert noemt_land("GE", "Georgia opposition leader arrested in Tbilisi")
+    assert noemt_land("GE", "Georgia's president condemns arrests")
