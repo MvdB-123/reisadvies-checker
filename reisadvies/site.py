@@ -327,6 +327,10 @@ def bouw(
 
     for sleutel, fout in _sig.alle()[1].items():
         extra.append(f"Signalen, {_sig.BRONNEN[sleutel][0]}: {fout if fout.startswith('niet opgehaald') else 'niet opgehaald (' + fout + ')'}.")
+    # 28-12-2026: ontbrekende vertalingen melden (van 25 t/m 28-12 stopten ze ongemerkt).
+    if vertalingen.gemist:
+        extra.append(f"Vertalingen: {vertalingen.gemist} {'tekst' if vertalingen.gemist == 1 else 'teksten'} niet vertaald "
+                     "(DeepL-limiet bereikt of DeepL niet bereikbaar). Daar staat alleen de brontekst.")
     titel, md, aantal = melding.tekst(
         geschiedenis, nu, sig_per_land, vertaal=vertalingen.zoek,
         controle_regels=melding.controle(vorige_rijen, rijen, extra),
