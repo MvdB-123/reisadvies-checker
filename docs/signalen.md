@@ -90,6 +90,10 @@ hoe vaak iets voorkwam: per land, per periode, per thema.
 **Terugkijken op het bord.** Naast "Regio" staat de keuzelijst "Dag" met de meldingen van de laatste 7 dagen
 (bv. op maandag het weekend). Per dag staat de melding van 8:00 er, gelijk aan de mail.
 
+**Na de mail (28-12-2026, akkoord eigenaar).** Een ronde later op de dag zet bovenaan het bord het blok "Na de mail
+(bijgewerkt om …)", met wat er sinds de mail gevonden is. De mail en de melding van de ochtend veranderen niet.
+Aanleiding: de aanval op Cuba kwam een uur na de mail en stond daardoor niet op het bord.
+
 ## Wijzigingen in reisadviezen: betrouwbaarder (04-12-2026, besluit eigenaar)
 
 "Liever een melding te veel dan te weinig." Een wijziging = andere landelijke kleur, ander strengste gebied of

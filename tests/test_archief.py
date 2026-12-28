@@ -69,3 +69,32 @@ def test_archief_krijgt_alle_voorvallen_niet_alleen_de_5_van_het_bord(tmp_path):
     r = archief.records(sig, gezien, NU.isoformat(), {"TR": alle})
     assert len(r) == 8 and r[7]["eerst_gezien"] == NU.isoformat()
     assert archief.bij(tmp_path, {"nieuws": r, "wijzigingen": []}) == (8, 0)
+
+
+def test_na_de_mail_bovenaan_het_bord(tmp_path):
+    from datetime import timedelta
+
+    mailtijd = datetime(2026, 12, 28, 6, 24, tzinfo=UTC)
+    later = datetime(2026, 12, 28, 11, 30, tzinfo=UTC)
+    def sig(iso, kop, url, tijd):
+        s = _sig(iso, kop, url)
+        s.datum = tijd
+        return s
+    oud = sig("CU", "US warship spotted off Cuba", "https://a/oud", mailtijd - timedelta(hours=1))
+    nieuw = sig("CU", "Trump says US military launched strike on Cuba", "https://a/nieuw", mailtijd + timedelta(hours=1))
+    g = {"gezien": {"nieuws|https://a/oud": mailtijd.isoformat()}, "wijzigingen": []}
+    assert melding.na_de_mail(g, later, {}) is None  # nog geen mail vandaag
+    melding.schrijf(tmp_path, g, "Signalen", "## Prio-landen\n- mail van vanochtend", mailtijd, dagelijks=True)
+    assert "Na de mail" not in (tmp_path / "melding.html").read_text()
+
+    g["gezien"]["nieuws|https://a/nieuw"] = later.isoformat()
+    alle = {"CU": {"items": [], "nieuws": [nieuw, oud]}}
+    na = melding.na_de_mail(g, later, alle)
+    assert "bijgewerkt om 12:30" in na and "launched strike on Cuba" in na and "warship" not in na
+    melding.schrijf(tmp_path, g, "Signalen", "proefronde", later, na=na)
+    html = (tmp_path / "melding.html").read_text()
+    assert html.index("Na de mail") < html.index("launched strike on Cuba") < html.index("mail van vanochtend")
+    assert 'id="na-land-CU"' in html and "proefronde" not in html
+
+    leeg = melding.na_de_mail(g, later, {"CU": {"items": [], "nieuws": [oud]}})
+    assert "Niets nieuws gevonden sinds de mail" in leeg
