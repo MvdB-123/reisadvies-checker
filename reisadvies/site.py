@@ -335,7 +335,8 @@ def bouw(
         geschiedenis, nu, sig_per_land, vertaal=vertalingen.zoek,
         controle_regels=melding.controle(vorige_rijen, rijen, extra),
     )
-    melding.schrijf(uit, geschiedenis, titel, md, nu, dagelijks=dagelijks)
+    na = None if dagelijks else melding.na_de_mail(geschiedenis, nu, sig_per_land, vertalingen.zoek)
+    melding.schrijf(uit, geschiedenis, titel, md, nu, dagelijks=dagelijks, na=na)
     # Voor het archief (tak 'archief', zie reisadvies/archief.py); de workflow haalt dit bestand uit de site.
     (uit / "archief-ronde.json").write_text(json.dumps({
         "tijd": nu.isoformat(),

@@ -103,12 +103,12 @@ def controle(vorige_rijen: list[dict], rijen: list[dict], extra: list[str] | Non
 
 
 def tekst(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], vertaal=None,
-          controle_regels: list[str] | None = None) -> tuple[str, str, int]:
-    """(titel, markdown, aantal) van de melding over de laatste 24 uur."""
+          controle_regels: list[str] | None = None, sinds: datetime | None = None) -> tuple[str, str, int]:
+    """(titel, markdown, aantal) van de melding over de laatste 24 uur (of vanaf `sinds`, zie na_de_mail)."""
     from .signalen import _vermelding, noemt_land
 
     gezien = geschiedenis["gezien"]
-    sinds = begin_venster(gezien, nu)
+    sinds = sinds or begin_venster(gezien, nu)
 
     def nieuw(s) -> bool:
         # Voor het eerst gezien in de laatste 24 uur én zelf niet ouder dan 2 dagen: een oud bericht dat
@@ -374,6 +374,11 @@ def paginas(uit: Path, geschiedenis: dict) -> None:
         t = t.replace(f" Overzicht: {SITE}", "")  # op de site zelf overbodig (kruimelpad en wereldbol)
         html = markdown.markdown(t.replace("cc @" + EIGENAAR, ""))
         html = _zie_op_deze_pagina(_met_filtergegevens(html))
+        if m.get("na"):
+            # Eigen ankers (na-land-XX): een land kan ook in de melding van de ochtend staan.
+            na = _zie_op_deze_pagina(_met_filtergegevens(markdown.markdown(m["na"])))
+            na = na.replace(' id="land-', ' id="na-land-').replace('href="#land-', 'href="#na-land-')
+            html = html.replace("<h2>", na + "\n<h2>", 1) if "<h2>" in html else na + html
         # Windows toont de vlag-emoji als 'NL': op de site een klein vlaggetje van CSS, vertaling subtiel eronder.
         return html.replace("🇳🇱", '<span class="vlag-nl" title="Nederlandse machinevertaling"></span>')
 
@@ -446,8 +451,37 @@ def voor_mail(md: str) -> str:
     return md
 
 
+def na_de_mail(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], vertaal=None) -> str | None:
+    """Markdown voor het blok 'Na de mail' op het bord: wat er sinds de mail van vandaag gevonden is.
+    None als er vandaag nog geen mail was. Op akkoord van de eigenaar (28-12-2026, de aanval op Cuba kwam een
+    uur na de mail). De mail en de rest van het bord veranderen niet."""
+    lokaal = nu.astimezone(ZoneInfo("Europe/Amsterdam"))
+    mail = (geschiedenis.get("meldingen") or {}).get(lokaal.date().isoformat())
+    if not mail or not mail.get("dagelijks"):
+        return None
+    sinds = (datetime.fromisoformat(mail["tijd"]) if mail.get("tijd")
+             else lokaal.replace(hour=8, minute=0, second=0, microsecond=0))
+    _, md, _ = tekst(geschiedenis, nu, signalen_per_land, vertaal, sinds=sinds)
+    wijzigingen, nieuws = [], []
+    doel = None
+    for r in md.split("\n"):
+        if r.startswith("## "):
+            doel = wijzigingen if r.startswith("## Wijzigingen") else nieuws
+        elif doel is not None and (r.startswith("- **[") or r.startswith("    - ")):
+            doel.append(r)
+    regels = [f"## Na de mail (bijgewerkt om {lokaal:%H:%M})"]
+    if wijzigingen:
+        regels += ["### Wijzigingen in reisadviezen", *wijzigingen, ""]
+    if nieuws:
+        regels += ["### Meldingen en nieuws", *nieuws, ""]
+    if not (wijzigingen or nieuws):
+        regels += ["- Niets nieuws gevonden sinds de mail.", ""]
+    regels.append("_Hieronder staat de melding van de ochtend, gelijk aan de mail._")
+    return "\n".join(regels)
+
+
 def schrijf(uit: Path, geschiedenis: dict, titel: str, md: str, nu: datetime | None = None,
-            dagelijks: bool = False) -> None:
+            dagelijks: bool = False, na: str | None = None) -> None:
     nu = nu or datetime.now(UTC)
     dag = nu.astimezone(ZoneInfo("Europe/Amsterdam")).date()
     grens = (dag - timedelta(days=BEWAAR_DAGEN)).isoformat()
@@ -455,7 +489,10 @@ def schrijf(uit: Path, geschiedenis: dict, titel: str, md: str, nu: datetime | N
     # Per dag blijft de dagelijkse melding (8:00) staan; een losse ronde later die dag overschrijft hem niet,
     # zodat het bord van die dag gelijk is aan de mail. Zonder dagelijkse melding: de laatste ronde.
     if dagelijks or not meldingen.get(dag.isoformat(), {}).get("dagelijks"):
-        meldingen[dag.isoformat()] = {"titel": titel, "md": md, "dagelijks": dagelijks}
+        meldingen[dag.isoformat()] = {"titel": titel, "md": md, "dagelijks": dagelijks, "tijd": nu.isoformat()}
+    elif na:
+        # Een latere ronde: het bord houdt de mail en krijgt daarboven het blok 'Na de mail'.
+        meldingen[dag.isoformat()] = {**meldingen[dag.isoformat()], "na": na}
     geschiedenis["meldingen"] = meldingen
     paginas(uit, geschiedenis)
     (uit / "geschiedenis.json").write_text(json.dumps(geschiedenis, ensure_ascii=False), encoding="utf-8")
