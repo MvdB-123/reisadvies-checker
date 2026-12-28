@@ -20,7 +20,9 @@ import requests
 
 ADRES = "https://api-free.deepl.com/v2"
 TAALCODES = {"en": "EN", "fr": "FR", "de": "DE", "da": "DA", "sv": "SV", "es": "ES"}
-MARGE = 0.90  # gebruik nooit meer dan 90% van de maandlimiet
+# 28-12-2026: van 90% naar 98%. Bij 90% stopten de vertalingen op 25-12, terwijl er nog 100.000 tekens over waren.
+# Een gratis sleutel kan geen kosten maken: voorbij de limiet weigert DeepL alleen.
+MARGE = 0.98  # gebruik nooit meer dan 98% van de maandlimiet
 MAX_PER_RONDE = 120_000  # tekens per ronde: er loopt er meer dan één per dag, en het vult zich geleidelijk
 BATCH = 40  # teksten per verzoek (DeepL staat er 50 toe)
 MAX_BATCH_TEKENS = 30_000  # ruim onder de grens van 128 KiB per verzoek
@@ -38,6 +40,7 @@ class Vertalingen:
         self.pad = pad
         self.data: dict[str, str] = {}
         self.deze_ronde = 0
+        self.gemist = 0  # teksten die deze ronde niet vertaald konden worden (voor 'Controle van de tool')
         if pad and pad.exists():
             try:
                 self.data = json.loads(pad.read_text(encoding="utf-8")).get("vertalingen", {})
@@ -110,6 +113,9 @@ def vertaal_nieuwe(
     """Vertaal wat nog ontbreekt, in de volgorde van `gevraagd` ((taal, tekst); belangrijkste eerst), binnen het budget.
 
     Geeft het aantal vertaalde tekens terug."""
+    te_doen = {sleutel(taal, tekst) for taal, tekst in gevraagd
+               if taal in TAALCODES and tekst.strip()} - opgeslagen.data.keys()
+    opgeslagen.gemist = len(te_doen)
     if deepl is None:
         log("Geen gratis DeepL-sleutel ingesteld: geen vooraf-vertalingen.")
         return 0
@@ -148,11 +154,13 @@ def vertaal_nieuwe(
                 if uit is None:
                     log("DeepL gaf een fout (limiet of netwerk): gestopt; wat er al is, blijft bewaard.")
                     opgeslagen.deze_ronde += vertaald
+                    opgeslagen.gemist = len(te_doen - opgeslagen.data.keys())
                     return vertaald
                 for oud, nieuw in zip(blok, uit):
                     opgeslagen.data[sleutel(taal, oud)] = nieuw
                     vertaald += len(oud)
             blok, tekens = ([tekst], len(tekst)) if tekst is not None else ([], 0)
     opgeslagen.deze_ronde += vertaald
+    opgeslagen.gemist = len(te_doen - opgeslagen.data.keys())
     log(f"DeepL: {vertaald:,} tekens vertaald.")
     return vertaald

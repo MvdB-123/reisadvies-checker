@@ -45,10 +45,13 @@ def test_vertaalt_alleen_wat_nog_niet_bekend_is_en_bewaart_het(tmp_path):
 
 def test_budget_wordt_nooit_overschreden_en_belangrijkste_eerst():
     opgeslagen = v.Vertalingen()
-    nep = Nep(gebruikt=449_000)  # marge 90% van 500.000 = 450.000: nog 1.000 tekens ruimte
+    nep = Nep(gebruikt=489_000)  # marge 98% van 500.000 = 490.000: nog 1.000 tekens ruimte
     eerst, lang = "x" * 600, "y" * 600
     v.vertaal_nieuwe(nep, opgeslagen, [("fr", eerst), ("fr", lang)], log=lambda *_: None)
     assert opgeslagen.zoek("fr", eerst) is not None and opgeslagen.zoek("fr", lang) is None
+    assert opgeslagen.gemist == 1  # komt in 'Controle van de tool'
+    v.vertaal_nieuwe(Nep(), opgeslagen, [("fr", eerst), ("fr", lang)], log=lambda *_: None)
+    assert opgeslagen.gemist == 0
 
 
 def test_maximum_per_ronde(monkeypatch):
