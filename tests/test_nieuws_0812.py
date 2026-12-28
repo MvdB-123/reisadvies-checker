@@ -364,3 +364,25 @@ def test_georgia_football_is_niet_georgie():
     assert not noemt_land("GE", "Georgia DE Gabe Harris arrested for DUI, speeding")
     assert noemt_land("GE", "Georgia opposition leader arrested in Tbilisi")
     assert noemt_land("GE", "Georgia's president condemns arrests")
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Dagelijkse controle 28-12-2026.
+    ("Murphy strikes, Rae run out as New Zealand crawl to 174-5 in third test v Australia", True),
+    ("Organ donations from brain-dead donors hit record high in Japan", True),
+    ("Tourist left brain-dead after attack in Thailand", False),
+    ("North Korea conducts third test of ballistic missile", False),
+    ("Five dead after stand collapses during second test v England", False),
+])
+def test_controle_2812(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+def test_guinee_is_geen_ander_guinea():
+    from reisadvies.signalen import noemt_land
+    for kop in ("Papua New Guinea turns to Israel for help in new wave of cyber-attacks",
+                "Equatorial Guinea army attack", "Guinea-Bissau coup leaves two dead"):
+        assert not noemt_land("GN", kop)
+    assert noemt_land("PG", "Papua New Guinea turns to Israel for help in new wave of cyber-attacks")
+    assert noemt_land("GN", "Guinea and Guinea-Bissau close border after coup")
+    assert noemt_land("GN", "Guinea coup leader arrested in Conakry")

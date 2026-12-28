@@ -296,6 +296,8 @@ SPORT_SCHORSING = re.compile(r"\b(banned|suspended|ban|suspension)\b.{0,20}?\b\d
                              r"|\b(team|squad|side|line-?up)\s+(for|against)\b.{0,30}\b(clash|match|game|fixture|test)\b"
                              # 27-12-2026: cricket rond kerst ('Temba Bavuma holds up tourists in Boxing Day Test')
                              r"|\bboxing day test\b|\brain-hit \w+ test\b|\btop-order (fizzer|collapse|batters?|batting)\b"
+                             # 28-12-2026: 'Murphy strikes, Rae run out as New Zealand crawl to 174-5 in third test v Australia'
+                             r"|\b(first|second|third|fourth|fifth) test vs?\b"
                              # 18-12-2026: 'Pakistan v Ireland: Tourists name squad for historic tour of Pakistan'
                              r"|\b(names?|named|naming|announces?|announced|unveils?|unveiled)\s+(\w+\s+)?squad\b",
                              re.IGNORECASE)
@@ -394,6 +396,8 @@ PLAATS_MET_TREFWOORD = re.compile(
     # 26-12-2026: 'British invasion sweeps Brazil's carnival groups' (popmuziek); 'German prisoner of war forged lasting
     # friendship on Worcestershire farm' (Tweede Wereldoorlog).
     r"|\bbritish invasion\b"
+    # 28-12-2026: 'Organ donations from brain-dead donors hit record high in Japan'
+    r"|\bbrain[- ]dead\b"
     # 27-12-2026: beeldspraak ('10 Greek Food Exports Taking the World by Storm'; 'Hundreds flood streets of London for
     # Critical Mass Christmas Day bike ride'). Alleen met mensen als onderwerp: 'Heavy rains flood streets' blijft.
     r"|\b(?:tak(?:e|es|en|ing)|took) (?:the )?(?:world|internet|social media) by storm\b"
@@ -520,7 +524,8 @@ NIET_VOOR_LAND: dict[str, str] = {
     "MV": r"(?<!\bin )(?<!\bto )(?<!\bfrom )(?<!\bat )(?<!\bcapital )(?<!\bgreater )\bmale\b"
           r"(?! (city|area|region|atoll|hulhumale|police|court|airport|harbour|harbor)\b)",
     # 10-12-2026: cavia's en parelhoenders, niet het land ('St Helens murder accused's guinea pigs …').
-    "GN": r"\bguinea (pigs?|fowls?|worms?)\b",
+    # 28-12-2026: andere landen met Guinea in de naam (de kop over Papua New Guinea stond ook bij Guinee).
+    "GN": r"\bguinea (pigs?|fowls?|worms?)\b|\b(papua new|new|equatorial) guinea\b|\bguinea[ -]bissau\b",
     "LC": r"\b(st|saint) lucia\b(?=.*\b(south africa|south african|kwazulu|zululand|isimangaliso)\b)"
           r"|(?<=south africa).*\b(st|saint) lucia\b",
 }
