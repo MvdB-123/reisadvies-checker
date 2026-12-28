@@ -246,7 +246,9 @@ _JAARTAL_OUD = re.compile(r"(?<!since )(?<!than )\b(19[5-9]\d|20\d\d)\b", re.IGN
 ALTIJD_WEG: dict[str, str] = {
     r"\bmoderni[sz](e|es|ed|ing)\b": "modernisering",
     r"\brunway upgrade\b": "verbouwing van een start- of landingsbaan",
-    r"\blaunch(es|ed)?\b.{0,50}\bprogra(m|mme)\b": "nieuw programma ('launches … programme')",
+    # 28-12-2026: niet bij een aanval ('Trump says US has launched strikes on Cuba's drone and missile program', AP).
+    r"\blaunch(es|ed)?\b(?!.{0,50}\b(air|counter)?(strikes?|attacks?|raids?|offensives?|assaults?|invasions?|missiles?|rockets?)\b)"
+    r".{0,50}\bprogra(m|mme)\b": "nieuw programma ('launches … programme')",
     # Ronde 3: ook met 'drone' of 'strike' erin geen veiligheidsnieuws.
     r"\bwhere to watch\b": "uitgaanstip ('where to watch')",
     r"\bdrone shows?\b": "lichtshow met drones",

@@ -386,3 +386,13 @@ def test_guinee_is_geen_ander_guinea():
     assert noemt_land("PG", "Papua New Guinea turns to Israel for help in new wave of cyber-attacks")
     assert noemt_land("GN", "Guinea and Guinea-Bissau close border after coup")
     assert noemt_land("GN", "Guinea coup leader arrested in Conakry")
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # 28-12-2026: een aanval op een wapenprogramma viel weg als 'nieuw programma'.
+    ("Trump says US has launched strikes on Cuba’s drone and missile program", False),
+    ("Israel launched airstrikes on Iran's nuclear programme", False),
+    ("Athens airport launches €70 million runway upgrade program", True),
+])
+def test_aanval_op_wapenprogramma_blijft(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
