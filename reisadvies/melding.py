@@ -451,6 +451,13 @@ def voor_mail(md: str) -> str:
     return md
 
 
+def _kop_van(regel: str) -> str:
+    """De kop met de tekens eromheen, uit een nieuwsregel: ': [kop](' of ': kop -> Zie ['."""
+    if ZIE in regel:
+        return regel.split(ZIE)[0].split(": ", 1)[-1]
+    return regel.split(": [", 1)[-1].split("](", 1)[0]
+
+
 def na_de_mail(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, dict], vertaal=None) -> str | None:
     """Markdown voor het blok 'Na de mail' op het bord: wat er sinds de mail van vandaag gevonden is.
     None als er vandaag nog geen mail was. Op akkoord van de eigenaar (28-12-2026, de aanval op Cuba kwam een
@@ -468,7 +475,12 @@ def na_de_mail(geschiedenis: dict, nu: datetime, signalen_per_land: dict[str, di
         if r.startswith("## "):
             doel = wijzigingen if r.startswith("## Wijzigingen") else nieuws
         elif doel is not None and (r.startswith("- **[") or r.startswith("    - ")):
+            # Dezelfde kop kan met een andere link terugkomen (Google-link of directe link): stond hij al in de
+            # mail, dan niet nog eens.
+            if r.startswith("    - ") and _kop_van(r) in mail["md"]:
+                continue
             doel.append(r)
+    nieuws = [r for i, r in enumerate(nieuws) if r.startswith("    - ") or nieuws[i + 1:i + 2] and nieuws[i + 1].startswith("    - ")]
     regels = [f"## Na de mail (bijgewerkt om {lokaal:%H:%M})"]
     if wijzigingen:
         regels += ["### Wijzigingen in reisadviezen", *wijzigingen, ""]

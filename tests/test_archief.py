@@ -96,5 +96,9 @@ def test_na_de_mail_bovenaan_het_bord(tmp_path):
     assert html.index("Na de mail") < html.index("launched strike on Cuba") < html.index("mail van vanochtend")
     assert 'id="na-land-CU"' in html and "proefronde" not in html
 
+    # Dezelfde kop met een andere link stond al in de mail: niet nog eens.
+    g["meldingen"]["2026-12-28"]["md"] += "\n    - 08:00 · Reuters: [Trump says US military launched strike on Cuba](https://b)"
+    assert "Niets nieuws gevonden sinds de mail" in melding.na_de_mail(g, later, alle)
+
     leeg = melding.na_de_mail(g, later, {"CU": {"items": [], "nieuws": [oud]}})
     assert "Niets nieuws gevonden sinds de mail" in leeg
