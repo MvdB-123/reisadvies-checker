@@ -252,6 +252,8 @@ ALTIJD_WEG: dict[str, str] = {
     # Ronde 3: ook met 'drone' of 'strike' erin geen veiligheidsnieuws.
     r"\bwhere to watch\b": "uitgaanstip ('where to watch')",
     r"\bdrone shows?\b": "lichtshow met drones",
+    # 29-12-2026: persoverzicht van de BBC ('Newspaper headlines: Trump's 'Cuban missile crisis' condemned').
+    r"^newspaper headlines:": "persoverzicht",
     # Besluit eigenaar 03-12-2026: drones bij een aanval of in een militaire of veiligheidscontext blijven staan,
     # dus 'military releases footage' en 'defence industry' gaan niet vóór een hard woord (zie hieronder).
     # Verzoek eigenaar 04-12-2026: geen opinie en commentaar. Het medium zet er zelf 'Opinion' of 'COMMENTARY'
@@ -400,6 +402,10 @@ PLAATS_MET_TREFWOORD = re.compile(
     r"|\bbritish invasion\b"
     # 28-12-2026: 'Organ donations from brain-dead donors hit record high in Japan'
     r"|\bbrain[- ]dead\b"
+    # 29-12-2026: 'Political earthquake: Serbia elects student-backed professor as president'; 'Malaria research earns
+    # Tanzania's Dr … a place among 100 Most Influential Africans'.
+    r"|\bpolitical (?:earthquake|storm|tsunami)s?\b"
+    r"|\b(?:malaria|ebola|cholera|dengue) research(?:ers?)? (?:earns?|wins?)\b"
     # 27-12-2026: beeldspraak ('10 Greek Food Exports Taking the World by Storm'; 'Hundreds flood streets of London for
     # Critical Mass Christmas Day bike ride'). Alleen met mensen als onderwerp: 'Heavy rains flood streets' blijft.
     r"|\b(?:tak(?:e|es|en|ing)|took) (?:the )?(?:world|internet|social media) by storm\b"
@@ -497,6 +503,7 @@ def reden_uitgesloten(kop: str, jaar: int) -> str:
 TE_BREED: dict[str, set[str]] = {"CG": {"congo"}}
 # Zinsdelen die voor een land niet meetellen (op de genormaliseerde kop): ze worden weggelaten vóór de landnaam
 # gezocht wordt. 'Anglo American' is een mijnbedrijf, geen Amerikaans nieuws.
+_PERSBUREAU_SABA = r"\b(houthi|yemen|yemeni|state)([ -](run|controlled|affiliated|state))? saba\b|\bsaba (news agency|says|reports?|reported)\b"
 NIET_VOOR_LAND: dict[str, str] = {
     "US": r"\b(anglo|latin|south|central|north|african|somali|asian|native|arab|mexican|chinese|indian|korean"
           r"|japanese|cuban|haitian) american\b"
@@ -525,6 +532,9 @@ NIET_VOOR_LAND: dict[str, str] = {
     # 'male' als hoofdstad Malé alleen na in/to/from/at/capital of vóór city/area/region/atoll; niet 'male chicks'.
     "MV": r"(?<!\bin )(?<!\bto )(?<!\bfrom )(?<!\bat )(?<!\bcapital )(?<!\bgreater )\bmale\b"
           r"(?! (city|area|region|atoll|hulhumale|police|court|airport|harbour|harbor)\b)",
+    # 29-12-2026: het Jemenitische persbureau Saba ('Houthi-run Saba says at least 15 killed …'), niet het eiland.
+    "BQ-SA": _PERSBUREAU_SABA,
+    "BQ": _PERSBUREAU_SABA,
     # 10-12-2026: cavia's en parelhoenders, niet het land ('St Helens murder accused's guinea pigs …').
     # 28-12-2026: andere landen met Guinea in de naam (de kop over Papua New Guinea stond ook bij Guinee).
     "GN": r"\bguinea (pigs?|fowls?|worms?)\b|\b(papua new|new|equatorial) guinea\b|\bguinea[ -]bissau\b",

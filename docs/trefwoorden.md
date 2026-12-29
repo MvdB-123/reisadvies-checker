@@ -89,6 +89,7 @@ Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die pas
    - `\blaunch(es|ed)?\b(?!.{0,50}\b(air|counter)?(strikes?|attacks?|raids?|offensives?|assaults?|invasions?|missiles?|rockets?)\b).{0,50}\bprogra(m|mme)\b`: nieuw programma ('launches … programme')
    - `\bwhere to watch\b`: uitgaanstip ('where to watch')
    - `\bdrone shows?\b`: lichtshow met drones
+   - `^newspaper headlines:`: persoverzicht
    - `^\W*(opinion|commentary|comment|editorial|op-ed|column|analysis|perspective|viewpoint)\s*[|:•–—-]`: opinie of commentaar (label van het medium)
    - `[|–—-]\s*(opinion|commentary|editorial|op-ed|analysis)\s*$`: opinie of commentaar (label van het medium)
    - `[:;|]\s+(is|are|can|could|will|would|should|does|do|did|has|have|what|why|how|who|a|an|the)\b[^:;|]*\?\W*$`: beschouwing (vraag na de dubbele punt)
@@ -154,6 +155,8 @@ Overige harde woorden (laag 5: 'Rampen en weer', 'Gezondheid', scheepsrampen, co
 - Mexico: `\bnew mexico\b` telt niet mee.
 - Turkije: `\b(dead turkey|turkey (bounce|dinner|dinners|day|trot|pardon|pardons|pardoned|sandwich)|(serves?|served|serving|carves?|carved|roast|roasted|thanksgiving|wild|frozen) (up )?turkey|turkeys)\b` telt niet mee.
 - Maldiven: `(?<!\bin )(?<!\bto )(?<!\bfrom )(?<!\bat )(?<!\bcapital )(?<!\bgreater )\bmale\b(?! (city|area|region|atoll|hulhumale|police|court|airport|harbour|harbor)\b)` telt niet mee.
+- Saba: `\b(houthi|yemen|yemeni|state)([ -](run|controlled|affiliated|state))? saba\b|\bsaba (news agency|says|reports?|reported)\b` telt niet mee.
+- Caribisch Nederland: `\b(houthi|yemen|yemeni|state)([ -](run|controlled|affiliated|state))? saba\b|\bsaba (news agency|says|reports?|reported)\b` telt niet mee.
 - Guinee: `\bguinea (pigs?|fowls?|worms?)\b|\b(papua new|new|equatorial) guinea\b|\bguinea[ -]bissau\b` telt niet mee.
 - Saint Lucia: `\b(st|saint) lucia\b(?=.*\b(south africa|south african|kwazulu|zululand|isimangaliso)\b)|(?<=south africa).*\b(st|saint) lucia\b` telt niet mee.
 

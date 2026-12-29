@@ -396,3 +396,23 @@ def test_guinee_is_geen_ander_guinea():
 ])
 def test_aanval_op_wapenprogramma_blijft(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Dagelijkse controle 29-12-2026.
+    ("Newspaper headlines: Trump's 'Cuban missile crisis' condemned", True),
+    ("Political earthquake: Serbia elects student-backed professor as president", True),
+    ("Malaria research earns Tanzania's Dr Dickson Lwetoijera a place among 100 Most Influential Africans of 2026", True),
+    ("Earthquake: Serbia declares state of emergency", False),
+    ("Political storm in Israel as protest turns violent", False),
+    ("Malaria cases surge in Tanzania", False),
+])
+def test_controle_2912(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+def test_persbureau_saba_is_niet_het_eiland():
+    from reisadvies.signalen import noemt_land
+    kop = "Houthi-run Saba says at least 15 killed in Saudi strike on Yemen's Mocha"
+    assert not noemt_land("BQ-SA", kop) and not noemt_land("BQ", kop) and noemt_land("YE", kop)
+    assert noemt_land("BQ-SA", "Hurricane hits Saba and Sint Eustatius")
