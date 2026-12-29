@@ -16,3 +16,4 @@
 {"iso": "TT", "naam": "Trinidad en Tobago", "regels": ["Verenigde Staten: landelijk oranje → geel"], "tijd": "2026-12-19T05:16:13.277051+00:00"}
 {"iso": "IN", "naam": "India", "regels": ["Nederland: aantal afwijkende gebieden 10 → 7"], "tijd": "2026-12-22T14:51:04.747093+00:00"}
 {"iso": "MZ", "naam": "Mozambique", "regels": ["Verenigd Koninkrijk: aantal afwijkende gebieden 4 → 5"], "tijd": "2026-12-25T05:16:27.863203+00:00"}
+{"iso": "CU", "naam": "Cuba", "regels": ["Nederland: landelijk oranje → rood", "Verenigd Koninkrijk: landelijk oranje → rood", "Frankrijk: landelijk oranje → rood", "Verenigde Staten: landelijk geel → oranje", "Canada: landelijk oranje → rood", "Australië: landelijk oranje → rood"], "tijd": "2026-12-29T05:16:02.675687+00:00"}
