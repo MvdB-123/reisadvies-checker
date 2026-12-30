@@ -416,3 +416,15 @@ def test_persbureau_saba_is_niet_het_eiland():
     kop = "Houthi-run Saba says at least 15 killed in Saudi strike on Yemen's Mocha"
     assert not noemt_land("BQ-SA", kop) and not noemt_land("BQ", kop) and noemt_land("YE", kop)
     assert noemt_land("BQ-SA", "Hurricane hits Saba and Sint Eustatius")
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Dagelijkse controle 30-12-2026.
+    ("Georgia runs away in second half, blasts North Florida 106-61", True),
+    ("South Africa vs England second Test player ratings: Harry Brook & top-order struggle for tourists", True),
+    ("Blasts rock Tbilisi, Georgia declares state of emergency", False),
+    ("Russia blasts Ukraine ceasefire plan for December 24-25 as drones hit Kyiv", False),
+    ("North Korea missile test draws condemnation", False),
+])
+def test_controle_3012(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg

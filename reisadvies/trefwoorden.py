@@ -302,6 +302,10 @@ SPORT_SCHORSING = re.compile(r"\b(banned|suspended|ban|suspension)\b.{0,20}?\b\d
                              r"|\bboxing day test\b|\brain-hit \w+ test\b|\btop-order (fizzer|collapse|batters?|batting)\b"
                              # 28-12-2026: 'Murphy strikes, Rae run out as New Zealand crawl to 174-5 in third test v Australia'
                              r"|\b(first|second|third|fourth|fifth) test vs?\b"
+                             # 30-12-2026: 'South Africa vs England second Test player ratings: … struggle for tourists' en
+                             # basketbaluitslagen aan het eind ('Georgia … blasts North Florida 106-61')
+                             r"|\btest player ratings\b"
+                             r"|\b(blasts?|beats?|routs?|downs|tops|crush(es)?|storms? past)\s+([\w'’.-]+\s+){1,4}\d{2,3}-\d{2,3}$"
                              # 18-12-2026: 'Pakistan v Ireland: Tourists name squad for historic tour of Pakistan'
                              r"|\b(names?|named|naming|announces?|announced|unveils?|unveiled)\s+(\w+\s+)?squad\b",
                              re.IGNORECASE)
