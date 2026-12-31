@@ -415,6 +415,10 @@ PLAATS_MET_TREFWOORD = re.compile(
     r"|\b(?:tak(?:e|es|en|ing)|took) (?:the )?(?:world|internet|social media) by storm\b"
     r"|\b(?:hundreds|thousands|crowds|santas|cyclists|fans|revell?ers) flood(?:s|ed|ing)? (?:the )?streets\b"
     r"|\bprisoners? of war forged? (?:an? )?(?:lasting |unlikely )?friendships?\b"
+    # 31-12-2026: bankovername ('SMBC set to invest … in record cross-border deal') en een kale themapagina
+    # ('Airports of Morocco', Hespress).
+    r"|\b(?:cross-border (?:deals?|mergers?|acquisitions?|takeovers?))\b"
+    r"|^airports of [a-z]+$"
     r"|\bpre[- ]pandemic\b"
     r"|\blandslide (?:election |electoral )?(?:win|wins|victory|victories|defeat|defeats)\b"
     r"|^\d\d years after the [^,;:]{0,30}\bdisaster(?: in [\w' -]{1,30})?$"
@@ -538,6 +542,10 @@ NIET_VOOR_LAND: dict[str, str] = {
           r"(?! (city|area|region|atoll|hulhumale|police|court|airport|harbour|harbor)\b)",
     # 29-12-2026: het Jemenitische persbureau Saba ('Houthi-run Saba says at least 15 killed …'), niet het eiland.
     "BQ-SA": _PERSBUREAU_SABA,
+    # 31-12-2026: Tripoli in Noord-Libanon ('Israeli strike in Tripoli marks first attack in northern Lebanon …').
+    # Alleen als Libanon of Hezbollah in de kop staat; dan hoort de kop al bij Libanon.
+    "LY": r"\btripoli\b(?=.*\b(lebanon|lebanese|hezbollah)\b)|(?<=\blebanon\b).*\btripoli\b"
+          r"|(?<=\blebanese\b).*\btripoli\b|(?<=\bhezbollah\b).*\btripoli\b",
     "BQ": _PERSBUREAU_SABA,
     # 10-12-2026: cavia's en parelhoenders, niet het land ('St Helens murder accused's guinea pigs …').
     # 28-12-2026: andere landen met Guinea in de naam (de kop over Papua New Guinea stond ook bij Guinee).
