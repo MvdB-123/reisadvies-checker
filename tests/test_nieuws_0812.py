@@ -428,3 +428,27 @@ def test_persbureau_saba_is_niet_het_eiland():
 ])
 def test_controle_3012(kop, weg):
     assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Dagelijkse controle 31-12-2026.
+    ("Airports of Morocco", True),
+    ("Japan's SMBC set to invest up to $5.7 billion in India's Yes Bank in record cross-border deal", True),
+    ("Airports of Morocco closed as storm hits", False),
+    ("UN warns of 'alarming' reports from Sudan as fears rise over cross-border conflict", False),
+    ("Gunmen kill 5 near border as cross-border deal collapses", False),
+])
+def test_controle_3112(kop, weg):
+    assert (reden_uitgesloten(kop, 2026) != "") is weg
+
+
+@pytest.mark.parametrize("kop,libie,libanon", [
+    ("Israeli strike in Tripoli marks first attack in northern Lebanon since June", False, True),
+    ("Israel strikes bus carrying 'Hezbollah weapons' near Tripoli", False, True),
+    ("Lebanese army deploys in Tripoli", False, True),
+    ("Libya reopens Tripoli airport after 12-year closure due to conflict", True, False),
+    ("Clashes erupt in Tripoli", True, False),
+])
+def test_tripoli_in_libanon(kop, libie, libanon):
+    from reisadvies.signalen import noemt_land
+    assert bool(noemt_land("LY", kop)) is libie and bool(noemt_land("LB", kop)) is libanon
