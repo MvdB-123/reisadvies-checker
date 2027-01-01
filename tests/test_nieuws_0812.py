@@ -452,3 +452,16 @@ def test_controle_3112(kop, weg):
 def test_tripoli_in_libanon(kop, libie, libanon):
     from reisadvies.signalen import noemt_land
     assert bool(noemt_land("LY", kop)) is libie and bool(noemt_land("LB", kop)) is libanon
+
+
+@pytest.mark.parametrize("kop,weg", [
+    # Dagelijkse controle 01-01-2027.
+    ("Friday news quiz: US strikes Cuba, a pull-up record and an 11yo spiritual leader", True),
+    ("Marrakech-Menara Airport Crosses 11 Mln Passenger Threshold in a Year For First Time Ever", True),
+    ("Barcelona kicks off 2027 with drones and fireworks", True),
+    ("Berlin welcomes 2027 with fireworks as police report two dead", False),
+    ("Singapore's Changi Airport investigates breach of 1.7 million passengers' data", False),
+    ("Drones hit Kyiv as Ukraine rings in 2027", False),
+])
+def test_controle_0101(kop, weg):
+    assert (reden_uitgesloten(kop, 2027) != "") is weg
