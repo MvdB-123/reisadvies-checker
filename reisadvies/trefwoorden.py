@@ -271,6 +271,8 @@ ALTIJD_WEG: dict[str, str] = {
         "achtergrondverhaal",
     # 08-12-2026: overzichtspagina van een medium, geen bericht ('Ukraine War | Latest News & Updates').
     r"\|\s*latest news\s*(&|and)\s*updates\W*$": "overzichtspagina van het medium",
+    # 01-01-2027: 'Friday news quiz: US strikes Cuba, a pull-up record and …' (ABC)
+    r"\bnews quiz\b": "nieuwsquiz",
     r"\b(toward|towards|heading for|headed for|recipe for)\s+(a\s+)?disaster\b": "beeldspraak ('toward disaster')",
 }
 _ALTIJD = [(re.compile(p, re.IGNORECASE), uitleg) for p, uitleg in ALTIJD_WEG.items()]
@@ -389,6 +391,11 @@ PLAATS_MET_TREFWOORD = re.compile(
     r"|\b(?:airports?|ports?)\b[^,;:]{0,30}\bseiz(?:e|es|ed|ure|ing)\b[^,;:]{0,25}\b(?:tonnes?|tons?|kg|kilos?"
     r"|kilograms?) of (?:drugs|cocaine|cannabis|heroin|hashish|methamphetamine)\b"
     r"|\bkilling (?:thousands of |hundreds of )?fish\b|\bfish kills?\b"
+    # 01-01-2027: 'Marrakech-Menara Airport Crosses 11 Mln Passenger Threshold …' en feest met vuurwerk en een
+    # droneshow ('Barcelona kicks off 2027 with drones and fireworks').
+    r"|\b(?:airports?|airlines?)\b[^,;:]{0,25}\b(?:cross(?:es|ed)?|surpass(?:es|ed)?|tops|topped|exceed(?:s|ed)?)\b"
+    r"[^,;:]{0,15}\b(?:million|mln) passengers?\b"
+    r"|\b(?:kicks? off|rings? in|welcomes?|greets?) 20\d\d with (?:(?:drones?|drone shows?|lasers?|lights?) and )?fireworks\b"
     # 23-12-2026: beeldspraak ('Malawi's muddy gold rush offers a glint of hope in dollar drought').
     r"|\bdollar drought\b"
     # 23-12-2026 (verzoek eigenaar): onderschepte of aangehouden irreguliere migranten ('Afghans top list of irregular

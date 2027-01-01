@@ -95,6 +95,7 @@ Een kop gaat langs de lagen hieronder, van boven naar beneden; de eerste die pas
    - `[:;|]\s+(is|are|can|could|will|would|should|does|do|did|has|have|what|why|how|who|a|an|the)\b[^:;|]*\?\W*$`: beschouwing (vraag na de dubbele punt)
    - `^\W*the (bizarre|strange|secret|untold|forgotten|incredible|surprising|curious|remarkable)\b`: achtergrondverhaal
    - `\|\s*latest news\s*(&|and)\s*updates\W*$`: overzichtspagina van het medium
+   - `\bnews quiz\b`: nieuwsquiz
    - `\b(toward|towards|heading for|headed for|recipe for)\s+(a\s+)?disaster\b`: beeldspraak ('toward disaster')
 
 3. **Harde kernwoorden** (zie onder) of een aantal doden ('at least 100 dead', 'kill 14'): de kop blijft.
