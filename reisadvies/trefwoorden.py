@@ -398,6 +398,9 @@ PLAATS_MET_TREFWOORD = re.compile(
     # 02-01-2027: droneshow ('Drone display and fireworks adorn Bangkok skies'). Stond eerst bij ALTIJD_WEG; nu hier,
     # zodat 'Dozens injured at drone show' blijft staan.
     r"|\bdrone (?:light |laser )?shows?\b|\bdrone displays? and fireworks\b|\bfireworks and (?:a )?drone displays?\b"
+    # 02-01-2027: jubileumtoerist ('Austrian national welcomed as Maldives' 2,027th tourist of 2027') en een optreden
+    # ('Rain, the biggest K-pop act to perform since the coup').
+    r"|\b\d[\d,.]*(?:st|nd|rd|th) tourists? of 20\d\d\b|\bact to perform since the coup\b"
     # 23-12-2026: beeldspraak ('Malawi's muddy gold rush offers a glint of hope in dollar drought').
     r"|\bdollar drought\b"
     # 23-12-2026 (verzoek eigenaar): onderschepte of aangehouden irreguliere migranten ('Afghans top list of irregular
