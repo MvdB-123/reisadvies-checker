@@ -870,6 +870,9 @@ def _woorden(kop: str) -> set[str]:
     kop = re.sub(r"\bU\.?S\.?(?=\W|$)", "United States", kop)
     kop = re.sub(r"\bU\.?K\.?(?=\W|$)", "United Kingdom", kop)
     kop = _FORMULE.sub(" ", kop).lower().replace("\u2019", "'").replace("'s", "")
+    # 02-01-2027: '6,211' is één getal. Los geknipt deelde 'Bali airport records 6,211 aircraft movements during
+    # holidays' een '6' met 'six civilians killed during new year truce' en stond het onder Oekraïne.
+    kop = re.sub(r"(?<=\d),(?=\d{3}\b)", "", kop)
     return {_stam(w) for w in re.findall(r"[a-z0-9]+", kop) if w not in _STOP and (len(w) > 1 or w.isdigit())}
 
 

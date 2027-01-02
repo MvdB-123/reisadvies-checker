@@ -479,3 +479,14 @@ def test_controle_0101(kop, weg):
 ])
 def test_controle_0201(kop, weg):
     assert bool(reden_uitgesloten(kop, 2027)) is weg
+
+
+def test_getal_met_komma_is_een_woord():
+    from datetime import UTC, datetime
+
+    from reisadvies.signalen import Signaal, _woorden, bundel
+    assert "6211" in _woorden("Bali airport records 6,211 aircraft movements") and "6" not in _woorden("records 6,211")
+    t = datetime(2027, 1, 2, 3, tzinfo=UTC)
+    koppen = ["Bali airport records 6,211 aircraft movements during holidays",
+              "Ukraine reports six civilians killed during new year truce with Russia"]
+    assert len(bundel([Signaal("nieuws", "RU", t, k, f"https://x/{i}", "BBC") for i, k in enumerate(koppen)])) == 2
