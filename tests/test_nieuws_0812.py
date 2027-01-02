@@ -465,3 +465,13 @@ def test_tripoli_in_libanon(kop, libie, libanon):
 ])
 def test_controle_0101(kop, weg):
     assert (reden_uitgesloten(kop, 2027) != "") is weg
+
+
+@pytest.mark.parametrize("kop,weg", [
+    ("Drone display and fireworks adorn Bangkok skies", True),
+    ("Fireworks and drone show light up Dubai", True),
+    ("Dozens injured at drone show in Bangkok", False),
+    ("Drone attack on Bangkok airport", False),
+])
+def test_controle_0201(kop, weg):
+    assert bool(reden_uitgesloten(kop, 2027)) is weg

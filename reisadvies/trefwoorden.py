@@ -251,7 +251,6 @@ ALTIJD_WEG: dict[str, str] = {
     r".{0,50}\bprogra(m|mme)\b": "nieuw programma ('launches … programme')",
     # Ronde 3: ook met 'drone' of 'strike' erin geen veiligheidsnieuws.
     r"\bwhere to watch\b": "uitgaanstip ('where to watch')",
-    r"\bdrone shows?\b": "lichtshow met drones",
     # 29-12-2026: persoverzicht van de BBC ('Newspaper headlines: Trump's 'Cuban missile crisis' condemned').
     r"^newspaper headlines:": "persoverzicht",
     # Besluit eigenaar 03-12-2026: drones bij een aanval of in een militaire of veiligheidscontext blijven staan,
@@ -396,6 +395,9 @@ PLAATS_MET_TREFWOORD = re.compile(
     r"|\b(?:airports?|airlines?)\b[^,;:]{0,25}\b(?:cross(?:es|ed)?|surpass(?:es|ed)?|tops|topped|exceed(?:s|ed)?)\b"
     r"[^,;:]{0,15}\b(?:million|mln) passengers?\b"
     r"|\b(?:kicks? off|rings? in|welcomes?|greets?) 20\d\d with (?:(?:drones?|drone shows?|lasers?|lights?) and )?fireworks\b"
+    # 02-01-2027: droneshow ('Drone display and fireworks adorn Bangkok skies'). Stond eerst bij ALTIJD_WEG; nu hier,
+    # zodat 'Dozens injured at drone show' blijft staan.
+    r"|\bdrone (?:light |laser )?shows?\b|\bdrone displays? and fireworks\b|\bfireworks and (?:a )?drone displays?\b"
     # 23-12-2026: beeldspraak ('Malawi's muddy gold rush offers a glint of hope in dollar drought').
     r"|\bdollar drought\b"
     # 23-12-2026 (verzoek eigenaar): onderschepte of aangehouden irreguliere migranten ('Afghans top list of irregular
